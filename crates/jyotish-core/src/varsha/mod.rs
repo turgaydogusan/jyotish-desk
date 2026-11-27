@@ -13,6 +13,7 @@ mod collect;
 mod mudda;
 mod muntha;
 mod solar_return;
+mod tajika;
 
 pub use collect::{compute_varsha, VarshaReport, VarshaYear};
 pub use mudda::{
@@ -23,6 +24,11 @@ pub use muntha::{muntha_sign, year_facts, Muntha, YearFacts};
 pub use solar_return::{
     completed_years_at, solar_return_jd, varsha_span, RETURN_BRACKET_DAYS, RETURN_RESOLUTION_DAYS,
     SIDEREAL_YEAR_DAYS,
+};
+pub use tajika::{
+    deeptamsha, is_day_chart, tajika_aspect, tajika_aspect_angle, tajika_aspect_kind,
+    tajika_aspects, tajika_relation, TajikaAspect, TajikaAspectKind, TajikaRelation,
+    DEEPTAMSHA_DEG, TAJIKA_GRAHAS,
 };
 
 /// `VarshaReport::method`: bu modüldeki okumaların kimliği.
