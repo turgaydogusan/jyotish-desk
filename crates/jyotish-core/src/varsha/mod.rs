@@ -12,6 +12,7 @@
 mod collect;
 mod mudda;
 mod muntha;
+mod panchavargiya;
 mod solar_return;
 mod tajika;
 
@@ -21,6 +22,10 @@ pub use mudda::{
     MUDDA_OFFSET, MUDDA_ORDER, MUDDA_TOTAL_DAYS,
 };
 pub use muntha::{muntha_sign, year_facts, Muntha, YearFacts};
+pub use panchavargiya::{
+    hadda_lord, panchavargiya_bala, tajika_drekkana_lord, uccha_points, PanchaPart, PanchaStanding,
+    PanchavargiyaBala, HADDA, PANCHAVARGIYA_DIVISOR, PANCHAVARGIYA_MAX, TAJIKA_DREKKANA,
+};
 pub use solar_return::{
     completed_years_at, solar_return_jd, varsha_span, RETURN_BRACKET_DAYS, RETURN_RESOLUTION_DAYS,
     SIDEREAL_YEAR_DAYS,
