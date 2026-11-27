@@ -40,6 +40,18 @@ pub const SE_BIT_FORCE_SLOW_METHOD: i32 = 32768;
 /// `swe_rise_trans_true_hor`: "rise or set not found"). Hata değildir.
 pub const RISE_TRANS_NOT_FOUND: i32 = -2;
 
+/// Tutulma türü bitleri (swephexp.h); `swe_*_eclipse_when*` ve `swe_*_eclipse_how` dönüşünde.
+pub const SE_ECL_TOTAL: i32 = 4;
+pub const SE_ECL_ANNULAR: i32 = 8;
+pub const SE_ECL_PARTIAL: i32 = 16;
+/// Halka-tam (hibrit) güneş tutulması.
+pub const SE_ECL_ANNULAR_TOTAL: i32 = 32;
+pub const SE_ECL_PENUMBRAL: i32 = 64;
+/// Tutulma fonksiyonlarının `tret` ve `attr` dizileri: SE "en az 10" ve "en az 20" double ister
+/// (swecl.c, fonksiyon başlıkları).
+pub const ECL_TRET_LEN: usize = 10;
+pub const ECL_ATTR_LEN: usize = 20;
+
 extern "C" {
     pub fn swe_set_ephe_path(path: *const c_char);
     pub fn swe_close();
@@ -90,6 +102,45 @@ extern "C" {
         atpress: c_double,
         attemp: c_double,
         tret: *mut c_double,
+        serr: *mut c_char,
+    ) -> i32;
+    /// Yeryüzünün herhangi bir yerinden görülen sonraki güneş tutulması. `ifltype` 0: her tür.
+    /// `tret` en az 10 double: [0] en büyük evre, [2] başlangıç, [3] bitiş (UT JD).
+    pub fn swe_sol_eclipse_when_glob(
+        tjd_start: c_double,
+        ifl: i32,
+        ifltype: i32,
+        tret: *mut c_double,
+        backward: i32,
+        serr: *mut c_char,
+    ) -> i32;
+    /// Sonraki ay tutulması. `tret` en az 10 double: [0] en büyük evre, [6] yarı gölge
+    /// başlangıcı, [7] yarı gölge bitişi (UT JD).
+    pub fn swe_lun_eclipse_when(
+        tjd_start: c_double,
+        ifl: i32,
+        ifltype: i32,
+        tret: *mut c_double,
+        backward: i32,
+        serr: *mut c_char,
+    ) -> i32;
+    /// Güneş tutulmasının bir andaki, bir yerdeki görünümü. `geopos` 3 double: boylam (doğu +),
+    /// enlem, yükseklik (m). `attr` en az 20 double: [0] Güneş çapının örtülen kesri (tutulma
+    /// yoksa ya da Güneş ufkun altındaysa 0), [6] Güneş'in görünür yüksekliği.
+    pub fn swe_sol_eclipse_how(
+        tjd_ut: c_double,
+        ifl: i32,
+        geopos: *mut c_double,
+        attr: *mut c_double,
+        serr: *mut c_char,
+    ) -> i32;
+    /// Ay tutulmasının bir andaki büyüklüğü ve Ay'ın bir yerdeki yüksekliği. `geopos` 3 double.
+    /// `attr` en az 20 double: [0] tam gölge büyüklüğü, [6] Ay'ın görünür yüksekliği.
+    pub fn swe_lun_eclipse_how(
+        tjd_ut: c_double,
+        ifl: i32,
+        geopos: *mut c_double,
+        attr: *mut c_double,
         serr: *mut c_char,
     ) -> i32;
 }

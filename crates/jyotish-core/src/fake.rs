@@ -1,10 +1,11 @@
 //! Birim testleri için sahte ephemeris. Tropikal boylamlar `epoch` anında verilir ve
 //! sabit hızla doğrusal ilerler; sidereal = tropikal − `ayanamsa`. Evler lagnadan eşit
-//! 30°'lik cusp'lardır. Gün doğumu/batımı her gün aynı UT saatindedir.
+//! 30°'lik cusp'lardır. Gün doğumu/batımı her gün aynı UT saatindedir. Tutulmalar konumlardan
+//! türetilmez: test `eclipses` listesini verir (bkz. `FakeEph::eclipse_sight`).
 
 use ephemeris::{
-    Ayanamsa, Body, BodyPosition, EphError, Ephemeris, HouseSystem, Houses, Precision, RiseSet,
-    SiderealMode, SunDisc, Zodiac,
+    Ayanamsa, Body, BodyPosition, Eclipse, EclipseKind, EclipseSight, EclipseType, EphError,
+    Ephemeris, HouseSystem, Houses, Precision, RiseSet, SiderealMode, SunDisc, Zodiac,
 };
 
 use crate::zodiac::normalize;
@@ -40,6 +41,13 @@ pub(crate) struct FakeEph {
     pub epoch: f64,
     /// Son `sun_rise_set` çağrısında istenen disk tanımı.
     pub last_sun_disc: Option<SunDisc>,
+    /// Sahte tutulmalar; `next_eclipse` en büyük evresi verilen andan sonra olan ilkini döner,
+    /// liste bitince `None`. Konumlarla tutarlı olmaları gerekmez.
+    pub eclipses: Vec<Eclipse>,
+    /// Tutulan cisim yalnızca bu aralıkta (uçlar dahil) ufkun üstündedir; varsayılan: her an.
+    pub eclipse_body_up: (f64, f64),
+    /// `eclipse_sight` çağrılarının sayısı (bütçe testleri).
+    pub sight_calls: u32,
 }
 
 impl Default for FakeEph {
@@ -69,7 +77,26 @@ impl Default for FakeEph {
             sunrises: None,
             epoch: 2_451_545.0,
             last_sun_disc: None,
+            eclipses: Vec::new(),
+            eclipse_body_up: (f64::NEG_INFINITY, f64::INFINITY),
+            sight_calls: 0,
         }
+    }
+}
+
+/// En büyük evresi `max` olan ve iki yana `half_days` gün süren sahte tutulma.
+pub(crate) fn fake_eclipse(
+    kind: EclipseKind,
+    eclipse_type: EclipseType,
+    max: f64,
+    half_days: f64,
+) -> Eclipse {
+    Eclipse {
+        kind,
+        eclipse_type,
+        max_jd_ut: max,
+        begin_jd_ut: max - half_days,
+        end_jd_ut: max + half_days,
     }
 }
 
@@ -168,7 +195,138 @@ impl Ephemeris for FakeEph {
         Ok(Some((after_jd_ut - offset).floor() + 1.0 + offset))
     }
 
+    fn next_eclipse(
+        &mut self,
+        after_jd_ut: f64,
+        kind: EclipseKind,
+    ) -> Result<Option<Eclipse>, EphError> {
+        Ok(self
+            .eclipses
+            .iter()
+            .filter(|e| e.kind == kind && e.max_jd_ut > after_jd_ut)
+            .min_by(|a, b| a.max_jd_ut.total_cmp(&b.max_jd_ut))
+            .copied())
+    }
+
+    /// Büyüklük, listedeki tutulmanın en büyük evresinde 1'dir ve iki uca doğru doğrusal olarak
+    /// 0'a iner; tutulma sürmüyorsa 0'dır. Yükseklik `eclipse_body_up` aralığında +30°, dışında
+    /// −30°'dir. Gerçek motor gibi: güneş tutulmasının büyüklüğü Güneş ufkun altındayken 0'dır;
+    /// ay tutulmasının büyüklüğü yerden bağımsızdır.
+    fn eclipse_sight(
+        &mut self,
+        jd_ut: f64,
+        kind: EclipseKind,
+        _geo_lat: f64,
+        _geo_lon: f64,
+    ) -> Result<EclipseSight, EphError> {
+        self.sight_calls += 1;
+        let up = jd_ut >= self.eclipse_body_up.0 && jd_ut <= self.eclipse_body_up.1;
+        let depth = self
+            .eclipses
+            .iter()
+            .find(|e| e.kind == kind && jd_ut >= e.begin_jd_ut && jd_ut <= e.end_jd_ut)
+            .map_or(0.0, |e| {
+                let half = if jd_ut < e.max_jd_ut {
+                    e.max_jd_ut - e.begin_jd_ut
+                } else {
+                    e.end_jd_ut - e.max_jd_ut
+                };
+                if half > 0.0 {
+                    1.0 - (jd_ut - e.max_jd_ut).abs() / half
+                } else {
+                    1.0
+                }
+            });
+        let hidden = kind == EclipseKind::Solar && !up;
+        Ok(EclipseSight {
+            magnitude: if hidden { 0.0 } else { depth },
+            altitude_deg: if up { 30.0 } else { -30.0 },
+        })
+    }
+
     fn swe_version(&self) -> String {
         "fake-2.10".to_owned()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const JD: f64 = 2_451_545.0;
+
+    fn sky() -> FakeEph {
+        FakeEph {
+            // Liste sırasız verilir: arama yine en yakın tutulmayı bulur.
+            eclipses: vec![
+                fake_eclipse(EclipseKind::Solar, EclipseType::Annular, JD + 190.0, 0.1),
+                fake_eclipse(EclipseKind::Lunar, EclipseType::Partial, JD + 25.0, 0.1),
+                fake_eclipse(EclipseKind::Solar, EclipseType::Total, JD + 10.0, 0.1),
+            ],
+            ..FakeEph::default()
+        }
+    }
+
+    #[test]
+    fn the_fake_eclipse_search_reads_the_list_in_time_order() {
+        let mut eph = sky();
+        let solar = |eph: &mut FakeEph, after: f64| {
+            eph.next_eclipse(after, EclipseKind::Solar)
+                .unwrap()
+                .map(|e| (e.eclipse_type, e.max_jd_ut))
+        };
+        assert_eq!(solar(&mut eph, JD), Some((EclipseType::Total, JD + 10.0)));
+        // En büyük evre anından başlayan arama sonrakine geçer.
+        assert_eq!(
+            solar(&mut eph, JD + 10.0),
+            Some((EclipseType::Annular, JD + 190.0))
+        );
+        assert_eq!(solar(&mut eph, JD + 190.0), None);
+        // Türler birbirine karışmaz.
+        let lunar = eph.next_eclipse(JD, EclipseKind::Lunar).unwrap().unwrap();
+        assert_eq!(lunar.max_jd_ut, JD + 25.0);
+        // Varsayılan sahte gökte tutulma yoktur.
+        let mut empty = FakeEph::default();
+        assert_eq!(empty.next_eclipse(JD, EclipseKind::Solar), Ok(None));
+    }
+
+    #[test]
+    fn the_fake_sight_peaks_at_the_maximum_and_follows_the_horizon() {
+        let mut eph = sky();
+        let sight = |eph: &mut FakeEph, kind, jd| eph.eclipse_sight(jd, kind, 0.0, 0.0).unwrap();
+        let max = JD + 10.0;
+        // El örneği: en büyük evrede 1; yarı yolda (0,05 gün) 0,5; uçlarda ve dışında 0. Jülyen
+        // günü büyüklüğündeki bir sayıda 0,05 günün kayan nokta payı 1e-8 dolayındadır.
+        assert_eq!(sight(&mut eph, EclipseKind::Solar, max).magnitude, 1.0);
+        let half = sight(&mut eph, EclipseKind::Solar, max - 0.05).magnitude;
+        assert!((half - 0.5).abs() < 1e-6, "{half}");
+        assert!(
+            sight(&mut eph, EclipseKind::Solar, max + 0.1)
+                .magnitude
+                .abs()
+                < 1e-6
+        );
+        assert_eq!(
+            sight(&mut eph, EclipseKind::Solar, max + 1.0).magnitude,
+            0.0
+        );
+        assert_eq!(sight(&mut eph, EclipseKind::Solar, max).altitude_deg, 30.0);
+        // Başka türün tutulması bu türün büyüklüğünü vermez.
+        assert_eq!(sight(&mut eph, EclipseKind::Lunar, max).magnitude, 0.0);
+        assert_eq!(eph.sight_calls, 6);
+
+        // Tutulan cisim en büyük evreden sonra doğar: önce ufkun altındadır.
+        eph.eclipse_body_up = (max + 0.02, f64::INFINITY);
+        let before = sight(&mut eph, EclipseKind::Solar, max);
+        assert_eq!((before.magnitude, before.altitude_deg), (0.0, -30.0));
+        let after = sight(&mut eph, EclipseKind::Solar, max + 0.05);
+        assert!((after.magnitude - 0.5).abs() < 1e-6);
+        assert_eq!(after.altitude_deg, 30.0);
+        // Ay tutulmasının büyüklüğü ufka bağlı değildir; yükseklik bağlıdır.
+        let moon = sight(&mut eph, EclipseKind::Lunar, JD + 25.0);
+        assert_eq!((moon.magnitude, moon.altitude_deg), (1.0, 30.0));
+        eph.eclipse_body_up = (f64::INFINITY, f64::INFINITY);
+        let moon = sight(&mut eph, EclipseKind::Lunar, JD + 25.0);
+        assert_eq!((moon.magnitude, moon.altitude_deg), (1.0, -30.0));
     }
 }

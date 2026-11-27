@@ -10,8 +10,8 @@ pub use engine::Engine;
 pub use error::EphError;
 pub use swiss::SwissEph;
 pub use types::{
-    Ayanamsa, Body, BodyPosition, HouseSystem, Houses, Precision, RiseSet, SiderealMode, SunDisc,
-    Zodiac,
+    Ayanamsa, Body, BodyPosition, Eclipse, EclipseKind, EclipseSight, EclipseType, HouseSystem,
+    Houses, Precision, RiseSet, SiderealMode, SunDisc, Zodiac,
 };
 
 /// Gök cismi konumu sağlayan motor. Üst katmanlar testte sahte motor takar.
@@ -41,6 +41,35 @@ pub trait Ephemeris {
         geo_lon: f64,
         disc: SunDisc,
     ) -> Result<Option<f64>, EphError>;
+    /// En büyük evresi `after_jd_ut`'den sonra olan ilk tutulma (yeryüzünün herhangi bir
+    /// yerinden görülen güneş tutulması ya da ay tutulması). `Ok(None)`: bu motor başka tutulma
+    /// bilmiyor (Swiss Ephemeris her zaman bir tutulma bulur; sahte motorun listesi biter).
+    ///
+    /// Varsayılan gövde "tutulma bilmiyorum" der: tutulma hesaplamayan test motorları bu
+    /// yöntemi yazmak zorunda değildir. `SwissEph` ve çekirdeğin sahte motoru ikisini de yazar.
+    fn next_eclipse(
+        &mut self,
+        _after_jd_ut: f64,
+        _kind: EclipseKind,
+    ) -> Result<Option<Eclipse>, EphError> {
+        Ok(None)
+    }
+    /// `kind` tutulmasının `jd_ut` anında, bir yerden görünümü: büyüklük ve tutulan cismin
+    /// yüksekliği. `geo_lat` kuzey +, `geo_lon` doğu +, derece; gözlemci deniz seviyesinde.
+    /// O anda tutulma sürüp sürmediğini çağıran bilir (`Eclipse::begin_jd_ut ..= end_jd_ut`).
+    ///
+    /// Varsayılan gövde hata döner (tutulma bilmeyen motorun görünümü de yoktur).
+    fn eclipse_sight(
+        &mut self,
+        _jd_ut: f64,
+        _kind: EclipseKind,
+        _geo_lat: f64,
+        _geo_lon: f64,
+    ) -> Result<EclipseSight, EphError> {
+        Err(EphError::Calc(
+            "this ephemeris does not compute eclipses".to_owned(),
+        ))
+    }
     /// Swiss Ephemeris sürüm dizgisi (ör. "2.10.03").
     fn swe_version(&self) -> String;
 }

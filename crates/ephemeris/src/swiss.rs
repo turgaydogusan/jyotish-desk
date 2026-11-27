@@ -4,8 +4,8 @@ use std::path::{Path, PathBuf};
 use std::sync::{Mutex, MutexGuard, TryLockError};
 
 use crate::{
-    ffi, Ayanamsa, Body, BodyPosition, EphError, Ephemeris, HouseSystem, Houses, Precision,
-    RiseSet, SiderealMode, SunDisc, Zodiac,
+    ffi, Ayanamsa, Body, BodyPosition, Eclipse, EclipseKind, EclipseSight, EclipseType, EphError,
+    Ephemeris, HouseSystem, Houses, Precision, RiseSet, SiderealMode, SunDisc, Zodiac,
 };
 
 /// SE global durumunu koruyan süreç çapında kilit.
@@ -295,6 +295,100 @@ impl Ephemeris for SwissEph {
         }
         // ret ≥ 0 iken serr Moshier uyarısı içerebilir; hassasiyet Güneş/Ay konumundan alınır.
         Ok(Some(tret))
+    }
+
+    fn next_eclipse(
+        &mut self,
+        after_jd_ut: f64,
+        kind: EclipseKind,
+    ) -> Result<Option<Eclipse>, EphError> {
+        let mut tret = [0.0_f64; ffi::ECL_TRET_LEN];
+        let mut serr: [c_char; ffi::AS_MAXCH] = [0; ffi::AS_MAXCH];
+        // SAFETY: tret 10 double (swecl.c: "declare as tret[10] at least"; iki fonksiyon da
+        // yalnızca tret[0..=9] yazar); ifltype 0 (her tür), backward 0 (ileri); serr AS_MAXCH;
+        // kilit tutuluyor.
+        let ret = unsafe {
+            match kind {
+                EclipseKind::Solar => ffi::swe_sol_eclipse_when_glob(
+                    after_jd_ut,
+                    ffi::SEFLG_SWIEPH,
+                    0,
+                    tret.as_mut_ptr(),
+                    0,
+                    serr.as_mut_ptr(),
+                ),
+                EclipseKind::Lunar => ffi::swe_lun_eclipse_when(
+                    after_jd_ut,
+                    ffi::SEFLG_SWIEPH,
+                    0,
+                    tret.as_mut_ptr(),
+                    0,
+                    serr.as_mut_ptr(),
+                ),
+            }
+        };
+        if ret < 0 {
+            return Err(EphError::Calc(read_cstr(&serr)));
+        }
+        let eclipse_type = EclipseType::from_se(kind, ret)
+            .ok_or_else(|| EphError::Calc(format!("eclipse search returned no type ({ret})")))?;
+        // Güneş: tret[2] ve tret[3] tutulmanın yeryüzündeki başı ve sonu. Ay: tret[6] ve
+        // tret[7] yarı gölge evresinin başı ve sonu (swecl.c, fonksiyon başlıkları).
+        let (begin, end) = match kind {
+            EclipseKind::Solar => (tret[2], tret[3]),
+            EclipseKind::Lunar => (tret[6], tret[7]),
+        };
+        Ok(Some(Eclipse {
+            kind,
+            eclipse_type,
+            max_jd_ut: tret[0],
+            begin_jd_ut: begin,
+            end_jd_ut: end,
+        }))
+    }
+
+    fn eclipse_sight(
+        &mut self,
+        jd_ut: f64,
+        kind: EclipseKind,
+        geo_lat: f64,
+        geo_lon: f64,
+    ) -> Result<EclipseSight, EphError> {
+        let mut geopos = [geo_lon, geo_lat, 0.0_f64];
+        let mut attr = [0.0_f64; ffi::ECL_ATTR_LEN];
+        let mut serr: [c_char; ffi::AS_MAXCH] = [0; ffi::AS_MAXCH];
+        // SAFETY: geopos 3 double (boylam, enlem, yükseklik; SE yalnızca okur); attr 20 double
+        // (swecl.c: "declare as attr[20] at least"; iki fonksiyon da yalnızca attr[0..=10]
+        // yazar); serr AS_MAXCH; kilit tutuluyor. İki fonksiyon da `swe_set_topo` çağırır: bu
+        // gözlemci yalnızca `SEFLG_TOPOCTR` ile yapılan hesapları etkiler ve bu sarmalayıcı o
+        // bayrağı başka hiçbir yerde kullanmaz.
+        let ret = unsafe {
+            match kind {
+                EclipseKind::Solar => ffi::swe_sol_eclipse_how(
+                    jd_ut,
+                    ffi::SEFLG_SWIEPH,
+                    geopos.as_mut_ptr(),
+                    attr.as_mut_ptr(),
+                    serr.as_mut_ptr(),
+                ),
+                EclipseKind::Lunar => ffi::swe_lun_eclipse_how(
+                    jd_ut,
+                    ffi::SEFLG_SWIEPH,
+                    geopos.as_mut_ptr(),
+                    attr.as_mut_ptr(),
+                    serr.as_mut_ptr(),
+                ),
+            }
+        };
+        if ret < 0 {
+            return Err(EphError::Calc(read_cstr(&serr)));
+        }
+        // attr[0]: Güneş çapının örtülen kesri ya da tam gölge büyüklüğü; attr[6]: görünür
+        // yükseklik (swecl.c, fonksiyon başlıkları).
+        Ok(EclipseSight {
+            magnitude: attr[0],
+            altitude_deg: attr[6],
+        })
     }
 
     fn swe_version(&self) -> String {
