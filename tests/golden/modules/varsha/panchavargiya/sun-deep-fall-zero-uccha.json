@@ -1,0 +1,28 @@
+{
+  "id": "sun-deep-fall-zero-uccha",
+  "source": "hand",
+  "rule_ref": "Tajika yıllık harita: panchavargiya bala (alıntı yapılmaz); okuma kuralları ve tablolar varsha/REVIEW.md",
+  "derivation": [
+    "Harita (sidereal sayılan boylamlar): Güneş Terazi 10°, Ay Akrep 3°, Mars Yengeç 28°, Merkür Balık 15°, Jüpiter Oğlak 5°, Venüs Başak 27°, Satürn Koç 20°.",
+    "Güneş 190° ÷ 30° → Terazi 10°.",
+    "Kshetra: Terazi burcunun lordu Venüs; Venüs Başak burcunda, Terazi burcundan 12. burç: nötr → 30 × 0,5 = 15.",
+    "Uccha: derin düşüş Terazi 10° (190°); uzaklık 0° ÷ 9 = 0.",
+    "Hadda: Terazi 6°–14° dilimi Merkür; Merkür Balık burcunda, Terazi burcundan 6. burç: nötr → 15 × 0,5 = 7,5.",
+    "Drekkana: Terazi burcunun 2. on dereceliği, zodyağın 20. dilimi: Satürn; Satürn Koç burcunda, Terazi burcundan 7. burç: düşman → 10 × 0,25 = 2,5.",
+    "Navamsha: 4. navamsha Oğlak, lordu Satürn; Satürn Koç burcunda, Terazi burcundan 7. burç: düşman → 5 × 0,25 = 1,25.",
+    "Toplam 26,25; bala = toplam ÷ 4 = 6,5625."
+  ],
+  "input": {
+    "lons": [190.0, 213.0, 118.0, 345.0, 275.0, 177.0, 20.0],
+    "graha": "Sun"
+  },
+  "expected": {
+    "kshetra": {"lord": "Venus", "standing": "Neutral", "points": 15.0},
+    "uccha": 0.0,
+    "hadda": {"lord": "Mercury", "standing": "Neutral", "points": 7.5},
+    "drekkana": {"lord": "Saturn", "standing": "Enemy", "points": 2.5},
+    "navamsha": {"lord": "Saturn", "standing": "Enemy", "points": 1.25},
+    "total": 26.25,
+    "bala": 6.5625
+  }
+}

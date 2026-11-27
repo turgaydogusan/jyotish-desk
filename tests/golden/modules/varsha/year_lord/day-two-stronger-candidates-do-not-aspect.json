@@ -1,0 +1,31 @@
+{
+  "id": "day-two-stronger-candidates-do-not-aspect",
+  "source": "hand",
+  "rule_ref": "Tajika yıllık harita: beş görev ve yıl lordu seçimi (alıntı yapılmaz); okuma kuralları ve tablolar varsha/REVIEW.md",
+  "derivation": [
+    "Harita (sidereal sayılan boylamlar): Güneş Terazi 10°, Ay Akrep 3°, Mars Yengeç 28°, Merkür Balık 15°, Jüpiter Oğlak 5°, Venüs Başak 27°, Satürn Koç 20°.",
+    "Doğum lagnası Koç, yıl 40: muntha Aslan; yıl lagnası Yay (250°).",
+    "Güneş lagnadan 300° ileride: 180° ile 360° arasında, gündüz.",
+    "Görevler: muntha lordu Güneş; doğum lagnasının lordu Mars; yıl lagnasının lordu Jüpiter; Yay burcunun gündüz üçlülük lordu Satürn; Güneş Terazi burcunda, gün-gece lordu Venüs.",
+    "Güneş: 1 görev; bala 6,5625; Yay burcundan 11. burç: gizli dost bakış.",
+    "Mars: 1 görev; bala 8,75; Yay burcundan 8. burç: bakış yok.",
+    "Jüpiter: 1 görev; bala 7,5; Yay burcundan 2. burç: bakış yok.",
+    "Satürn: 1 görev; bala 4,6875; Yay burcundan 5. burç: açık dost bakış.",
+    "Venüs: 1 görev; bala 5,625; Yay burcundan 10. burç: gizli düşman bakış.",
+    "Lagnaya bakan adayların balası en yüksek olanı Güneş (6,5625): yıl lordu."
+  ],
+  "input": {"natal_lagna_lon": 15.0, "annual_lagna_lon": 250.0, "age": 40, "lons": [190.0, 213.0, 118.0, 345.0, 275.0, 177.0, 20.0]},
+  "expected": {
+    "day": true,
+    "holders": ["Sun", "Mars", "Jupiter", "Saturn", "Venus"],
+    "candidates": [
+      {"graha": "Sun", "offices": ["MunthaLord"], "bala": 6.5625, "lagna_house": 11, "lagna_aspect": "SecretFriend"},
+      {"graha": "Mars", "offices": ["NatalLagnaLord"], "bala": 8.75, "lagna_house": 8, "lagna_aspect": null},
+      {"graha": "Jupiter", "offices": ["AnnualLagnaLord"], "bala": 7.5, "lagna_house": 2, "lagna_aspect": null},
+      {"graha": "Saturn", "offices": ["TrirashiLord"], "bala": 4.6875, "lagna_house": 5, "lagna_aspect": "OpenFriend"},
+      {"graha": "Venus", "offices": ["DayNightLord"], "bala": 5.625, "lagna_house": 10, "lagna_aspect": "SecretEnemy"}
+    ],
+    "lord": "Sun",
+    "rule": "Strongest"
+  }
+}

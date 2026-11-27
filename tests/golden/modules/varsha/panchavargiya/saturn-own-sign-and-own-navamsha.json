@@ -1,0 +1,28 @@
+{
+  "id": "saturn-own-sign-and-own-navamsha",
+  "source": "hand",
+  "rule_ref": "Tajika yıllık harita: panchavargiya bala (alıntı yapılmaz); okuma kuralları ve tablolar varsha/REVIEW.md",
+  "derivation": [
+    "Harita (sidereal sayılan boylamlar): Güneş Koç 10°, Ay Boğa 3°, Mars Akrep 5°, Merkür Koç 20°, Jüpiter Aslan 16°, Venüs Balık 27°, Satürn Kova 10°.",
+    "Satürn 310° ÷ 30° → Kova 10°.",
+    "Kshetra: Kova burcunun lordu Satürn; grahanın kendisi → 30 × 1 = 30.",
+    "Uccha: derin düşüş Koç 20° (20°); uzaklık 70° ÷ 9 = 7,7778.",
+    "Hadda: Kova 7°–13° dilimi Venüs; Venüs Balık burcunda, Kova burcundan 2. burç: nötr → 15 × 0,5 = 7,5.",
+    "Drekkana: Kova burcunun 2. on dereceliği, zodyağın 32. dilimi: Merkür; Merkür Koç burcunda, Kova burcundan 3. burç: dost → 10 × 0,75 = 7,5.",
+    "Navamsha: 4. navamsha Oğlak, lordu Satürn; grahanın kendisi → 5 × 1 = 5.",
+    "Toplam 57,7778; bala = toplam ÷ 4 = 14,4444."
+  ],
+  "input": {
+    "lons": [10.0, 33.0, 215.0, 20.0, 136.0, 357.0, 310.0],
+    "graha": "Saturn"
+  },
+  "expected": {
+    "kshetra": {"lord": "Saturn", "standing": "Own", "points": 30.0},
+    "uccha": 7.777778,
+    "hadda": {"lord": "Venus", "standing": "Neutral", "points": 7.5},
+    "drekkana": {"lord": "Mercury", "standing": "Friend", "points": 7.5},
+    "navamsha": {"lord": "Saturn", "standing": "Own", "points": 5.0},
+    "total": 57.777778,
+    "bala": 14.444444
+  }
+}

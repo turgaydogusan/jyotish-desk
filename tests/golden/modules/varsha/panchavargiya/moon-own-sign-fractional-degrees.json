@@ -1,0 +1,28 @@
+{
+  "id": "moon-own-sign-fractional-degrees",
+  "source": "hand",
+  "rule_ref": "Tajika yıllık harita: panchavargiya bala (alıntı yapılmaz); okuma kuralları ve tablolar varsha/REVIEW.md",
+  "derivation": [
+    "Harita (sidereal sayılan boylamlar): Güneş Yay 16,5°, Ay Yengeç 11,25°, Mars Terazi 7,4°, Merkür Yay 2,9°, Jüpiter İkizler 27,1°, Venüs Akrep 11,75°, Satürn Boğa 25,3°.",
+    "Ay 101,25° ÷ 30° → Yengeç 11,25°.",
+    "Kshetra: Yengeç burcunun lordu Ay; grahanın kendisi → 30 × 1 = 30.",
+    "Uccha: derin düşüş Akrep 3° (213°); uzaklık 111,75° ÷ 9 = 12,4167.",
+    "Hadda: Yengeç 7°–13° dilimi Venüs; Venüs Akrep burcunda, Yengeç burcundan 5. burç: dost → 15 × 0,75 = 11,25.",
+    "Drekkana: Yengeç burcunun 2. on dereceliği, zodyağın 11. dilimi: Merkür; Merkür Yay burcunda, Yengeç burcundan 6. burç: nötr → 10 × 0,5 = 5.",
+    "Navamsha: 4. navamsha Terazi, lordu Venüs; Venüs Akrep burcunda, Yengeç burcundan 5. burç: dost → 5 × 0,75 = 3,75.",
+    "Toplam 62,4167; bala = toplam ÷ 4 = 15,6042."
+  ],
+  "input": {
+    "lons": [256.5, 101.25, 187.4, 242.9, 87.1, 221.75, 55.3],
+    "graha": "Moon"
+  },
+  "expected": {
+    "kshetra": {"lord": "Moon", "standing": "Own", "points": 30.0},
+    "uccha": 12.416667,
+    "hadda": {"lord": "Venus", "standing": "Friend", "points": 11.25},
+    "drekkana": {"lord": "Mercury", "standing": "Neutral", "points": 5.0},
+    "navamsha": {"lord": "Venus", "standing": "Friend", "points": 3.75},
+    "total": 62.416667,
+    "bala": 15.604167
+  }
+}

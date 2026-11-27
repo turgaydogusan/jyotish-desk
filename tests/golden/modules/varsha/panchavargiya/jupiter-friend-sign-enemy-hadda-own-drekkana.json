@@ -1,0 +1,28 @@
+{
+  "id": "jupiter-friend-sign-enemy-hadda-own-drekkana",
+  "source": "hand",
+  "rule_ref": "Tajika yıllık harita: panchavargiya bala (alıntı yapılmaz); okuma kuralları ve tablolar varsha/REVIEW.md",
+  "derivation": [
+    "Harita (sidereal sayılan boylamlar): Güneş Koç 10°, Ay Boğa 3°, Mars Akrep 5°, Merkür Koç 20°, Jüpiter Aslan 16°, Venüs Balık 27°, Satürn Kova 10°.",
+    "Jüpiter 136° ÷ 30° → Aslan 16°.",
+    "Kshetra: Aslan burcunun lordu Güneş; Güneş Koç burcunda, Aslan burcundan 9. burç: dost → 30 × 0,75 = 22,5.",
+    "Uccha: derin düşüş Oğlak 5° (275°); uzaklık 139° ÷ 9 = 15,4444.",
+    "Hadda: Aslan 11°–18° dilimi Satürn; Satürn Kova burcunda, Aslan burcundan 7. burç: düşman → 15 × 0,25 = 3,75.",
+    "Drekkana: Aslan burcunun 2. on dereceliği, zodyağın 14. dilimi: Jüpiter; grahanın kendisi → 10 × 1 = 10.",
+    "Navamsha: 5. navamsha Aslan, lordu Güneş; Güneş Koç burcunda, Aslan burcundan 9. burç: dost → 5 × 0,75 = 3,75.",
+    "Toplam 55,4444; bala = toplam ÷ 4 = 13,8611."
+  ],
+  "input": {
+    "lons": [10.0, 33.0, 215.0, 20.0, 136.0, 357.0, 310.0],
+    "graha": "Jupiter"
+  },
+  "expected": {
+    "kshetra": {"lord": "Sun", "standing": "Friend", "points": 22.5},
+    "uccha": 15.444444,
+    "hadda": {"lord": "Saturn", "standing": "Enemy", "points": 3.75},
+    "drekkana": {"lord": "Jupiter", "standing": "Own", "points": 10.0},
+    "navamsha": {"lord": "Sun", "standing": "Friend", "points": 3.75},
+    "total": 55.444444,
+    "bala": 13.861111
+  }
+}
