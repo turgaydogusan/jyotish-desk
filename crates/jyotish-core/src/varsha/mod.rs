@@ -15,6 +15,7 @@ mod muntha;
 mod panchavargiya;
 mod solar_return;
 mod tajika;
+mod year_lord;
 
 pub use collect::{compute_varsha, VarshaReport, VarshaYear};
 pub use mudda::{
@@ -34,6 +35,10 @@ pub use tajika::{
     deeptamsha, is_day_chart, tajika_aspect, tajika_aspect_angle, tajika_aspect_kind,
     tajika_aspects, tajika_relation, TajikaAspect, TajikaAspectKind, TajikaRelation,
     DEEPTAMSHA_DEG, TAJIKA_GRAHAS,
+};
+pub use year_lord::{
+    day_night_lord, trirashi_lord, year_lord, YearLord, YearLordCandidate, YearLordRule,
+    YearOffice, TRIRASHI_LORDS,
 };
 
 /// `VarshaReport::method`: bu modüldeki okumaların kimliği.
