@@ -995,6 +995,62 @@ export type DrishtiTable = {
 	method: string,
 };
 
+/**  Bir tutulmanın yerden bağımsız olguları. */
+export type EclipseFacts = {
+	kind: EclipseKind,
+	eclipse_type: EclipseType,
+	/**  En büyük evre, UT JD. */
+	max_jd_ut: number | null,
+	/**  Güneş: tutulmanın yeryüzünde başladığı an. Ay: yarı gölge evresinin başı. */
+	begin_jd_ut: number | null,
+	/**  Güneş: tutulmanın yeryüzünde bittiği an. Ay: yarı gölge evresinin sonu. */
+	end_jd_ut: number | null,
+	sun: LuminaryPlace,
+	moon: LuminaryPlace,
+	/**  Güneş ya da Ay konumu yedek (düşük hassasiyetli) ephemeris'ten geldi. */
+	low_precision: boolean,
+};
+
+/**  Tutulan cisim. */
+export type EclipseKind = "Solar" | "Lunar";
+
+/**  Tutulmanın bir yerden görünümü. */
+export type EclipseLocal = {
+	/**  Tutulmanın bir evresi o yerden görünür (tutulan cisim ufkun üstündeyken). */
+	visible: boolean,
+	/**  Yerel en büyük evre, UT JD (güneş: 15 sn, ay: 10 dk çözünürlükle); görünmüyorsa `None`. */
+	max_jd_ut: number | null,
+	/**
+	 *  Yerel en büyük evredeki büyüklük. Güneş: Güneş çapının örtülen kesri. Ay: o andaki tam
+	 *  gölge büyüklüğü; Ay yalnızca yarı gölgedeyse `None`. Görünmüyorsa `None`.
+	 */
+	magnitude: number | null,
+};
+
+/**
+ *  Tutulmanın türü. Güneş: `Total`, `Annular`, `Hybrid`, `Partial`. Ay: `Total`, `Partial`,
+ *  `Penumbral`.
+ */
+export type EclipseType = "Total" | 
+/**  Halka biçimli güneş tutulması. */
+"Annular" | 
+/**  Halka-tam güneş tutulması. */
+"Hybrid" | "Partial" | 
+/**  Yarı gölge ay tutulması. */
+"Penumbral";
+
+/**
+ *  Bir tutulma satırının olguları. Satırla eşleşme: `facts.max_jd_ut` olayın `jd_ut`'sidir ve
+ *  `facts.kind` olayın türüdür.
+ */
+export type EclipseView = {
+	facts: EclipseFacts,
+	/**  Aramanın yerinden görünüm. */
+	local: EclipseLocal,
+	/**  Açık haritanın tutulma eksenine yakın grahaları; harita gönderilmediyse boş. */
+	contacts: NatalContact[],
+};
+
 export type EngineStatus = {
 	seVersion: string,
 };
@@ -1063,6 +1119,12 @@ export type EventSearchSpec = {
 export type EventSearchView = {
 	/**  Zaman sırasıyla; en çok `MAX_SKY_EVENTS`. */
 	events: SkyEventView[],
+	/**
+	 *  Listedeki tutulma olaylarının olguları, zaman sırasıyla (yol haritası Plan 30): tür,
+	 *  Güneş'in ve Ay'ın yeri, `place`'ten görünüm ve `natal` verildiyse doğum grahalarına
+	 *  yakınlık. Tutulma türü seçilmediyse boştur.
+	 */
+	eclipses: EclipseView[],
 	/**  Olay sayısı sınırı aştı: liste sınırda kesildi ve aralığın sonuna dek taranmadı. */
 	truncated: boolean,
 	/**
@@ -1465,6 +1527,16 @@ export type LordRelation = {
 	lagna_lord_from_focus_lord: number,
 };
 
+/**  Güneş'in ya da Ay'ın en büyük evre anındaki yeri. */
+export type LuminaryPlace = {
+	/**  Rasi çerçevesindeki burç. */
+	sign: Sign,
+	/**  Sidereal boylamın nakshatrası (1..=27). */
+	nakshatra: number,
+	/**  Sidereal boylam, [0, 360). */
+	sidereal_lon: number | null,
+};
+
 /**
  *  Eşleşen bir koşulun olgusu: sonuç satırındaki kısa özetin verisi. Hangi alanların dolu
  *  olduğu koşulun türüne bağlıdır; arayüz türü sorgudan (`condition` sırası) bilir.
@@ -1682,6 +1754,16 @@ export type NakshatraNature =
 "Soft" | 
 /**  Tikshna: keskin. */
 "Sharp";
+
+/**  Bir doğum grahasının tutulma eksenine yakınlığı. */
+export type NatalContact = {
+	/**  Doğum grahası. */
+	graha: Graha,
+	/**  Yakın olduğu uç: `Sun` ya da `Moon`. */
+	luminary: Graha,
+	/**  Sidereal boylamca ayrılık, derece, [0, orb]. */
+	separation_deg: number | null,
+};
 
 /**  Kişiye bağlı etkenlerin girdisi: doğum haritasının Ay'ı. Yalnızca iki sayı taşır. */
 export type NatalMoon = {

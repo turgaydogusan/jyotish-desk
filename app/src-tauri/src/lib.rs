@@ -5,6 +5,7 @@ pub mod calendar_commands;
 pub mod client_commands;
 pub mod commands;
 pub mod data_dir;
+pub mod eclipse_view;
 pub mod module_commands;
 pub mod muhurta_commands;
 pub mod natal_extras_commands;

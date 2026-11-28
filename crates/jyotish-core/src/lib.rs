@@ -179,5 +179,6 @@ pub use transit_tools::{
 // gruplardaki ve dosya başındaki ekleriyle aynı satırlara dokunmaz.
 pub mod eclipse;
 pub use eclipse::{
-    eclipses_between, EclipseFacts, EclipseKind, EclipseType, LuminaryPlace, ECLIPSE_METHOD,
+    eclipse_local, eclipses_between, natal_contacts, EclipseFacts, EclipseKind, EclipseLocal,
+    EclipseType, LuminaryPlace, NatalContact, ECLIPSE_METHOD, ECLIPSE_NATAL_ORB_DEG,
 };
