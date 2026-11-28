@@ -1800,6 +1800,18 @@ export type Paksha =
 /**  Küçülen Ay: tithi 16–30. */
 "Krishna";
 
+/**  Lorda bağlı bir kalem: dilimin lordu, grahaya durumu ve puanı. */
+export type PanchaPart = {
+	lord: Graha,
+	standing: PanchaStanding,
+	points: number | null,
+};
+
+/**  Dilimin lordunun grahaya durumu. */
+export type PanchaStanding = 
+/**  Lord grahanın kendisidir. */
+"Own" | "Friend" | "Neutral" | "Enemy";
+
 /**
  *  Doğum anının panchangı (spec §5 `Panchang`). Tithi, nakshatra, yoga ve karana doğum
  *  anındaki değerdir; `ends_jd_ut` o andan sonraki ilk sınırdır. Vara doğumdan önceki son
@@ -1835,6 +1847,25 @@ export type PanchangNakshatra = {
 	/**  1..=4. */
 	pada: number,
 	ends_jd_ut: number | null,
+};
+
+/**  Bir grahanın panchavargiya balası. */
+export type PanchavargiyaBala = {
+	graha: Graha,
+	/**  Burç lordundan, en çok 30. */
+	kshetra: PanchaPart,
+	/**  Düşüş noktasından uzaklık ÷ 9, en çok 20. */
+	uccha: number | null,
+	/**  Hadda lordundan, en çok 15. */
+	hadda: PanchaPart,
+	/**  Tajika drekkana lordundan, en çok 10. */
+	drekkana: PanchaPart,
+	/**  Navamsha burcunun lordundan, en çok 5. */
+	navamsha: PanchaPart,
+	/**  Beş kalemin toplamı, en çok 80. */
+	total: number | null,
+	/**  `total ÷ 4`, en çok 20. */
+	bala: number | null,
 };
 
 /**  `kind` bilinmeyen bir değer de olabilir (daha yeni sürümün paneli); korunur. */
@@ -2005,6 +2036,34 @@ export type ResolvedRecord = {
  *  doğan (prishthodaya), iki yönlü (ubhayodaya).
  */
 export type RisingMode = "HeadFirst" | "BackFirst" | "BothWays";
+
+/**  Bir sahamın yıllık haritadaki yeri. */
+export type Saham = {
+	id: SahamId,
+	/**  Kullanılan eksilen ve çıkan (gece değişiminden sonra). */
+	minuend: SahamPoint,
+	subtrahend: SahamPoint,
+	/**  Gece biçimi kullanıldı: eksilen ile çıkan yer değiştirdi. */
+	swapped: boolean,
+	/**  Lagna iki terimin arasında değildi: 30° eklendi. */
+	shifted: boolean,
+	/**  Rasi çerçevesinde boylam, [0, 360). */
+	lon: number | null,
+	sign: Sign,
+	deg_in_sign: number | null,
+	/**  Sahamın burcunun lordu. */
+	lord: Graha,
+	/**  Yıl lagnasından sayılan burç evi, 1..=12. */
+	house: number,
+};
+
+/**  İlk sürümün sahamları, tablo sırasında. */
+export type SahamId = "Punya" | "Vidya" | "Yashas" | "Mahatmya" | "Bhratri" | "Pitri" | "Matri" | "Putra" | "Vivaha" | "Karma" | "Roga" | "Shatru";
+
+/**  Formülün bir terimi. */
+export type SahamPoint = ({ Graha: Graha }) & { Saham?: never } | "Lagna" | 
+/**  Tabloda daha önce gelen bir saham. */
+({ Saham: SahamId }) & { Graha?: never };
 
 /**  Güneş'in bir sidereal burca girişi ve o anın olguları. */
 export type Sankranti = {
@@ -2264,6 +2323,27 @@ export type TagCount = {
 	charts: number,
 };
 
+/**  Tajika bakışının türü. */
+export type TajikaAspectKind = 
+/**  5. ve 9. burç: açık dost bakış. */
+"OpenFriend" | 
+/**  3. ve 11. burç: gizli dost bakış. */
+"SecretFriend" | 
+/**  4. ve 10. burç: gizli düşman bakış. */
+"SecretEnemy" | 
+/**  1. ve 7. burç: açık düşman bakış (kavuşum ve karşıtlık). */
+"OpenEnemy";
+
+/**  Yıllık haritanın Tajika olguları. */
+export type TajikaReport = {
+	/**  Dönüş anında Güneş yıllık haritanın ufkunun üstündeydi. */
+	day: boolean,
+	year_lord: YearLord,
+	/**  On iki saham, tablo sırasında. */
+	sahams: Saham[],
+	method: string,
+};
+
 /**
  *  Tara bala: doğum nakshatrasından günün nakshatrasına sayımın dokuzlu döngüdeki yeri
  *  (1 Janma … 9 Parama Mitra) ve elverişli kümede olup olmadığı.
@@ -2476,6 +2556,8 @@ export type VarshaReport = {
 	 *  bilinmiyorsa `None`.
 	 */
 	facts: YearFacts | null,
+	/**  Yıl lordu ve sahamlar (Plan 28); lagnaya bağlıdır: doğum saati bilinmiyorsa `None`. */
+	tajika: TajikaReport | null,
 	mudda: MuddaDasha,
 	/**  Doğum haritasının ya da yıllık haritanın konum duyarlılığı uyarısı (`LowPrecision`). */
 	warnings: ChartWarning[],
@@ -2558,12 +2640,46 @@ export type YearFacts = {
 	muntha: Muntha,
 };
 
+/**  Yıl lordu ve dökümü. */
+export type YearLord = {
+	/**  Adaylar, ilk görevlerinin sırasında. */
+	candidates: YearLordCandidate[],
+	lord: Graha,
+	rule: YearLordRule,
+};
+
+/**  Bir aday: tuttuğu görevler, puanı ve yıl lagnasına bakışı. */
+export type YearLordCandidate = {
+	graha: Graha,
+	/**  Görev sırasında, en az bir görev. */
+	offices: YearOffice[],
+	bala: PanchavargiyaBala,
+	/**  Adayın burcu, yıl lagnasının burcundan sayınca, 1..=12. */
+	lagna_house: number,
+	/**  Yıl lagnasına Tajika bakışı; 2, 6, 8 ve 12. burçtaki aday bakmaz. */
+	lagna_aspect: TajikaAspectKind | null,
+};
+
+/**  Seçimi veren kural. */
+export type YearLordRule = 
+/**  Lagnaya bakan adayların balası en yüksek olanı. */
+"Strongest" | 
+/**  Bala eşit: daha çok görev tutan. */
+"MoreOffices" | 
+/**  Bala ve görev sayısı eşit: görev sırasında önce gelen. */
+"OfficeOrder" | 
+/**  Hiçbir aday lagnaya bakmıyor: muntha lordu. */
+"MunthaLord";
+
 /**  Bir takvim ayı. */
 export type YearMonth = {
 	year: number,
 	/**  1..=12. */
 	month: number,
 };
+
+/**  Yıl lordu adayının tuttuğu görev. */
+export type YearOffice = "MunthaLord" | "NatalLagnaLord" | "AnnualLagnaLord" | "TrirashiLord" | "DayNightLord";
 
 export type YogaGroup = "Mahapurusha" | "Lunar" | "Solar" | "Raja" | "Dhana" | "Exchange" | "ViparitaRaja" | "NeechaBhanga" | "NabhasaCount" | "NabhasaAshraya" | "Dosha";
 
