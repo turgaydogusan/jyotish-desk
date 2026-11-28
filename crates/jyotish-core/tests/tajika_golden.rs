@@ -1,14 +1,15 @@
 //! Varshaphala II el örnekleri (yol haritası §4.14, Plan 28; ileri modüller spec'i §13): beklenen
 //! değerler kuraldan elle türetilir (`derivation`), başka yazılımın çıktısı olamaz (K9). Alt
-//! klasörler `tests/golden/modules/varsha/` altındadır: `panchavargiya/` (beş kalem ve bala) ve
-//! `year_lord/` (beş görev, adaylar ve seçim). Tablolar ve onay bekleyen varyant noktaları
-//! `varsha/REVIEW.md`'dedir. Boylamlar sidereal sayılır (rasi çerçevesi).
+//! klasörler `tests/golden/modules/varsha/` altındadır: `panchavargiya/` (beş kalem ve bala),
+//! `year_lord/` (beş görev, adaylar ve seçim) ve `saham/` (on iki saham, gece biçimi ve 30°
+//! kuralı). Tablolar ve onay bekleyen varyant noktaları `varsha/REVIEW.md`'dedir. Boylamlar
+//! sidereal sayılır (rasi çerçevesi).
 
 use std::path::PathBuf;
 
 use jyotish_core::varsha::{
-    is_day_chart, panchavargiya_bala, year_facts, year_lord, PanchaPart, PanchaStanding,
-    TajikaAspectKind, YearLordRule, YearOffice,
+    is_day_chart, panchavargiya_bala, sahams, year_facts, year_lord, PanchaPart, PanchaStanding,
+    SahamId, TajikaAspectKind, YearLordRule, YearOffice, SAHAM_FORMULAS,
 };
 use jyotish_core::{Graha, Sign};
 use serde::de::DeserializeOwned;
@@ -17,6 +18,7 @@ use serde::Deserialize;
 /// Örnek silmek testi düşürür.
 const MIN_PANCHAVARGIYA: usize = 8;
 const MIN_YEAR_LORD: usize = 5;
+const MIN_SAHAM: usize = 4;
 /// Örneklerdeki puanlar altı ondalığa yuvarlanmıştır.
 const POINT_TOLERANCE: f64 = 1e-6;
 
@@ -292,4 +294,97 @@ fn the_fixtures_cover_the_standings_the_offices_and_the_rules() {
     assert!(lords.iter().any(|f| f.expected.candidates.len() == 5));
     // Eşitlik kuralları (daha çok görev, görev sırası) gerçek konumlarda uccha puanının
     // sürekliliği yüzünden kurulamaz: `year_lord.rs`'in birim testlerindedir.
+}
+
+/// Yıl lagnası ve yıllık haritanın yedi grahası.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct SahamInput {
+    lagna_lon: f64,
+    lons: [f64; 7],
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct SahamRow {
+    id: SahamId,
+    swapped: bool,
+    shifted: bool,
+    lon: f64,
+    sign: Sign,
+    lord: Graha,
+    house: u8,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct SahamExpected {
+    day: bool,
+    sahams: Vec<SahamRow>,
+}
+
+fn saham_fixtures() -> Vec<Fixture<SahamExpected, SahamInput>> {
+    load("saham", MIN_SAHAM)
+}
+
+#[test]
+fn saham_fixtures_match_the_engine() {
+    for f in saham_fixtures() {
+        let day = is_day_chart(f.input.lagna_lon, f.input.lons[0]);
+        assert_eq!(day, f.expected.day, "{}: day", f.id);
+        let got = sahams(f.input.lagna_lon, &f.input.lons, day);
+        assert_eq!(got.len(), f.expected.sahams.len(), "{}", f.id);
+        for (s, want) in got.iter().zip(&f.expected.sahams) {
+            assert_eq!(
+                (s.id, s.swapped, s.shifted, s.sign, s.lord, s.house),
+                (
+                    want.id,
+                    want.swapped,
+                    want.shifted,
+                    want.sign,
+                    want.lord,
+                    want.house
+                ),
+                "{}",
+                f.id
+            );
+            close(s.lon, want.lon, &f.id, "saham lon");
+            // Örneğin kendi tutarlılığı: burç boylamdan okunur.
+            assert_eq!(want.sign, Sign::of(want.lon), "{}: {:?}", f.id, want.id);
+        }
+    }
+}
+
+#[test]
+fn the_saham_fixtures_list_the_whole_table_by_day_and_by_night() {
+    let fixtures = saham_fixtures();
+    assert!(fixtures.iter().any(|f| f.expected.day));
+    assert!(fixtures.iter().any(|f| !f.expected.day));
+    for f in &fixtures {
+        // Her örnek on iki sahamı tablo sırasında yazar.
+        let ids: Vec<SahamId> = f.expected.sahams.iter().map(|s| s.id).collect();
+        let table: Vec<SahamId> = SAHAM_FORMULAS.iter().map(|x| x.id).collect();
+        assert_eq!(ids, table, "{}", f.id);
+        // Gece biçimi yalnızca gece haritasında ve yalnızca işaretli sahamlarda kullanılır.
+        for (row, formula) in f.expected.sahams.iter().zip(SAHAM_FORMULAS) {
+            assert_eq!(
+                row.swapped,
+                formula.night_swap && !f.expected.day,
+                "{}: {:?}",
+                f.id,
+                row.id
+            );
+        }
+    }
+    let rows: Vec<&SahamRow> = fixtures.iter().flat_map(|f| &f.expected.sahams).collect();
+    // 30° kuralı iki yönde de görülür; Roga'da lagna yayın ucudur ve hiç eklenmez.
+    assert!(rows.iter().filter(|r| r.shifted).count() >= 10);
+    assert!(rows.iter().filter(|r| !r.shifted).count() >= 10);
+    assert!(rows
+        .iter()
+        .filter(|r| r.id == SahamId::Roga)
+        .all(|r| !r.shifted));
+    // Punya, gündüz ve gece örneklerinin ikisinde de vardır ve gece biçimi görülür.
+    assert!(rows.iter().any(|r| r.id == SahamId::Punya && r.swapped));
+    assert!(rows.iter().any(|r| r.id == SahamId::Punya && !r.swapped));
 }

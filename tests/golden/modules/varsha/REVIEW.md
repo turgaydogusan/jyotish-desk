@@ -111,3 +111,219 @@ bulduğu farkları yazar.
 |---|---|---|
 | Plan 27'yi yazan oturum (örneklerin yazarı) | 2026-11-28 | Örnekler, motorun kaynağından ayrı yazılmış bir türetmeyle kural metninden üretildi ve motorla karşılaştırıldı: `muntha/` beş örnek; `mudda/` dokuz örnek, 81 dönem bitişi ve üç örnekte 27 alt dönem bitişi; fark yok. Sınır: türetmeyi ve motoru aynı yazar yazdı; kuralın okunuşundaki ortak bir yanlış ikisinde de aynıdır. Bu kayıt aritmetiği ve kuralların uygulanışını doğrular, okuma seçimlerini (yukarıdaki onay tablosu) değil. |
 | Plan 27 Task 8'i yürüten ajan (örnekleri yazan oturum dışında) | 2026-11-28 | 14/14 uyuştu: beş muntha örneği; dokuz mudda örneğinde 81 dönem ve 27 alt dönem bitişi, fark yok. Hesap yalnızca `input`'tan ve bu dosyanın kural ve tablolarından başlar, motoru çalıştırmaz. Sınır: yürüten ajan aynı planın kodunu da yazdı; bu kayıt kuralların uygulanışını ve aritmetiği doğrular, okuma seçimlerini (onay tablosu) değil. |
+
+# Varshaphala II (Plan 28): Tajika bakışları, panchavargiya bala, yıl lordu ve sahamlar
+
+Kaynak: eksikler yol haritası §4.14 (ikinci yarı) ve Plan 28'in kararları; klasik dayanak Tajika
+geleneğinin yıl lordu ve saham bölümleridir (genel gönderme; alıntı yapılmaz). Sahibi tabloları
+sağlamadı: aşağıdaki **her tablo bellekten aktarılmıştır** (yol haritası Y4) ve hücre hücre basılı
+bir kaynakla karşılaştırılmayı bekler. Onaya dek Varshaphala panelinin yıl lordu ve saham
+bölümleri "doğrulanmamış tablo" notunu taşır. Yöntem kimliği `varsha.tajika_v1`'dir; bir hücre ya
+da okuma değişirse önce bu dosya ve el örnekleri, sonra kod değişir ve kimlik `v2` olur.
+
+Bu dizine üç dizi eklenir; hepsi `crates/jyotish-core/tests/tajika_golden.rs` ile yüklenir:
+
+- `panchavargiya/`: yıllık haritanın yedi grahasının boylamı (sidereal sayılır) ve puanı sorulan
+  graha. Her dosya beş kalemi (lord, durum, puan), toplamı ve balayı yazar.
+- `year_lord/`: iki lagna boylamı, tamamlanan yıl ve yedi graha. Her dosya gündüz-gece okumasını,
+  beş görevi tutan grahaları, adayların balasını ve lagnaya bakışını, seçilen lordu ve kuralı
+  yazar.
+- `saham/`: yıl lagnası ve yedi graha. Her dosya on iki sahamın boylamını, burcunu, lordunu,
+  evini, gece biçiminin kullanılıp kullanılmadığını ve 30° eklenip eklenmediğini yazar.
+
+Gerçek motorla çapraz denetim `app/src-tauri/tests/tajika.rs`'tedir: gündüz-gece okuması yıllık
+haritanın gün doğumu ve batımıyla, seçim adayların dökümünden, sahamlar haritanın boylamlarından
+ayrı bir yazımla yeniden kurulur.
+
+## Okuma kuralları (11–25)
+
+11. **Gündüz ve gece.** Dönüş anında Güneş yıllık haritanın ufkunun üstündeyse yıl gündüz
+    yılıdır. Güneş, lagnadan ileri sayınca 180° ile 360° arasındaysa ufkun üstündedir (lagnadan
+    sayılan 7–12. eşit evler). Tam ufukta: batarken gündüz, doğarken gece sayılır.
+12. **Tajika bakışı.** Bakış burçtan burca sayılır (bakanın burcu 1): T1 tablosu. Bakış
+    karşılıklıdır: 3. burca bakan, 11. burçtan bakılır ve tür aynıdır. Yalnızca yedi graha bakar;
+    düğümlerin bakışı yoktur.
+13. **Deeptamsha ve orb.** Her grahanın deeptamshası T2'dedir. İki graha arasındaki bakışın orbu
+    iki deeptamshanın ortalamasıdır. Bakışın tam açısı `(sayım − 1) × 30°`'dir; iki grahanın
+    arasındaki yayın tam açıdan uzaklığı orbu aşmıyorsa (sınır dahil) bakış "orb içinde"dir.
+    Bakışa güç puanı verilmez.
+14. **Tajika dostluğu.** Bir grahadan sayınca 3, 5, 9 ve 11. burçtaki graha dostudur; 1, 4, 7 ve
+    10. burçtaki düşmanıdır; 2, 6, 8 ve 12. burçtaki nötrdür. Sayım yıllık haritanın burçlarından
+    yapılır ve iki yönden aynı sonucu verir.
+15. **Panchavargiya bala.** Yedi grahanın her biri için beş kalem toplanır (T3): kshetra, uccha,
+    hadda, drekkana, navamsha. Uccha dışındaki dört kalemde puan, grahanın bulunduğu dilimin
+    lordunun grahaya durumundan okunur: lord grahanın kendisiyse tam puan; dostuysa dörtte üç;
+    nötrse yarım; düşmanıysa çeyrek. Durum 14. kuraldaki dostluktur. Toplam 80 üzerindendir; bala
+    toplamın dörtte biridir (20 üzerinden).
+16. **Uccha.** Grahanın derin düşüş noktasından açısal uzaklığı (en çok 180°) dokuza bölünür:
+    derin yücelmede 20, derin düşüşte 0 (T4).
+17. **Hadda.** Burç içi derece T5 tablosundaki dilime düşer; dilimin bitiş derecesi sonraki
+    dilime aittir. Güneş'in ve Ay'ın haddası yoktur: ikisi hadda kaleminde hiçbir zaman tam puan
+    almaz.
+18. **Drekkana.** Tajika drekkana lordları kullanılır (T6): otuz altı on derecelik dilim, Koç'un
+    ilk diliminden başlayarak Mars, Güneş, Venüs, Merkür, Ay, Satürn, Jüpiter sırasını yineler.
+19. **Navamsha.** Uygulamanın ortak navamsha bölümüdür (D9); kalemin lordu navamsha burcunun
+    lordudur.
+20. **Beş görev.** (1) Muntha lordu; (2) doğum lagnasının lordu; (3) yıl lagnasının lordu;
+    (4) üçlülük lordu: yıl lagnasının burcundan, gündüz ve gece ayrı (T7); (5) gün-gece lordu:
+    gündüz Güneş'in, gece Ay'ın yıllık haritada bulunduğu burcun lordu. Bir graha birden çok
+    görev tutabilir; adaylar görev tutan ayrı grahalardır. Düğümler görev tutamaz.
+21. **Lagnaya bakış.** Adayın burcu yıl lagnasının burcundan sayılır; 1, 3, 4, 5, 7, 9, 10 ve
+    11. burçtaki aday lagnaya bakar, 2, 6, 8 ve 12. burçtaki bakmaz. Orb aranmaz.
+22. **Seçim.** Yıl lordu, lagnaya bakan adayların balası en yüksek olanıdır. Bala eşitse daha çok
+    görev tutan; o da eşitse görev sırasında (20. kuraldaki sıra) önce gelen seçilir. Hiçbir aday
+    lagnaya bakmıyorsa yıl lordu muntha lordudur. Ay için özel bir kural uygulanmaz.
+23. **Sahamlar.** Her saham `eksilen − çıkan + lagna`'dır (T8). Gece yılında, tabloda gece biçimi
+    yazılı sahamlarda eksilen ile çıkan yer değiştirir. Lagna, çıkandan eksilene ileri doğru
+    giden yayın üstünde değilse (uçlar yayın üstündedir) sonuca 30° eklenir. Terimi Punya olan
+    sahamlar, 30° kuralı uygulanmış Punya'yı kullanır.
+24. **Doğum saati bilinmiyorsa** yıl lordu ve sahamlar verilmez (hepsi lagna ister).
+25. **Çerçeve.** Burçlar, dilimler ve saham boylamları rasi çerçevesindedir (tropikal-rasi
+    kipinde tropikal). Gündüz-gece okuması ve 30° kuralı çerçeveden bağımsızdır.
+
+## Tablolar (T1–T8)
+
+**T1. Bakışın türü** (bakanın burcundan sayım):
+
+| Sayım | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Tür | açık düşman | yok | gizli dost | gizli düşman | açık dost | yok | açık düşman | yok | açık dost | gizli düşman | gizli dost | yok |
+| Tam açı | 0° | — | 60° | 90° | 120° | — | 180° | — | 240° | 270° | 300° | — |
+| Dostluk | düşman | nötr | dost | düşman | dost | nötr | düşman | nötr | dost | düşman | dost | nötr |
+
+**T2. Deeptamsha** (derece):
+
+| Graha | Güneş | Ay | Mars | Merkür | Jüpiter | Venüs | Satürn |
+|---|---|---|---|---|---|---|---|
+| Deeptamsha | 15 | 12 | 8 | 7 | 9 | 7 | 9 |
+
+**T3. Panchavargiya kalem puanları:**
+
+| Kalem | Kendi dilimi | Dostun dilimi | Nötrün dilimi | Düşmanın dilimi |
+|---|---|---|---|---|
+| Kshetra (burç) | 30 | 22,5 | 15 | 7,5 |
+| Hadda | 15 | 11,25 | 7,5 | 3,75 |
+| Drekkana | 10 | 7,5 | 5 | 2,5 |
+| Navamsha | 5 | 3,75 | 2,5 | 1,25 |
+
+Uccha: 0–20 (düşüş noktasından uzaklık ÷ 9). Toplam en çok 80; bala = toplam ÷ 4, en çok 20.
+
+**T4. Derin yücelme ve düşüş noktaları** (uygulamanın ortak tablosu):
+
+| Graha | Güneş | Ay | Mars | Merkür | Jüpiter | Venüs | Satürn |
+|---|---|---|---|---|---|---|---|
+| Yücelme | Koç 10° | Boğa 3° | Oğlak 28° | Başak 15° | Yengeç 5° | Balık 27° | Terazi 20° |
+| Düşüş | Terazi 10° | Akrep 3° | Yengeç 28° | Balık 15° | Oğlak 5° | Başak 27° | Koç 20° |
+
+**T5. Hadda tablosu** (on iki burç × beş dilim; her hücre lord ve derece aralığı, bitiş dışarıda):
+
+| Burç | 1. dilim | 2. dilim | 3. dilim | 4. dilim | 5. dilim | Onay |
+|---|---|---|---|---|---|---|
+| Koç | Jüpiter 0°–6° | Venüs 6°–12° | Merkür 12°–20° | Mars 20°–25° | Satürn 25°–30° | Bekliyor |
+| Boğa | Venüs 0°–8° | Merkür 8°–14° | Jüpiter 14°–22° | Satürn 22°–27° | Mars 27°–30° | Bekliyor |
+| İkizler | Merkür 0°–6° | Venüs 6°–12° | Jüpiter 12°–17° | Mars 17°–24° | Satürn 24°–30° | Bekliyor |
+| Yengeç | Mars 0°–7° | Venüs 7°–13° | Merkür 13°–19° | Jüpiter 19°–26° | Satürn 26°–30° | Bekliyor |
+| Aslan | Jüpiter 0°–6° | Venüs 6°–11° | Satürn 11°–18° | Merkür 18°–24° | Mars 24°–30° | Bekliyor |
+| Başak | Merkür 0°–7° | Venüs 7°–17° | Jüpiter 17°–21° | Mars 21°–28° | Satürn 28°–30° | Bekliyor |
+| Terazi | Satürn 0°–6° | Merkür 6°–14° | Jüpiter 14°–21° | Venüs 21°–28° | Mars 28°–30° | Bekliyor |
+| Akrep | Mars 0°–7° | Venüs 7°–11° | Merkür 11°–19° | Jüpiter 19°–24° | Satürn 24°–30° | Bekliyor |
+| Yay | Jüpiter 0°–12° | Venüs 12°–17° | Merkür 17°–21° | Mars 21°–26° | Satürn 26°–30° | Bekliyor |
+| Oğlak | Merkür 0°–7° | Jüpiter 7°–14° | Venüs 14°–22° | Satürn 22°–26° | Mars 26°–30° | Bekliyor |
+| Kova | Merkür 0°–7° | Venüs 7°–13° | Jüpiter 13°–20° | Mars 20°–25° | Satürn 25°–30° | Bekliyor |
+| Balık | Venüs 0°–12° | Jüpiter 12°–16° | Merkür 16°–19° | Mars 19°–28° | Satürn 28°–30° | Bekliyor |
+
+Lord başına toplam derece: Mars 67, Merkür 76, Jüpiter 78, Venüs 83, Satürn 56 (toplam 360).
+
+**T6. Tajika drekkana lordları** (burç başına üç on derecelik dilim):
+
+| Burç | 0°–10° | 10°–20° | 20°–30° | Onay |
+|---|---|---|---|---|
+| Koç | Mars | Güneş | Venüs | Bekliyor |
+| Boğa | Merkür | Ay | Satürn | Bekliyor |
+| İkizler | Jüpiter | Mars | Güneş | Bekliyor |
+| Yengeç | Venüs | Merkür | Ay | Bekliyor |
+| Aslan | Satürn | Jüpiter | Mars | Bekliyor |
+| Başak | Güneş | Venüs | Merkür | Bekliyor |
+| Terazi | Ay | Satürn | Jüpiter | Bekliyor |
+| Akrep | Mars | Güneş | Venüs | Bekliyor |
+| Yay | Merkür | Ay | Satürn | Bekliyor |
+| Oğlak | Jüpiter | Mars | Güneş | Bekliyor |
+| Kova | Venüs | Merkür | Ay | Bekliyor |
+| Balık | Satürn | Jüpiter | Mars | Bekliyor |
+
+**T7. Üçlülük lordları** (yıl lagnasının burcundan):
+
+| Yıl lagnası | Gündüz | Gece | Onay |
+|---|---|---|---|
+| Koç | Güneş | Jüpiter | Bekliyor |
+| Boğa | Venüs | Ay | Bekliyor |
+| İkizler | Satürn | Merkür | Bekliyor |
+| Yengeç | Venüs | Mars | Bekliyor |
+| Aslan | Jüpiter | Güneş | Bekliyor |
+| Başak | Ay | Venüs | Bekliyor |
+| Terazi | Merkür | Satürn | Bekliyor |
+| Akrep | Mars | Venüs | Bekliyor |
+| Yay | Satürn | Satürn | Bekliyor |
+| Oğlak | Mars | Mars | Bekliyor |
+| Kova | Jüpiter | Jüpiter | Bekliyor |
+| Balık | Ay | Ay | Bekliyor |
+
+**T8. Saham formülleri** (ilk sürümün on iki sahamı):
+
+| Saham | Gündüz biçimi | Gece biçimi | Onay |
+|---|---|---|---|
+| Punya | Ay − Güneş + lagna | Güneş − Ay + lagna | Bekliyor |
+| Vidya | Güneş − Ay + lagna | Ay − Güneş + lagna | Bekliyor |
+| Yashas | Jüpiter − Punya + lagna | Punya − Jüpiter + lagna | Bekliyor |
+| Mahatmya | Punya − Mars + lagna | Mars − Punya + lagna | Bekliyor |
+| Bhratri | Jüpiter − Satürn + lagna | gündüz biçimiyle aynı | Bekliyor |
+| Pitri | Satürn − Güneş + lagna | Güneş − Satürn + lagna | Bekliyor |
+| Matri | Ay − Venüs + lagna | Venüs − Ay + lagna | Bekliyor |
+| Putra | Jüpiter − Ay + lagna | gündüz biçimiyle aynı | Bekliyor |
+| Vivaha | Venüs − Satürn + lagna | gündüz biçimiyle aynı | Bekliyor |
+| Karma | Mars − Merkür + lagna | Merkür − Mars + lagna | Bekliyor |
+| Roga | lagna − Ay + lagna | gündüz biçimiyle aynı | Bekliyor |
+| Shatru | Mars − Satürn + lagna | Satürn − Mars + lagna | Bekliyor |
+
+## Sahibin onayını bekleyen kurallar ve bilinen varyant noktaları (13–40)
+
+Numaralar yukarıdaki listeyi (1–12) sürdürür. Her satır ve T1–T8'in her hücresi basılı bir Tajika
+kaynağıyla karşılaştırılmayı bekler. Yürüten ajan bu noktaları başka bir yazılımla ya da çevrimiçi
+bir kaynakla karşılaştırmaz.
+
+| No | Nokta | Bu plandaki okuma | Bilinen öteki okuma | Durum |
+|---|---|---|---|---|
+| 13 | Gündüz-gece tanımı | Güneş'in merkezi geometrik ufkun üstünde (lagnadan 180°–360° ileride) | Gün doğumu ve batımı anları (kırılma ve diskin kenarı sayılır; ufka birkaç dakika uzakta ayrışır) | Bekliyor |
+| 14 | Bakış türleri (T1, on iki hücre) | 5/9 açık dost; 3/11 gizli dost; 4/10 gizli düşman; 1/7 açık düşman; 2/6/8/12 yok | Kavuşumun (1) bakış sayılmaması | Bekliyor |
+| 15 | Bakışın güç puanı | Verilmez | Her sayım için altmış üzerinden ayrı bir puan | Bekliyor |
+| 16 | Deeptamsha (T2, yedi hücre) | 15, 12, 8, 7, 9, 7, 9 | — | Bekliyor |
+| 17 | Orb | İki deeptamshanın ortalaması; sınır dahil | Her grahanın kendi deeptamshası; iki deeptamshanın toplamı | Bekliyor |
+| 18 | Kalemlerde dostluk | Tajika dostluğu: yıllık haritadaki burç sayımı (3/5/9/11 dost; 1/4/7/10 düşman; 2/6/8/12 nötr) | Doğal dostluk tablosu; doğal ve geçici dostluğun bileşimi | Bekliyor |
+| 19 | Kalem puanları (T3, on altı hücre) | 30 / 15 / 10 / 5 ve dörtte üç, yarım, çeyrek | — | Bekliyor |
+| 20 | Bölme kuralı | Toplam ÷ 4 (20 üzerinden) | Toplamın bölünmeden yazılması | Bekliyor |
+| 21 | Uccha | Düşüş noktasından uzaklık ÷ 9; derin noktalar T4 | — | Bekliyor |
+| 22 | Hadda tablosu (T5, altmış hücre) | T5 | İkizler: 2. dilim Jüpiter 6°–12°, 3. dilim Venüs 12°–17°. Yay: 4. dilim Satürn 21°–26°, 5. dilim Mars 26°–30° (bu okumada lord toplamları 66, 76, 79, 82, 57 olur) | Bekliyor |
+| 23 | Hadda sınırı | Bitiş derecesi sonraki dilime aittir | Bitiş derecesi dilimin içindedir | Bekliyor |
+| 24 | Güneş'in ve Ay'ın haddası | Yok; hadda kaleminde tam puan almazlar | — | Bekliyor |
+| 25 | Drekkana lordları (T6, otuz altı hücre) | Tajika sırası (Mars, Güneş, Venüs, Merkür, Ay, Satürn, Jüpiter) | Burcun kendisinin, 5. ve 9. burcunun lordu (uygulamanın D3 bölümü) | Bekliyor |
+| 26 | Navamsha | Uygulamanın D9 bölümü | — | Bekliyor |
+| 27 | Beş görevin tanımı | 20. kural | Gün-gece lordu yerine gün lordu (vara) ya da saat lordu | Bekliyor |
+| 28 | Üçlülük tablosu (T7, yirmi dört hücre) | T7 | Elementin üçüncü burcunda gündüz ve gece için ayrı lord | Bekliyor |
+| 29 | Lagnaya bakış | Burçtan burca; orb aranmaz | Lagnanın derecesine orb içinde bakış | Bekliyor |
+| 30 | Seçim | Lagnaya bakan adayların en güçlüsü | Bakışa bakmadan en güçlü aday | Bekliyor |
+| 31 | Eşitlik sırası | Daha çok görev; sonra görev sırası (muntha, doğum lagnası, yıl lagnası, üçlülük, gün-gece) | Eşitlikte muntha lordu; eşitlikte yıl lagnasının lordu | Bekliyor |
+| 32 | Hiçbir aday bakmıyorsa | Muntha lordu | Balası en yüksek aday; gün-gece lordu | Bekliyor |
+| 33 | Ay'ın yıl lordu olması | Özel kural yok: Ay seçilebilir | Ay yıl lordu olmaz; yerine Ay'ın burcunun lordu ya da Ay'ın bağ kurduğu graha alınır | Bekliyor |
+| 34 | Balanın alt sınırı | Aranmaz | Balası belli bir eşiğin altındaki aday seçilmez | Bekliyor |
+| 35 | Saham listesi | On iki saham (T8) | Daha geniş liste (yol haritasının önerisi on altı; klasik liste elliyi aşar) | Bekliyor |
+| 36 | Saham formülleri (T8, on iki satır) | T8, gündüz biçimi | — | Bekliyor |
+| 37 | Gece değişimi (T8, on iki satır) | Bhratri, Putra, Vivaha ve Roga değişmez; ötekilerde eksilen ile çıkan yer değiştirir | Hiçbir sahamda değişim yapılmaması; yalnızca Punya ve Vidya'da değişim | Bekliyor |
+| 38 | 30° kuralı | Lagna, çıkandan eksilene ileri giden yayın üstünde değilse 30° eklenir; uçlar yayın üstündedir | Kuralın hiç uygulanmaması; yayın ters yönde okunması | Bekliyor |
+| 39 | Punya'yı kullanan sahamlar | 30° kuralı uygulanmış Punya ile | 30° eklenmemiş Punya ile | Bekliyor |
+| 40 | Sahamın çerçevesi ve evi | Rasi çerçevesi; ev yıl lagnasından sayılan burç evi | Her kipte sidereal; ev başlangıçlarına göre ev | Bekliyor |
+
+Denetleyen (sahibi), tarih ve kullanılan basılı kaynak (Plan 28 bölümü):
+
+| Denetleyen | Tarih | Kaynak | Sonuç |
+|---|---|---|---|
+| — | — | — | Bekliyor |
