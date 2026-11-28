@@ -327,3 +327,56 @@ Denetleyen (sahibi), tarih ve kullanılan basılı kaynak (Plan 28 bölümü):
 | Denetleyen | Tarih | Kaynak | Sonuç |
 |---|---|---|---|
 | — | — | — | Bekliyor |
+
+## Elle denetim kaydı (Plan 28)
+
+**[otomatik]** maddeler, adı geçen testler yeşil görüldükten sonra işaretlenir. **[insan]**
+maddelerini ve yukarıdaki 13–40. noktalar ile T1–T8'in "Onay" sütunlarını yalnızca sahibi
+işaretler; bunlar sonraki planı engellemez (yol haritası Y3).
+
+- [x] **[otomatik]** Bakış türü, tam açı, dostluk, deeptamsha, orb ve gündüz-gece okuması:
+  `crates/jyotish-core/src/varsha/tajika.rs` (6 test; sayımın iki yönden aynı sonucu verdiği
+  ikinci yazımla).
+- [x] **[otomatik]** Hadda tablosu (dilim genişlikleriyle ikinci yazım; her burçta beş lord; lord
+  toplamları), Tajika drekkana (yedili sıranın yinelenmesiyle ikinci yazım), kalem payları, uccha
+  ve bir grahanın elle türetilmiş balası: `varsha/panchavargiya.rs` (7 test).
+- [x] **[otomatik]** Üçlülük tablosu (element kuralıyla ikinci yazım), gün-gece lordu, adayların
+  toplanması, seçim ve eşitlik kuralları: `varsha/year_lord.rs` (5 test).
+- [x] **[otomatik]** Saham tablosunun biçimi, 30° kuralı (iki yayın toplamıyla ikinci yazım),
+  gündüz ve gece biçimleri: `varsha/saham.rs` (6 test); raporun bölümü, doğum saati bilinmeyen
+  harita ve tropikal-rasi kipi: `varsha/tajika_report.rs` (3 test).
+- [x] **[otomatik]** El örnekleri: sekiz bala, beş yıl lordu ve dört saham dosyası (48 saham
+  satırı) motorla uyuşur; kapsam testleri durumları sabitler:
+  `crates/jyotish-core/tests/tajika_golden.rs` (5 test).
+- [x] **[otomatik]** Gerçek motor: beş doğum anı × 41 yaş; gündüz-gece okuması gün doğumu ve
+  batımıyla (ufka on dakikadan yakın dönüşler dışında) uyuşur; seçim dökümden, sahamlar haritanın
+  boylamlarından yeniden kurulur: `app/src-tauri/tests/tajika.rs` (1 test).
+- [x] **[otomatik]** Panel: not, gündüz-gece satırı, yıl lordu ve kuralı, aday tablosu, saham
+  tablosu, gece biçimi, doğum saati bilinmeyen harita ve üç dil:
+  `app/ui/varsha/TajikaSections.test.tsx` (7 test); akış: `app/e2e/tajika.desk.spec.ts`.
+- [ ] **[insan]** T5 hadda tablosunun altmış hücresi basılı kaynakla karşılaştırıldı (özellikle
+  İkizler'in 2. ve 3., Yay'ın 4. ve 5. dilimi: 22. nokta).
+- [ ] **[insan]** T6 Tajika drekkana lordları (otuz altı hücre) ve 25. noktadaki seçim onaylandı.
+- [ ] **[insan]** T7 üçlülük tablosu (yirmi dört hücre) ve beş görevin tanımı (27. nokta)
+  onaylandı.
+- [ ] **[insan]** T1 bakış türleri, T2 deeptamsha ve orb okuması (14–17. noktalar) onaylandı.
+- [ ] **[insan]** T3 kalem puanları, bölme kuralı ve kalemlerde kullanılan dostluk (18–21.
+  noktalar) onaylandı.
+- [ ] **[insan]** Seçim ve eşitlik kuralları ile Ay'ın yıl lordu olması (29–34. noktalar)
+  onaylandı.
+- [ ] **[insan]** T8'in on iki formülü, gece biçimleri ve 30° kuralı (35–40. noktalar) onaylandı;
+  ilk sürümün saham listesi yeterli bulundu ya da eklenecek sahamlar formülleriyle yazıldı.
+- [ ] **[insan]** Gerçek uygulamada bilinen bir haritanın bir yılı açıldı: yıl lordu dökümü ve en
+  az üç saham elle yapılan hesapla karşılaştırıldı; "doğrulanmamış tablo" notu görüldü.
+
+## Gözden geçirme kaydı (Plan 28)
+
+Gözden geçiren (örnekleri yazan dışında biri) her örnekte yalnızca `input`'tan başlar, motoru
+çalıştırmadan ve Rust kaynağını okumadan, bu bölümün okuma kurallarından ve tablolarından balayı
+(`panchavargiya/`), görevleri, adayları ve seçimi (`year_lord/`) ya da on iki sahamı (`saham/`)
+yeniden hesaplar; sonucunu `expected` ile karşılaştırır ve aşağıya adını, tarihini ve bulduğu
+farkları yazar.
+
+| Gözden geçiren | Tarih | Sonuç |
+|---|---|---|
+| Plan 28'i yazan oturum (örneklerin yazarı) | 2026-11-28 | Örnekler, motorun kaynağından ayrı yazılmış bir türetmeyle (kesirli aritmetik; hadda genişliklerle, drekkana yedili sırayla, navamsha element kuralıyla, 30° kuralı iki yayın toplamıyla) kural metninden üretildi ve motorla karşılaştırıldı: sekiz bala örneği, beş yıl lordu örneği, dört saham örneğinde 48 saham; fark yok. Sınır: türetmeyi ve motoru aynı yazar yazdı ve tablolar aynı bellekten geldi; bir hücredeki ortak yanlış ikisinde de aynıdır. Basılı kaynak onayı sahibinindir. |
