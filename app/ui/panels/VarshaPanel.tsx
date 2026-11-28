@@ -20,6 +20,7 @@ import { useLastData } from "../modules/useModule";
 import { useVarsha, VARSHA_PLACES, varshaPlace, varshaPlaceChoice, type VarshaPlaceChoice } from "../modules/useVarsha";
 import { useSession } from "../session/store";
 import { usePrefs } from "../settings/prefs";
+import { TajikaSections } from "../varsha/TajikaSections";
 import { VarshaYearControls } from "../varsha/YearControls";
 import { useVarshaAge } from "../varsha/yearStore";
 import { zoneLabel } from "../varsha/zone";
@@ -159,6 +160,12 @@ function Report({ panel, opened, view, choice, placeName }: { panel: Panel; open
           <Positions chart={chart} />
           <SaveAsEvent opened={opened} age={report.age} home={choice === "home"} />
         </>
+      )}
+      {report.tajika !== null && <TajikaSections tajika={report.tajika} />}
+      {!report.time_known && (
+        <p className="panel-notice" role="note">
+          {t("tajika.timeUnknown")}
+        </p>
       )}
       <p className="panel-message">{t("varsha.reading")}</p>
       <p className="panel-message">{t("varsha.method", { method: report.method })}</p>
