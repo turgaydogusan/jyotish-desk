@@ -46,6 +46,9 @@ export const EVENT_KINDS = [
   "FullMoon",
   "TransitToNatal",
   "HouseFromNatalMoon",
+  // Tutulmalar (yol haritası Plan 30): sona eklenir; önceki adlar ve sıra değişmez.
+  "SolarEclipse",
+  "LunarEclipse",
 ] as const satisfies readonly SkyEventKind[];
 export const HOUSES = Array.from({ length: 12 }, (_, i) => i + 1);
 export const NAKSHATRAS = Array.from({ length: 27 }, (_, i) => i + 1);

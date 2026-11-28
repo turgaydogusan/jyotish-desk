@@ -2148,13 +2148,13 @@ export type SkyEvent = {
 	jd_ut: number | null,
 	/**
 	 *  Olayın grahaları: girişte ve dönüşte tek graha; kavuşumda iki graha (`Graha::ALL`
-	 *  sırasında); yeni ay ve dolunayda Güneş ve Ay; `TransitToNatal`'da önce geçiş grahası,
+	 *  sırasında); yeni ay, dolunay ve tutulmada Güneş ve Ay; `TransitToNatal`'da önce geçiş grahası,
 	 *  sonra doğum grahası.
 	 */
 	grahas: Graha[],
 	/**  Olayın rasi çerçevesindeki burcu (girilen burç; kavuşumun, dönüşün ve Ay'ın burcu). */
 	sign: Sign | null,
-	/**  Girilen nakshatra; yeni ay ve dolunayda Ay'ın nakshatrası. */
+	/**  Girilen nakshatra; yeni ay, dolunay ve tutulmada Ay'ın nakshatrası. */
 	nakshatra: number | null,
 	/**  `HouseFromNatalMoon`: doğum Ay burcundan sayılan yeni ev. */
 	house: number | null,
@@ -2174,7 +2174,14 @@ export type SkyEventKind =
 /**  Geçiş grahasının bir doğum grahasının boylamına gelişi (kendi boylamına dönüşü dahil). */
 "TransitToNatal" | 
 /**  Jüpiter ya da Satürn'ün doğum Ay burcundan sayılan evinin değişmesi. */
-"HouseFromNatalMoon";
+"HouseFromNatalMoon" | 
+/**
+ *  Güneş tutulması; olayın anı en büyük evredir (yol haritası Plan 30). Yeni türler sona
+ *  eklenir: önceki türlerin adı ve sırası değişmez.
+ */
+"SolarEclipse" | 
+/**  Ay tutulması; olayın anı en büyük evredir. */
+"LunarEclipse";
 
 /**  Bir olay ve o andaki UTC ofseti (saat, yerin diliminde gösterilir). */
 export type SkyEventView = {

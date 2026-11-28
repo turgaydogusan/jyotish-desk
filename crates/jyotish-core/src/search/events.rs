@@ -14,6 +14,7 @@ use ephemeris::{Body, Ephemeris};
 use serde::{Deserialize, Serialize};
 
 use crate::chart::rasi_frame;
+use crate::eclipse::eclipse_events;
 use crate::graha::Graha;
 use crate::positions::Positions;
 use crate::settings::{CalcSettings, JD_UT_RANGE};
@@ -58,10 +59,15 @@ pub enum SkyEventKind {
     TransitToNatal,
     /// Jüpiter ya da Satürn'ün doğum Ay burcundan sayılan evinin değişmesi.
     HouseFromNatalMoon,
+    /// Güneş tutulması; olayın anı en büyük evredir (yol haritası Plan 30). Yeni türler sona
+    /// eklenir: önceki türlerin adı ve sırası değişmez.
+    SolarEclipse,
+    /// Ay tutulması; olayın anı en büyük evredir.
+    LunarEclipse,
 }
 
 impl SkyEventKind {
-    pub const ALL: [SkyEventKind; 9] = [
+    pub const ALL: [SkyEventKind; 11] = [
         SkyEventKind::SignIngress,
         SkyEventKind::NakshatraIngress,
         SkyEventKind::StationRetrograde,
@@ -71,6 +77,8 @@ impl SkyEventKind {
         SkyEventKind::FullMoon,
         SkyEventKind::TransitToNatal,
         SkyEventKind::HouseFromNatalMoon,
+        SkyEventKind::SolarEclipse,
+        SkyEventKind::LunarEclipse,
     ];
 
     /// Olay açık bir harita ister.
@@ -82,7 +90,11 @@ impl SkyEventKind {
     pub fn uses_grahas(self) -> bool {
         !matches!(
             self,
-            Self::NewMoon | Self::FullMoon | Self::HouseFromNatalMoon
+            Self::NewMoon
+                | Self::FullMoon
+                | Self::HouseFromNatalMoon
+                | Self::SolarEclipse
+                | Self::LunarEclipse
         )
     }
 }
@@ -94,12 +106,12 @@ pub struct SkyEvent {
     pub kind: SkyEventKind,
     pub jd_ut: f64,
     /// Olayın grahaları: girişte ve dönüşte tek graha; kavuşumda iki graha (`Graha::ALL`
-    /// sırasında); yeni ay ve dolunayda Güneş ve Ay; `TransitToNatal`'da önce geçiş grahası,
+    /// sırasında); yeni ay, dolunay ve tutulmada Güneş ve Ay; `TransitToNatal`'da önce geçiş grahası,
     /// sonra doğum grahası.
     pub grahas: Vec<Graha>,
     /// Olayın rasi çerçevesindeki burcu (girilen burç; kavuşumun, dönüşün ve Ay'ın burcu).
     pub sign: Option<Sign>,
-    /// Girilen nakshatra; yeni ay ve dolunayda Ay'ın nakshatrası.
+    /// Girilen nakshatra; yeni ay, dolunay ve tutulmada Ay'ın nakshatrası.
     pub nakshatra: Option<u8>,
     /// `HouseFromNatalMoon`: doğum Ay burcundan sayılan yeni ev.
     pub house: Option<u8>,
@@ -498,6 +510,7 @@ pub fn event_search_chunk<E: Ephemeris + ?Sized>(
     stations(eph, settings, spec, chunk, &mut out)?;
     conjunctions(eph, settings, spec, chunk, &mut out)?;
     lunations(eph, settings, spec, chunk, &mut out)?;
+    out.extend(eclipse_events(eph, settings, &spec.kinds, chunk)?);
     if let Some(natal) = natal {
         natal_events(eph, settings, spec, natal, chunk, &mut out)?;
     }

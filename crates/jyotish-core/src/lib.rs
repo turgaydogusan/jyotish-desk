@@ -174,3 +174,10 @@ pub use transit_tools::{
     EphemerisTable, Sankranti, SankrantiList, EPHEMERIS_MAX_ROWS, EPHEMERIS_MAX_STEP_DAYS,
     EPHEMERIS_METHOD, NAKSHATRA_LORDS, SANKRANTI_MAX_RANGE_DAYS, SANKRANTI_METHOD,
 };
+
+// Tutulmalar (yol haritası Plan 30). Ayrı blok, dosyanın sonunda: eşzamanlı planların alfabetik
+// gruplardaki ve dosya başındaki ekleriyle aynı satırlara dokunmaz.
+pub mod eclipse;
+pub use eclipse::{
+    eclipses_between, EclipseFacts, EclipseKind, EclipseType, LuminaryPlace, ECLIPSE_METHOD,
+};

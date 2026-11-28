@@ -38,7 +38,7 @@ export const MAX_SHOWN_EVENTS = 500;
 export const DEFAULT_EVENT_KINDS: readonly SkyEventKind[] = ["SignIngress", "StationRetrograde", "StationDirect"];
 export const DEFAULT_EVENT_GRAHAS: readonly Graha[] = ["Jupiter", "Saturn", "Rahu"];
 const NATAL_KINDS: readonly SkyEventKind[] = ["TransitToNatal", "HouseFromNatalMoon"];
-const GRAHA_FREE: readonly SkyEventKind[] = ["NewMoon", "FullMoon", "HouseFromNatalMoon"];
+const GRAHA_FREE: readonly SkyEventKind[] = ["NewMoon", "FullMoon", "HouseFromNatalMoon", "SolarEclipse", "LunarEclipse"];
 
 /** Kavuşum aranabilecek bir çift var mı: en az iki graha; Rahu ile Ketu çifti aranmaz (seçimin biçimi, hesap değil). */
 function hasPair(grahas: readonly Graha[]): boolean {
@@ -229,6 +229,8 @@ function Results({ search, stale, statusId }: { search: EventSearch; stale: bool
         return t("eventSearch.event.HouseFromNatalMoon", { graha: name(a), house: e.house ?? "—" });
       case "NewMoon":
       case "FullMoon":
+      case "SolarEclipse":
+      case "LunarEclipse":
         return t(`eventSearch.event.${e.kind}`);
       default:
         return t(`eventSearch.event.${e.kind}`, { graha: name(a) });
