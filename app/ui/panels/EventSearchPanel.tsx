@@ -7,10 +7,11 @@
 // başlatıldığı isteğin kopyasına bağlıdır (D24): yeni arama başlayınca önceki liste kalkar.
 // Nakshatra girişi satırı girilen nakshatranın lordunu da yazar (Plan 26): lord Rust'ın tablosundan
 // okunur. "Hazır seçim" düğmesi tür ve graha seçimini Ay'ın nakshatra girişlerine çevirir; aramayı
-// başlatmaz.
+// başlatmaz. Tutulma satırı türünü, Güneş'in ve Ay'ın yerini, seçilen yerden görünümünü ve doğum
+// grahalarına yakınlığını da yazar (Plan 30; `EclipseFacts.tsx`): olgular aynı yanıttan okunur.
 import { useEffect, useId, useLayoutEffect, useRef, useState, type FormEvent, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
-import type { CommandError, EventSearchSpec, Graha, OpenedClient, SkyEventKind, SkyEventView } from "../bindings";
+import { ECLIPSE_NATAL_ORB_DEG, type CommandError, type EventSearchSpec, type Graha, type OpenedClient, type SkyEventKind, type SkyEventView } from "../bindings";
 import { signIndex } from "../chart/adapter";
 import { GRAHA_IDS } from "../chart/types";
 import type { Panel } from "../layout/model";
@@ -24,6 +25,7 @@ import { timeUnknown } from "../session/birth";
 import { useSession } from "../session/store";
 import { useTransitControl } from "../transit/store";
 import { useLayoutStore } from "../view/store";
+import { eclipseOf, EclipseFactsList, useEclipseWhere } from "./EclipseFacts";
 import { formatJdClock, formatJdDate, formatJdMinute } from "./format";
 import { nakshatraName } from "./labels";
 import { nakshatraLord } from "./nakshatraLord";
@@ -39,6 +41,8 @@ export const DEFAULT_EVENT_KINDS: readonly SkyEventKind[] = ["SignIngress", "Sta
 export const DEFAULT_EVENT_GRAHAS: readonly Graha[] = ["Jupiter", "Saturn", "Rahu"];
 const NATAL_KINDS: readonly SkyEventKind[] = ["TransitToNatal", "HouseFromNatalMoon"];
 const GRAHA_FREE: readonly SkyEventKind[] = ["NewMoon", "FullMoon", "HouseFromNatalMoon", "SolarEclipse", "LunarEclipse"];
+/** Tutulma türleri: açık haritanın doğum verisi yakınlık olguları için gönderilir. */
+const ECLIPSE_KINDS: readonly SkyEventKind[] = ["SolarEclipse", "LunarEclipse"];
 
 /** Kavuşum aranabilecek bir çift var mı: en az iki graha; Rahu ile Ketu çifti aranmaz (seçimin biçimi, hesap değil). */
 function hasPair(grahas: readonly Graha[]): boolean {
@@ -76,7 +80,8 @@ function Search({ panel, opened }: { panel: Panel; opened: OpenedClient }) {
   const runButton = useRef<HTMLButtonElement>(null);
 
   const usesGrahas = kinds.some((k) => !GRAHA_FREE.includes(k));
-  const natal = kinds.some((k) => NATAL_KINDS.includes(k));
+  // Doğum verisi: açık harita isteyen türler ve tutulmaların doğum grahalarına yakınlığı için.
+  const natal = kinds.some((k) => NATAL_KINDS.includes(k) || ECLIPSE_KINDS.includes(k));
   const why = kinds.length === 0 ? "kinds" : usesGrahas && grahas.length === 0 ? "grahas" : kinds.includes("Conjunction") && !hasPair(grahas) ? "pair" : null;
   const ready = place.place !== null && why === null;
   // İstek: yer, aralık, seçim, haritanın hesap ayarları ve (gerekiyorsa) doğum verisi.
@@ -90,7 +95,7 @@ function Search({ panel, opened }: { panel: Panel; opened: OpenedClient }) {
           kinds,
           grahas,
           settings: opened.chart.meta.settings,
-          // Doğum verisi yalnızca açık harita isteyen türler seçiliyse gönderilir.
+          // Doğum verisi yalnızca onu kullanan türler seçiliyse gönderilir.
           natal: natal ? chartInput(opened) : null,
         };
   // Liste, başlatıldığı isteğin tamamına aittir (D24): istek arama sürerken değişirse arama
@@ -200,6 +205,7 @@ function Results({ search, stale, statusId }: { search: EventSearch; stale: bool
   const { t } = useTranslation();
   const transit = useTransitControl();
   const captionId = useId();
+  const eclipseWhere = useEclipseWhere();
   const view = search.view;
   // Durum bölgesi hep DOM'dadır: "Aranıyor…", "durduruldu", sonra olay sayısı ve kesilme notları.
   if (view === null) {
@@ -229,9 +235,14 @@ function Results({ search, stale, statusId }: { search: EventSearch; stale: bool
         return t("eventSearch.event.HouseFromNatalMoon", { graha: name(a), house: e.house ?? "—" });
       case "NewMoon":
       case "FullMoon":
-      case "SolarEclipse":
-      case "LunarEclipse":
         return t(`eventSearch.event.${e.kind}`);
+      case "SolarEclipse":
+      case "LunarEclipse": {
+        // Türü olgudan: "Güneş tutulması (tam)". Olgusu olmayan satır yalnızca adını yazar.
+        const eclipse = eclipseOf(view, e);
+        const event = t(`eventSearch.event.${e.kind}`);
+        return eclipse === null ? event : t("eventSearch.eclipse.label", { event, type: t(`eventSearch.eclipse.type.${eclipse.facts.eclipse_type}`) });
+      }
       default:
         return t(`eventSearch.event.${e.kind}`, { graha: name(a) });
     }
@@ -243,6 +254,9 @@ function Results({ search, stale, statusId }: { search: EventSearch; stale: bool
   };
   const where = (row: SkyEventView) => {
     const e = row.event;
+    // Tutulma satırı Güneş'in ve Ay'ın yerini ayrı ayrı yazar.
+    const eclipse = eclipseOf(view, e);
+    if (eclipse !== null) return eclipseWhere(eclipse);
     return [e.sign === null ? null : t(`sign.${signIndex(e.sign)}`), e.nakshatra === null ? null : nakshatraName(e.nakshatra), lord(row)].filter((x) => x !== null).join(" · ");
   };
   const day = (jd: number | null, offset: number) => formatJdDate(jd, offset);
@@ -282,6 +296,7 @@ function Results({ search, stale, statusId }: { search: EventSearch; stale: bool
               {shown.map((row, n) => {
                 const jd = row.event.jd_ut;
                 const when = `${day(jd, row.offset_secs)} ${formatJdClock(jd, row.offset_secs, jd)}`;
+                const eclipse = eclipseOf(view, row.event);
                 return (
                   <tr key={`${n}:${jd}`} data-event={row.event.kind}>
                     <th scope="row">
@@ -293,7 +308,10 @@ function Results({ search, stale, statusId }: { search: EventSearch; stale: bool
                         </button>
                       )}
                     </th>
-                    <td>{label(row)}</td>
+                    <td>
+                      {label(row)}
+                      {jd !== null && eclipse !== null && <EclipseFactsList eclipse={eclipse} offsetSecs={row.offset_secs} baseJd={jd} />}
+                    </td>
                     <td>{where(row)}</td>
                   </tr>
                 );
@@ -303,6 +321,7 @@ function Results({ search, stale, statusId }: { search: EventSearch; stale: bool
         </div>
       )}
       <p className="panel-message">{t("eventSearch.method", { method: view.method })}</p>
+      {view.eclipses.length > 0 && <p className="panel-message">{t("eventSearch.eclipse.method", { orb: ECLIPSE_NATAL_ORB_DEG })}</p>}
     </>
   );
 }

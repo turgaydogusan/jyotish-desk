@@ -920,6 +920,17 @@ export const en: Messages = {
     method: "Method: {{method}}. Moments are in the time zone of the selected place; the moment in a row changes the transit date.",
     lordOf: "lord {{graha}}",
     moonPreset: "Preset: the Moon's nakshatra ingresses",
+    eclipse: {
+      label: "{{event}} ({{type}})",
+      type: { Total: "total", Annular: "annular", Hybrid: "hybrid", Partial: "partial", Penumbral: "penumbral" },
+      hidden: "Not visible from the chosen place",
+      visible: "Visible from the chosen place: local maximum {{when}}, magnitude {{magnitude}}",
+      visiblePenumbral: "Visible from the chosen place: local maximum {{when}} (the Moon is in the penumbra only)",
+      contactSolar: "Natal {{graha}}: {{deg}} from the eclipse point",
+      contactLunar: "Natal {{graha}}: {{deg}} from the {{luminary}} end of the eclipse",
+      lowPrecision: "The Sun or the Moon was computed with the fallback ephemeris.",
+      method: "An eclipse row is timed at the maximum; visibility is for the chosen place; the orb for natal grahas is {{orb}}°.",
+    },
   },
   bhavaTable: {
     caption: "Bhava table: {{point}} point, nakshatra, lords and arc of the twelve bhavas",

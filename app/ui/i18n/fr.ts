@@ -920,6 +920,17 @@ export const fr: Messages = {
     method: "Méthode : {{method}}. Les instants sont dans le fuseau du lieu choisi ; l’instant d’une ligne change la date de transit.",
     lordOf: "maître {{graha}}",
     moonPreset: "Préréglage : entrées de la Lune dans les nakshatras",
+    eclipse: {
+      label: "{{event}} ({{type}})",
+      type: { Total: "totale", Annular: "annulaire", Hybrid: "hybride", Partial: "partielle", Penumbral: "par la pénombre" },
+      hidden: "Invisible depuis le lieu choisi",
+      visible: "Visible depuis le lieu choisi : maximum local {{when}}, grandeur {{magnitude}}",
+      visiblePenumbral: "Visible depuis le lieu choisi : maximum local {{when}} (la Lune reste dans la pénombre)",
+      contactSolar: "{{graha}} natal : à {{deg}} du point de l’éclipse",
+      contactLunar: "{{graha}} natal : à {{deg}} de l’extrémité {{luminary}} de l’éclipse",
+      lowPrecision: "Le Soleil ou la Lune a été calculé avec l’éphéméride de secours.",
+      method: "Une éclipse est datée à son maximum ; la visibilité vaut pour le lieu choisi ; l’orbe pour les grahas natals est de {{orb}}°.",
+    },
   },
   bhavaTable: {
     caption: "Table des bhavas : {{point}}, nakshatra, maîtres et arc des douze bhavas",

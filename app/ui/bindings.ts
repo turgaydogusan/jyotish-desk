@@ -290,6 +290,8 @@ export const commands = {
 };
 
 /* Constants */
+export const ECLIPSE_NATAL_ORB_DEG = 3.0 as const;
+
 export const NAKSHATRA_LORDS = ["Ketu","Venus","Sun","Moon","Mars","Rahu","Jupiter","Saturn","Mercury","Ketu","Venus","Sun","Moon","Mars","Rahu","Jupiter","Saturn","Mercury","Ketu","Venus","Sun","Moon","Mars","Rahu","Jupiter","Saturn","Mercury"] as const;
 
 /* Types */

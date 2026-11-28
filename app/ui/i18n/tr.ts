@@ -919,6 +919,17 @@ export const tr = {
     method: "Yöntem: {{method}}. Anlar seçilen yerin saat dilimindedir; satırdaki an transit tarihini değiştirir.",
     lordOf: "lordu {{graha}}",
     moonPreset: "Hazır seçim: Ay'ın nakshatra girişleri",
+    eclipse: {
+      label: "{{event}} ({{type}})",
+      type: { Total: "tam", Annular: "halka biçimli", Hybrid: "halka-tam", Partial: "parçalı", Penumbral: "yarı gölge" },
+      hidden: "Seçilen yerden görünmez",
+      visible: "Seçilen yerden görünür: yerel en büyük evre {{when}}, büyüklük {{magnitude}}",
+      visiblePenumbral: "Seçilen yerden görünür: yerel en büyük evre {{when}} (Ay yalnızca yarı gölgede)",
+      contactSolar: "Doğum {{graha}}: tutulma noktasına {{deg}}",
+      contactLunar: "Doğum {{graha}}: tutulmanın {{luminary}} ucuna {{deg}}",
+      lowPrecision: "Güneş veya Ay yedek ephemeris ile hesaplandı.",
+      method: "Tutulma satırının anı en büyük evredir; görünüm seçilen yer içindir; doğum grahalarına yakınlık orbu {{orb}}°.",
+    },
   },
   bhavaTable: {
     caption: "Bhava tablosu: on iki bhavanın {{point}} noktası, nakshatrası, lordları ve yayı",

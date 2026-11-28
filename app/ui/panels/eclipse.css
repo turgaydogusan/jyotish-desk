@@ -1,0 +1,11 @@
+/* Olay aramasındaki tutulma satırının olgu listesi (yol haritası Plan 30). Renk token'lardan
+   gelir (C9). */
+.eclipse-facts {
+  margin: 2px 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--text-2);
+}
+.eclipse-facts li + li {
+  margin-top: 2px;
+}

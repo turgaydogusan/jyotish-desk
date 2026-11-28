@@ -34,6 +34,9 @@ pub fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
         .disable_serde_phases()
         // Nakshatra lordları tablosu (Plan 26): arayüz lordu bu sabitten okur, türetmez (C4).
         .constant("NAKSHATRA_LORDS", jyotish_core::NAKSHATRA_LORDS)
+        // Tutulmanın doğum grahalarına yakınlık orbu (yol haritası Plan 30): arayüz sayıyı
+        // buradan okur, kendisi yazmaz.
+        .constant("ECLIPSE_NATAL_ORB_DEG", jyotish_core::ECLIPSE_NATAL_ORB_DEG)
         .commands(tauri_specta::collect_commands![
             commands::engine_status,
             commands::compute_chart,

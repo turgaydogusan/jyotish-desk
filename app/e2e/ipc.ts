@@ -8,6 +8,8 @@ export const FIXTURE = JSON.parse(readFileSync(new URL("../ui/test/fixtures/delh
 // Geçiş araçlarının fikstürleri (Plan 26) ayrı dosyalardadır; taklit onları `fixture.transit_tools` altında görür.
 FIXTURE.transit_tools = { sankranti: JSON.parse(readFileSync(new URL("../ui/test/fixtures/sankranti.json", import.meta.url), "utf8")) };
 FIXTURE.transit_tools.ephemeris = JSON.parse(readFileSync(new URL("../ui/test/fixtures/ephemeris.json", import.meta.url), "utf8"));
+// Tutulma fikstürü (Plan 30) ayrı dosyadadır; taklit onu `fixture.eclipses` altında görür.
+FIXTURE.eclipses = JSON.parse(readFileSync(new URL("../ui/test/fixtures/eclipses.json", import.meta.url), "utf8"));
 
 export interface IpcOptions {
   /** `restore_session` dönüşü: `true` Delhi haritası, `false` oturum yok. */
@@ -280,7 +282,8 @@ export async function mockIpc(page: Page, { session, unknownTime = false, partne
           savedSearches = savedSearches.filter((x) => x.id !== args.searchId);
           return null;
         },
-        event_search: () => fixture.search.events,
+        // Tutulma türü seçiliyse tutulma fikstürünün yılı (İstanbul 2024), değilse Delhi araması.
+        event_search: (args) => ((args.spec as { kinds: string[] }).kinds.some((k) => k.endsWith("Eclipse")) ? fixture.eclipses.year : fixture.search.events),
         event_search_cancel: () => null,
         print_window: () => null,
         // Güncelleme: sahte yayın; ağ yoktur. Kurulum yalnızca denetimin bildirdiği sürümü kabul eder.
