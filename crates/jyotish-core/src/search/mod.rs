@@ -9,6 +9,8 @@
 //! kurulmaz.
 
 #[cfg(test)]
+mod compat;
+#[cfg(test)]
 mod crosscheck;
 pub mod eval;
 pub mod events;

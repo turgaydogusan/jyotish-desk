@@ -187,6 +187,8 @@ export function BirthForm({ mode, onClose }: BirthFormProps) {
 
   const suggestion = previewError?.code === "nonexistent_local_time" ? previewError.params.suggestion : null;
   const ambiguous = previewError?.code === "ambiguous_local_time" || draft.fold !== null;
+  // The native control accepts milliseconds; keep full precision for preview and save until time is edited.
+  const displayedTime = draft.time.replace(/(\.\d{3})\d+$/, "$1");
 
   return (
     <Dialog title={editing ? t("birth.titleEdit") : adding ? t("birth.titleAdd") : t("birth.titleNew")} onClose={requestClose} variant="sheet">
@@ -226,7 +228,8 @@ export function BirthForm({ mode, onClose }: BirthFormProps) {
             <input
               {...p}
               type="time"
-              value={draft.time}
+              step={displayedTime.includes(".") ? "0.001" : displayedTime.length > 5 ? "1" : undefined}
+              value={displayedTime}
               disabled={draft.certainty === "Unknown"}
               onChange={(e) => update({ time: e.target.value, fold: null }, "time")}
               onBlur={blur("time")}

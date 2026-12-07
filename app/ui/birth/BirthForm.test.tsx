@@ -150,6 +150,30 @@ test("edit mode starts from the stored chart and saves with update_chart", async
   expect(api.createClient).not.toHaveBeenCalled();
 });
 
+test("reopening and relabeling an event shows a valid clock but keeps the full stored time", async () => {
+  const opened = fixture().opened;
+  const time = "13:17:20.375648512";
+  opened.chart_record = { ...opened.chart_record, kind: "Event", birth: { ...opened.chart_record.birth, time } };
+  renderForm("edit", opened);
+  expect(input("Saat")).toHaveValue("13:17:20.375");
+  await wait(PREVIEW_DEBOUNCE_MS);
+  expect(api.previewMoment).toHaveBeenLastCalledWith(expect.objectContaining({ time }));
+  fireEvent.change(input("Harita etiketi"), { target: { value: "Eclipse" } });
+  fireEvent.click(within(dialog()).getByRole("button", { name: "Haritayı kaydet" }));
+  await wait(0);
+  expect(api.updateChart).toHaveBeenCalledWith(opened.chart_record.id, { label: "Eclipse", kind: "Event", birth: opened.chart_record.birth });
+});
+
+test("explicitly editing a fractional event time saves the newly chosen time", async () => {
+  const opened = fixture().opened;
+  opened.chart_record = { ...opened.chart_record, kind: "Event", birth: { ...opened.chart_record.birth, time: "13:17:20.375648512" } };
+  renderForm("edit", opened);
+  fireEvent.change(input("Saat"), { target: { value: "13:18:20.123" } });
+  fireEvent.click(within(dialog()).getByRole("button", { name: "Haritayı kaydet" }));
+  await wait(0);
+  expect(api.updateChart).toHaveBeenCalledWith(opened.chart_record.id, expect.objectContaining({ birth: expect.objectContaining({ time: "13:18:20.123" }) }));
+});
+
 test("add mode keeps the open client's name locked and saves with add_chart", async () => {
   const added = fixture().opened;
   added.chart_record = { ...added.chart_record, id: 9, label: "Evlilik", kind: "Event" };

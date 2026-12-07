@@ -165,3 +165,99 @@ impl SunDisc {
         }
     }
 }
+
+/// Tutulan cisim.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum EclipseKind {
+    /// Güneş tutulması (yeni ayda).
+    Solar,
+    /// Ay tutulması (dolunayda).
+    Lunar,
+}
+
+/// Tutulmanın türü. Güneş: `Total`, `Annular`, `Hybrid`, `Partial`. Ay: `Total`, `Partial`,
+/// `Penumbral`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum EclipseType {
+    Total,
+    /// Halka biçimli güneş tutulması.
+    Annular,
+    /// Halka-tam güneş tutulması: yolun bir bölümünde halka biçimli, bir bölümünde tam.
+    Hybrid,
+    Partial,
+    /// Yarı gölge ay tutulması.
+    Penumbral,
+}
+
+impl EclipseType {
+    /// SE dönüş bitlerinden tür; bilinen bir tür biti yoksa `None`.
+    pub(crate) fn from_se(kind: EclipseKind, retflag: i32) -> Option<Self> {
+        let has = |bit: i32| retflag & bit != 0;
+        match kind {
+            // Hibrit biti tek başına gelir; yine de öteki bitlerden önce okunur.
+            EclipseKind::Solar if has(ffi::SE_ECL_ANNULAR_TOTAL) => Some(Self::Hybrid),
+            EclipseKind::Solar if has(ffi::SE_ECL_TOTAL) => Some(Self::Total),
+            EclipseKind::Solar if has(ffi::SE_ECL_ANNULAR) => Some(Self::Annular),
+            EclipseKind::Solar if has(ffi::SE_ECL_PARTIAL) => Some(Self::Partial),
+            EclipseKind::Lunar if has(ffi::SE_ECL_TOTAL) => Some(Self::Total),
+            EclipseKind::Lunar if has(ffi::SE_ECL_PARTIAL) => Some(Self::Partial),
+            EclipseKind::Lunar if has(ffi::SE_ECL_PENUMBRAL) => Some(Self::Penumbral),
+            _ => None,
+        }
+    }
+}
+
+/// Bir tutulmanın yerden bağımsız olguları; anlar UT JD.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Eclipse {
+    pub kind: EclipseKind,
+    pub eclipse_type: EclipseType,
+    /// En büyük evre.
+    pub max_jd_ut: f64,
+    /// Güneş: yeryüzündeki başlangıç. Ay: yarı gölgenin başlangıcı. Hesaplanmadıysa `None`.
+    pub begin_jd_ut: Option<f64>,
+    /// Güneş: yeryüzündeki bitiş. Ay: yarı gölgenin bitişi. Hesaplanmadıysa `None`.
+    pub end_jd_ut: Option<f64>,
+}
+
+/// Bir tutulmanın bir andaki, bir yerden görünümü.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct EclipseSight {
+    /// Güneş: Güneş çapının o yerden örtülü görünen kesri; tutulma o yerden görünmüyorsa ya da
+    /// Güneş ufkun altındaysa 0. Ay: o andaki tam gölge büyüklüğü (yerden bağımsızdır; yarı
+    /// gölge evresinde sıfır ya da eksidir).
+    pub magnitude: f64,
+    /// Tutulan cismin (Güneş ya da Ay) o yerdeki görünür yüksekliği, derece; ufkun altında eksi.
+    pub altitude_deg: f64,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn eclipse_types_are_read_from_the_se_bits() {
+        use EclipseKind::{Lunar, Solar};
+        // swephexp.h: CENTRAL 1, NONCENTRAL 2, TOTAL 4, ANNULAR 8, PARTIAL 16, ANNULAR_TOTAL 32,
+        // PENUMBRAL 64. Merkezî olma bitleri türü değiştirmez.
+        for (kind, bits, want) in [
+            (Solar, 4 | 1, Some(EclipseType::Total)),
+            (Solar, 8 | 1, Some(EclipseType::Annular)),
+            (Solar, 8 | 2, Some(EclipseType::Annular)),
+            (Solar, 32 | 1, Some(EclipseType::Hybrid)),
+            (Solar, 16, Some(EclipseType::Partial)),
+            (Lunar, 4, Some(EclipseType::Total)),
+            (Lunar, 16, Some(EclipseType::Partial)),
+            (Lunar, 64, Some(EclipseType::Penumbral)),
+            // Tür biti yok; ay tutulması halka biçimli ya da hibrit, güneş tutulması yarı gölge olmaz.
+            (Solar, 0, None),
+            (Solar, 1, None),
+            (Solar, 64, None),
+            (Lunar, 0, None),
+            (Lunar, 8, None),
+            (Lunar, 32, None),
+        ] {
+            assert_eq!(EclipseType::from_se(kind, bits), want, "{kind:?} {bits}");
+        }
+    }
+}

@@ -320,10 +320,33 @@ impl Store {
         client_id: u32,
         chart: &NewChart,
     ) -> Result<ChartRecord, StoreError> {
+        self.add_chart_inner(client_id, chart, None)
+    }
+
+    /// Save a derived chart with its calculation settings in the same transaction.
+    pub fn add_chart_with_settings(
+        &mut self,
+        client_id: u32,
+        chart: &NewChart,
+        settings: &CalcSettings,
+    ) -> Result<ChartRecord, StoreError> {
+        settings.validate()?;
+        self.add_chart_inner(client_id, chart, Some(settings))
+    }
+
+    fn add_chart_inner(
+        &mut self,
+        client_id: u32,
+        chart: &NewChart,
+        settings: Option<&CalcSettings>,
+    ) -> Result<ChartRecord, StoreError> {
         self.client(client_id)?;
         let label = clean_name(&chart.label, "label")?;
         let (birth, resolved) = resolve_birth(&chart.birth)?;
-        let calc_json = serde_json::to_string(&self.app_prefs()?.calc_settings)?;
+        let calc_json = match settings {
+            Some(settings) => serde_json::to_string(settings)?,
+            None => serde_json::to_string(&self.app_prefs()?.calc_settings)?,
+        };
         let now = self.now();
         // Harita ve danışanın `updated_at`'i birlikte yazılır (Plan 08 ertelenen madde 9).
         let tx = self.conn.transaction()?;

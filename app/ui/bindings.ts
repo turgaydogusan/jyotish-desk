@@ -42,6 +42,13 @@ export const commands = {
 	 */
 	transitStep: (request: TransitStepRequest, options?: InvokeOptions) => typedError<TransitStepView, CommandError>(__TAURI_INVOKE("transit_step", { request }, options)),
 	/**
+	 *  Mundane harita: `event` anının `place` yerindeki haritası. `event` boşsa yerin bugünkü
+	 *  yılının Mesha Sankrantisi hesaplanır ("bugün" Rust'ta okunur). `settings` açık haritanın
+	 *  hesap ayarıdır. Hesap kaydetmez; yer loglanmaz.
+	 */
+	mundaneChart: (event: MundaneEvent | null, place: MuhurtaPlace, settings: CalcSettings, options?: InvokeOptions) => typedError<MundaneView, CommandError>(__TAURI_INVOKE("mundane_chart", { event, place, settings }, options)),
+	saveMundaneChart: (request: SaveMundaneRequest, options?: InvokeOptions) => typedError<ChartRecord, CommandError>(__TAURI_INVOKE("save_mundane_chart", { request }, options)),
+	/**
 	 *  Bhava tablosu: haritanın ev sisteminde on iki bhavanın başlangıcı, ortası ve bitişi (burç,
 	 *  derece, nakshatra, pada, burç lordu, nakshatra lordu) ve dokuz grahanın bhavası ile bhava
 	 *  başlangıcına ve ortasına uzaklığı. Doğum saati bilinmiyorsa (`time_known == false`) `null`
@@ -297,6 +304,8 @@ export const commands = {
 };
 
 /* Constants */
+export const ECLIPSE_NATAL_ORB_DEG = 3.0 as const;
+
 export const NAKSHATRA_LORDS = ["Ketu","Venus","Sun","Moon","Mars","Rahu","Jupiter","Saturn","Mercury","Ketu","Venus","Sun","Moon","Mars","Rahu","Jupiter","Saturn","Mercury","Ketu","Venus","Sun","Moon","Mars","Rahu","Jupiter","Saturn","Mercury"] as const;
 
 export const SARVATOBHADRA_GRID = [[{"kind":"vowel","value":0},{"kind":"nakshatra","value":3},{"kind":"nakshatra","value":4},{"kind":"nakshatra","value":5},{"kind":"nakshatra","value":6},{"kind":"nakshatra","value":7},{"kind":"nakshatra","value":8},{"kind":"nakshatra","value":9},{"kind":"vowel","value":1}],[{"kind":"nakshatra","value":2},{"kind":"vowel","value":4},{"kind":"consonant","value":0},{"kind":"consonant","value":1},{"kind":"consonant","value":2},{"kind":"consonant","value":3},{"kind":"consonant","value":4},{"kind":"vowel","value":5},{"kind":"nakshatra","value":10}],[{"kind":"nakshatra","value":1},{"kind":"consonant","value":19},{"kind":"vowel","value":8},{"kind":"rasi","value":"Taurus"},{"kind":"rasi","value":"Gemini"},{"kind":"rasi","value":"Cancer"},{"kind":"vowel","value":9},{"kind":"consonant","value":5},{"kind":"nakshatra","value":11}],[{"kind":"nakshatra","value":28},{"kind":"consonant","value":18},{"kind":"rasi","value":"Aries"},{"kind":"vowel","value":12},{"kind":"tithi","value":"Nanda"},{"kind":"vowel","value":13},{"kind":"rasi","value":"Leo"},{"kind":"consonant","value":6},{"kind":"nakshatra","value":12}],[{"kind":"nakshatra","value":27},{"kind":"consonant","value":17},{"kind":"rasi","value":"Pisces"},{"kind":"tithi","value":"Rikta"},{"kind":"tithi","value":"Purna"},{"kind":"tithi","value":"Bhadra"},{"kind":"rasi","value":"Virgo"},{"kind":"consonant","value":7},{"kind":"nakshatra","value":13}],[{"kind":"nakshatra","value":26},{"kind":"consonant","value":16},{"kind":"rasi","value":"Aquarius"},{"kind":"vowel","value":15},{"kind":"tithi","value":"Jaya"},{"kind":"vowel","value":14},{"kind":"rasi","value":"Libra"},{"kind":"consonant","value":8},{"kind":"nakshatra","value":14}],[{"kind":"nakshatra","value":25},{"kind":"consonant","value":15},{"kind":"vowel","value":11},{"kind":"rasi","value":"Capricorn"},{"kind":"rasi","value":"Sagittarius"},{"kind":"rasi","value":"Scorpio"},{"kind":"vowel","value":10},{"kind":"consonant","value":9},{"kind":"nakshatra","value":15}],[{"kind":"nakshatra","value":24},{"kind":"vowel","value":7},{"kind":"consonant","value":14},{"kind":"consonant","value":13},{"kind":"consonant","value":12},{"kind":"consonant","value":11},{"kind":"consonant","value":10},{"kind":"vowel","value":6},{"kind":"nakshatra","value":16}],[{"kind":"vowel","value":3},{"kind":"nakshatra","value":23},{"kind":"nakshatra","value":22},{"kind":"nakshatra","value":21},{"kind":"nakshatra","value":20},{"kind":"nakshatra","value":19},{"kind":"nakshatra","value":18},{"kind":"nakshatra","value":17},{"kind":"vowel","value":2}]] as const;
@@ -1010,6 +1019,74 @@ export type DrishtiTable = {
 	method: string,
 };
 
+/**  Bir tutulmanın yerden bağımsız olguları. */
+export type EclipseFacts = {
+	kind: EclipseKind,
+	eclipse_type: EclipseType,
+	/**  En büyük evre, UT JD. */
+	max_jd_ut: number | null,
+	/**  Güneş: yeryüzündeki başlangıç. Ay: yarı gölgenin başlangıcı. Hesaplanmadıysa `None`. */
+	begin_jd_ut: number | null,
+	/**  Güneş: yeryüzündeki bitiş. Ay: yarı gölgenin bitişi. Hesaplanmadıysa `None`. */
+	end_jd_ut: number | null,
+	sun: LuminaryPlace,
+	moon: LuminaryPlace,
+	/**  Güneş ya da Ay konumu yedek (düşük hassasiyetli) ephemeris'ten geldi. */
+	low_precision: boolean,
+};
+
+/**  Tutulan cisim. */
+export type EclipseKind = "Solar" | "Lunar";
+
+/**  Tutulmanın bir yerden görünümü. */
+export type EclipseLocal = {
+	/**  Tutulmanın bir evresi o yerden görünür (tutulan cisim ufkun üstündeyken). */
+	visible: boolean,
+	/**  Yerel en büyük evre, UT JD (güneş: 15 sn, ay: 10 dk çözünürlükle); görünmüyorsa `None`. */
+	max_jd_ut: number | null,
+	/**
+	 *  Yerel en büyük evredeki büyüklük. Güneş: Güneş çapının örtülen kesri. Ay: o andaki tam
+	 *  gölge büyüklüğü; Ay yalnızca yarı gölgedeyse `None`. Görünmüyorsa `None`.
+	 */
+	magnitude: number | null,
+};
+
+/**  Yerel en büyük evrenin seçilen yerdeki duvar saati. */
+export type EclipseLocalMaximum = {
+	/**  Tarih ve saat, `YYYY-MM-DD HH:MM`. */
+	wall_minute: string,
+	/**  Yerel tarih, küresel en büyük evrenin aynı yerdeki takvim gününden farklıdır. */
+	different_date: boolean,
+};
+
+/**
+ *  Tutulmanın türü. Güneş: `Total`, `Annular`, `Hybrid`, `Partial`. Ay: `Total`, `Partial`,
+ *  `Penumbral`.
+ */
+export type EclipseType = "Total" | 
+/**  Halka biçimli güneş tutulması. */
+"Annular" | 
+/**  Halka-tam güneş tutulması. */
+"Hybrid" | "Partial" | 
+/**  Yarı gölge ay tutulması. */
+"Penumbral";
+
+/**
+ *  Bir tutulma satırının olguları. Satırla eşleşme: `facts.max_jd_ut` olayın `jd_ut`'sidir ve
+ *  `facts.kind` olayın türüdür.
+ */
+export type EclipseView = {
+	facts: EclipseFacts,
+	/**  Küresel en büyük evrenin arama yerindeki tarih ve saati, `YYYY-MM-DD HH:MM`. */
+	global_wall_minute: string,
+	/**  Aramanın yerinden görünüm; temas anları bilinmiyorsa `None`. */
+	local: EclipseLocal | null,
+	/**  Yerel en büyük evre bilinmiyorsa ya da tutulma görünmezse `None`. */
+	local_max: EclipseLocalMaximum | null,
+	/**  Açık haritanın tutulma eksenine yakın grahaları; harita gönderilmediyse boş. */
+	contacts: NatalContact[],
+};
+
 export type EngineStatus = {
 	seVersion: string,
 };
@@ -1078,6 +1155,12 @@ export type EventSearchSpec = {
 export type EventSearchView = {
 	/**  Zaman sırasıyla; en çok `MAX_SKY_EVENTS`. */
 	events: SkyEventView[],
+	/**
+	 *  Listedeki tutulma olaylarının olguları, zaman sırasıyla (yol haritası Plan 30): tür,
+	 *  Güneş'in ve Ay'ın yeri, `place`'ten görünüm ve `natal` verildiyse doğum grahalarına
+	 *  yakınlık. Tutulma türü seçilmediyse boştur.
+	 */
+	eclipses: EclipseView[],
 	/**  Olay sayısı sınırı aştı: liste sınırda kesildi ve aralığın sonuna dek taranmadı. */
 	truncated: boolean,
 	/**
@@ -1480,6 +1563,16 @@ export type LordRelation = {
 	lagna_lord_from_focus_lord: number,
 };
 
+/**  Güneş'in ya da Ay'ın en büyük evre anındaki yeri. */
+export type LuminaryPlace = {
+	/**  Rasi çerçevesindeki burç. */
+	sign: Sign,
+	/**  Sidereal boylamın nakshatrası (1..=27). */
+	nakshatra: number,
+	/**  Sidereal boylam, [0, 360). */
+	sidereal_lon: number | null,
+};
+
 /**
  *  Eşleşen bir koşulun olgusu: sonuç satırındaki kısa özetin verisi. Hangi alanların dolu
  *  olduğu koşulun türüne bağlıdır; arayüz türü sorgudan (`condition` sırası) bilir.
@@ -1670,6 +1763,22 @@ export type MuhurtaWindowView = {
 	snapshot: WindowSnapshot,
 };
 
+/**  Haritası açılan olay: türü ve anı (tutulmada en büyük evre). */
+export type MundaneEvent = {
+	kind: MundaneKind,
+	jd_ut: number | null,
+};
+
+/**  Haritası açılabilen olay türü. */
+export type MundaneKind = "Sankranti" | "NewMoon" | "FullMoon" | "SolarEclipse" | "LunarEclipse";
+
+/**  The event chart and its local wall time truncated to the displayed minute. */
+export type MundaneView = {
+	event: MundaneEvent,
+	chart: Chart,
+	local_minute: string,
+};
+
 /**  Yılın munthası. */
 export type Muntha = {
 	sign: Sign,
@@ -1697,6 +1806,16 @@ export type NakshatraNature =
 "Soft" | 
 /**  Tikshna: keskin. */
 "Sharp";
+
+/**  Bir doğum grahasının tutulma eksenine yakınlığı. */
+export type NatalContact = {
+	/**  Doğum grahası. */
+	graha: Graha,
+	/**  Yakın olduğu uç: `Sun` ya da `Moon`. */
+	luminary: Graha,
+	/**  Sidereal boylamca ayrılık, derece, [0, orb]. */
+	separation_deg: number | null,
+};
 
 /**  Kişiye bağlı etkenlerin girdisi: doğum haritasının Ay'ı. Yalnızca iki sayı taşır. */
 export type NatalMoon = {
@@ -2128,6 +2247,16 @@ export type Sarvatobhadra = {
 	method: string,
 };
 
+/**  Snapshot of the displayed chart. The source ID and UUID identify its owning client. */
+export type SaveMundaneRequest = {
+	chart_id: number,
+	chart_uuid: string,
+	event: MundaneEvent,
+	place: HomePlace,
+	settings: CalcSettings,
+	label: string,
+};
+
 /**  "Aramayı sakla"nın girdisi. */
 export type SaveSearchRequest = {
 	name: string,
@@ -2264,13 +2393,13 @@ export type SkyEvent = {
 	jd_ut: number | null,
 	/**
 	 *  Olayın grahaları: girişte ve dönüşte tek graha; kavuşumda iki graha (`Graha::ALL`
-	 *  sırasında); yeni ay ve dolunayda Güneş ve Ay; `TransitToNatal`'da önce geçiş grahası,
+	 *  sırasında); yeni ay, dolunay ve tutulmada Güneş ve Ay; `TransitToNatal`'da önce geçiş grahası,
 	 *  sonra doğum grahası.
 	 */
 	grahas: Graha[],
 	/**  Olayın rasi çerçevesindeki burcu (girilen burç; kavuşumun, dönüşün ve Ay'ın burcu). */
 	sign: Sign | null,
-	/**  Girilen nakshatra; yeni ay ve dolunayda Ay'ın nakshatrası. */
+	/**  Girilen nakshatra; yeni ay, dolunay ve tutulmada Ay'ın nakshatrası. */
 	nakshatra: number | null,
 	/**  `HouseFromNatalMoon`: doğum Ay burcundan sayılan yeni ev. */
 	house: number | null,
@@ -2290,7 +2419,14 @@ export type SkyEventKind =
 /**  Geçiş grahasının bir doğum grahasının boylamına gelişi (kendi boylamına dönüşü dahil). */
 "TransitToNatal" | 
 /**  Jüpiter ya da Satürn'ün doğum Ay burcundan sayılan evinin değişmesi. */
-"HouseFromNatalMoon";
+"HouseFromNatalMoon" | 
+/**
+ *  Güneş tutulması; olayın anı en büyük evredir (yol haritası Plan 30). Yeni türler sona
+ *  eklenir: önceki türlerin adı ve sırası değişmez.
+ */
+"SolarEclipse" | 
+/**  Ay tutulması; olayın anı en büyük evredir. */
+"LunarEclipse";
 
 /**  Bir olay ve o andaki UTC ofseti (saat, yerin diliminde gösterilir). */
 export type SkyEventView = {

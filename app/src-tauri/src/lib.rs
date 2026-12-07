@@ -5,8 +5,10 @@ pub mod calendar_commands;
 pub mod client_commands;
 pub mod commands;
 pub mod data_dir;
+pub mod eclipse_view;
 pub mod module_commands;
 pub mod muhurta_commands;
+pub mod mundane_commands;
 pub mod natal_extras_commands;
 pub mod prashna_commands;
 pub mod sarvatobhadra_commands;
@@ -44,6 +46,9 @@ pub fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
             "SBC_TITHI_DAYS",
             jyotish_core::TithiGroup::ALL.map(jyotish_core::sbc_tithi_days),
         )
+        // Tutulmanın doğum grahalarına yakınlık orbu (yol haritası Plan 30): arayüz sayıyı
+        // buradan okur, kendisi yazmaz.
+        .constant("ECLIPSE_NATAL_ORB_DEG", jyotish_core::ECLIPSE_NATAL_ORB_DEG)
         .commands(tauri_specta::collect_commands![
             commands::engine_status,
             commands::compute_chart,
@@ -52,6 +57,8 @@ pub fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
             transit_tools_commands::sankranti::sankranti_list,
             transit_tools_commands::ephemeris::ephemeris_month,
             transit_tools_commands::step::transit_step,
+            mundane_commands::mundane_chart,
+            mundane_commands::save_mundane_chart,
             bhava_commands::compute_bhava_table,
             bhava_commands::compute_sudarshana,
             commands::dasha_children,

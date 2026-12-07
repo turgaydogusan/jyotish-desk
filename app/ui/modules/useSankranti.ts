@@ -16,8 +16,8 @@ export interface SankrantiState extends ModuleState<SankrantiListView> {
 /** `place === null`: yer seçilmemiş, komut çağrılmaz. `scope` panelin kimliğidir. */
 export function useSankrantiList(opened: OpenedClient, place: HomePlace | null, year: number | null, scope: string): SankrantiState {
   const settings = opened.chart.meta.settings;
-  const key = place !== null ? JSON.stringify([opened.chart_record.id, muhurtaPlace(place), year, settings]) : null;
+  const key = place !== null ? JSON.stringify([opened.chart_record.uuid, muhurtaPlace(place), year, settings]) : null;
   const state = useModule(key, () => api.sankrantiList(year, muhurtaPlace(place as HomePlace), settings));
-  const shown = useLastData(state, key === null ? null : `${opened.chart_record.id}:${scope}`);
+  const shown = useLastData(state, key === null ? null : `${opened.chart_record.uuid}:${scope}`);
   return { ...state, shown };
 }

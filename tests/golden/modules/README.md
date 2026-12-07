@@ -175,4 +175,10 @@ Sarvatobhadra chakra (yol haritası §4.15, Plan 31) da bu dizinde JSON örneği
 listelenir ve sahip basılı kaynakla onaylayana dek panel "doğrulanmamış tablo" notunu taşır. Okuma kuralları,
 sahibin kararını bekleyen noktalar, denetim maddeleri ve gözden geçirme kaydı da oradadır.
 
+Plan 30'da `eclipses/` ve `mundane/` için JSON test örneği yoktur; bu dizinler yüklenmez ve
+yalnızca `REVIEW.md` içerir. Tutulmalar `crates/jyotish-core/src/eclipse/` birim testlerinde,
+`crates/ephemeris/tests/eclipses.rs` ve `app/src-tauri/tests/eclipses.rs` dosyalarında;
+mundane haritalar `app/src-tauri/tests/mundane.rs` dosyasında sınanır. Arayüz ve tarayıcı
+testlerinin (`app/ui/`, `app/e2e/`) adları iki gözden geçirme kaydındadır.
+
 Sonraki alt projeler kendi klasörünü ve `expected` yapısını ekler.

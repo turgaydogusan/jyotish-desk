@@ -27,6 +27,7 @@ use tauri::State;
 
 use crate::client_commands::{blocking, lock, with_store, StoreState};
 use crate::commands::CommandError;
+use crate::eclipse_view::{eclipse_views, trim_to, EclipseView};
 use crate::muhurta_commands::{day_start_jd, offset_at, today, MuhurtaPlace, J2000_JD};
 
 /// Bir motor işinde hesaplanan en çok harita: sayfa (500 harita) beş işe bölünür ve aralarında
@@ -417,6 +418,10 @@ pub struct SkyEventView {
 pub struct EventSearchView {
     /// Zaman sırasıyla; en çok `MAX_SKY_EVENTS`.
     pub events: Vec<SkyEventView>,
+    /// Listedeki tutulma olaylarının olguları, zaman sırasıyla (yol haritası Plan 30): tür,
+    /// Güneş'in ve Ay'ın yeri, `place`'ten görünüm ve `natal` verildiyse doğum grahalarına
+    /// yakınlık. Tutulma türü seçilmediyse boştur.
+    pub eclipses: Vec<EclipseView>,
     /// Olay sayısı sınırı aştı: liste sınırda kesildi ve aralığın sonuna dek taranmadı.
     pub truncated: bool,
     /// Taranan aralık (kesildiyse `scanned_to_jd_ut` aralığın sonundan öncedir) ve uçlarındaki
@@ -504,6 +509,7 @@ fn event_search_run(
     };
     let (core, settings) = (Arc::new(core), Arc::new(spec.settings.clone()));
     let mut events: Vec<SkyEvent> = Vec::new();
+    let mut eclipses: Vec<EclipseView> = Vec::new();
     let mut truncated = false;
     let mut scanned_to_jd_ut = from_jd_ut;
     for chunk in jyotish_core::event_chunks(&core) {
@@ -512,10 +518,15 @@ fn event_search_run(
             return Err(stale());
         }
         let (c, s, n) = (Arc::clone(&core), Arc::clone(&settings), natal.clone());
-        let found = engine.call(move |se: &mut SwissEph| {
-            jyotish_core::event_search_chunk(se, &s, &c, n.as_deref(), chunk)
+        let place = spec.place.clone();
+        // Olaylar ve tutulma olguları aynı motor işindedir: dilim başına tek iş.
+        let (found, seen) = engine.call(move |se: &mut SwissEph| {
+            let found = jyotish_core::event_search_chunk(se, &s, &c, n.as_deref(), chunk)?;
+            let seen = eclipse_views(se, &s, &c.kinds, chunk, &place, n.as_deref())?;
+            Ok::<_, jyotish_core::CoreError>((found, seen))
         })??;
         events.extend(found);
+        eclipses.extend(seen);
         scanned_to_jd_ut = chunk.1;
         if events.len() > MAX_SKY_EVENTS {
             events.truncate(MAX_SKY_EVENTS);
@@ -523,6 +534,7 @@ fn event_search_run(
             // Kesilen listenin son olayından sonrası listede yoktur (tam o ana düşen bir başka
             // olay da kesilmiş olabilir).
             scanned_to_jd_ut = events.last().map_or(chunk.1, |e| e.jd_ut);
+            trim_to(&mut eclipses, scanned_to_jd_ut);
             break;
         }
     }
@@ -541,6 +553,7 @@ fn event_search_run(
         .collect::<Result<Vec<_>, CommandError>>()?;
     Ok(EventSearchView {
         events,
+        eclipses,
         truncated,
         from_jd_ut,
         to_jd_ut,

@@ -31,6 +31,7 @@ use jyotish_desk_lib::module_commands::{
 use jyotish_desk_lib::muhurta_commands::{
     day_panchang_blocking, muhurta_search_blocking, MuhurtaPlace, MuhurtaQuery,
 };
+use jyotish_desk_lib::mundane_commands::{mundane_chart_blocking, MundaneEvent, MundaneKind};
 // Ayrı satır: ortak `use jyotish_core::{…}` listesi yeniden sarılmasın (eşzamanlı planlar).
 use jyotish_core::VargaScheme;
 use jyotish_desk_lib::natal_extras_commands::{
@@ -539,6 +540,74 @@ fn ui_fixture_is_up_to_date() {
             "the fixture range has a {kind:?}"
         );
     }
+    // Mundane panel: selected place's Mesha Sankranti for the fixed current year, plus the
+    // 2024-04-08 solar eclipse at Dallas. This separate fixture is written only by this test.
+    let mundane = {
+        let place = home_place.clone();
+        let place_eclipse = HomePlace {
+            place: Place {
+                name: "Dallas".into(),
+                country: String::new(),
+                admin1: String::new(),
+                lat: 32.7767,
+                lon: -96.7970,
+                geoname_id: None,
+            },
+            tz: TzChoice::Iana("America/Chicago".into()),
+        };
+        let to_muhurta = |p: &HomePlace| MuhurtaPlace {
+            lat: p.place.lat,
+            lon: p.place.lon,
+            tz: p.tz.clone(),
+        };
+        let default = mundane_chart_blocking(
+            &engine,
+            None,
+            to_muhurta(&place),
+            opened.calc_settings.clone(),
+            fixture_now,
+        )
+        .expect("default mundane chart");
+        let eclipses = event_search_blocking(
+            &engine,
+            &registry,
+            EventSearchSpec {
+                from_date: Some("2024-04-01".into()),
+                to_date: Some("2024-04-30".into()),
+                place: to_muhurta(&place_eclipse),
+                kinds: vec![SkyEventKind::SolarEclipse],
+                grahas: Vec::new(),
+                settings: opened.calc_settings.clone(),
+                natal: None,
+            },
+            2,
+            fixture_now,
+        )
+        .expect("eclipse for mundane fixture");
+        let eclipse = MundaneEvent {
+            kind: MundaneKind::SolarEclipse,
+            jd_ut: eclipses
+                .events
+                .first()
+                .expect("April 2024 solar eclipse")
+                .event
+                .jd_ut,
+        };
+        let eclipse = mundane_chart_blocking(
+            &engine,
+            Some(eclipse),
+            to_muhurta(&place_eclipse),
+            opened.calc_settings.clone(),
+            fixture_now,
+        )
+        .expect("eclipse mundane chart");
+        json!({
+            "place": place,
+            "default": default,
+            "place_eclipse": place_eclipse,
+            "eclipse": eclipse,
+        })
+    };
     // Geçiş takvimi (Plan 29). Fikstürün sabit saatinde (2026-11-25, Delhi) dört ay: bulunulan
     // yerin bugünkü ayı varsayılan süzgeçle; aynı ay bütün türler, Ay ve açık haritayla; sonraki
     // ay; kutup dairesinde Güneş'in ay içinde geri döndüğü ay (Tromsø, Ocak 2027).
@@ -775,22 +844,38 @@ fn ui_fixture_is_up_to_date() {
         .replace(&prashna_time.chart_record.uuid, PRASHNA_CHART_UUID)
         .replace(&prashna_number.chart_record.uuid, PRASHNA_NUMBER_CHART_UUID)
         + "\n";
-
-    let path = root.join("../ui/test/fixtures/delhi.json");
+    let mundane_text = serde_json::to_string(&mundane).expect("serialize mundane fixture") + "\n";
+    let fixtures = [
+        (
+            root.join("../ui/test/fixtures/delhi.json"),
+            "app/ui/test/fixtures/delhi.json",
+            text,
+        ),
+        (
+            root.join("../ui/test/fixtures/mundane.json"),
+            "app/ui/test/fixtures/mundane.json",
+            mundane_text,
+        ),
+    ];
     if std::env::var_os("UPDATE_FIXTURES").is_some() {
-        std::fs::create_dir_all(path.parent().expect("fixture dir")).expect("create fixture dir");
-        std::fs::write(&path, &text).expect("write fixture");
+        for (path, _, text) in &fixtures {
+            std::fs::create_dir_all(path.parent().expect("fixture dir"))
+                .expect("create fixture dir");
+            std::fs::write(path, text).expect("write fixture");
+        }
         return;
     }
-    let committed: Value = std::fs::read_to_string(&path)
-        .ok()
-        .and_then(|t| serde_json::from_str(&t).ok())
-        .unwrap_or(Value::Null);
-    let fresh: Value = serde_json::from_str(&text).expect("parse fresh fixture");
-    assert!(
-        approx_eq(&committed, &fresh),
-        "app/ui/test/fixtures/delhi.json is stale; run: UPDATE_FIXTURES=1 cargo test -p jyotish-desk --test ui_fixture"
-    );
+    for (path, name, text) in &fixtures {
+        let committed: Value = std::fs::read_to_string(path)
+            .ok()
+            .and_then(|t| serde_json::from_str(&t).ok())
+            .unwrap_or(Value::Null);
+        let fresh: Value = serde_json::from_str(text).expect("parse fresh fixture");
+        assert!(
+            approx_eq(&committed, &fresh),
+            "{name} is stale; run: UPDATE_FIXTURES=1 cargo test -p jyotish-desk --test ui_fixture"
+        );
+    }
 }
 
 /// Yapısal eşitlik; sayılar göreli 1e-9 toleransla, diğer değerler birebir.

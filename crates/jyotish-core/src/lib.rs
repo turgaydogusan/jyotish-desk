@@ -185,3 +185,11 @@ pub use sarvatobhadra::{
     VedhaTargets, ABHIJIT_NUMBER, NAKSHATRA28_BOUNDS, SARVATOBHADRA_GRID, SARVATOBHADRA_METHOD,
     SBC_CONSONANTS, SBC_VOWELS,
 };
+
+// Tutulmalar (yol haritası Plan 30). Ayrı blok, dosyanın sonunda: eşzamanlı planların alfabetik
+// gruplardaki ve dosya başındaki ekleriyle aynı satırlara dokunmaz.
+pub mod eclipse;
+pub use eclipse::{
+    eclipse_local, eclipses_between, natal_contacts, EclipseFacts, EclipseKind, EclipseLocal,
+    EclipseType, LuminaryPlace, NatalContact, ECLIPSE_METHOD, ECLIPSE_NATAL_ORB_DEG,
+};

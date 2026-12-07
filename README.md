@@ -8,7 +8,12 @@ Lisans: AGPL-3.0-or-later. Ayrıntılar: `docs/superpowers/specs/`.
     cargo test --workspace
 
 Vendor edilmiş Swiss Ephemeris kaynakları ve veri dosyaları depoda commit'lidir;
-`./scripts/vendor-swisseph.sh` yalnızca Swiss Ephemeris'i yükseltmek için gerekir.
+`crates/ephemeris/vendor/swisseph/swecl.c`, özgün kaynak dosyasının değiştirilmiş bir kopyasıdır.
+`./scripts/vendor-swisseph.sh` doğrulanmış kaynakları yeniler ve tutulma araması yamasını
+`scripts/patches/swisseph-eclipse-search.patch` dosyasından uygular. CI, yalnızca vendor girdileri değiştiğinde
+`scripts/check-vendor-swisseph.sh` betiğini çalıştırır. Yerelde
+`bash scripts/check-vendor-swisseph.sh` yenilemeyi geçici bir dizinde çalıştırır, çıktı eşitliğini
+ve derlenen simgeyi denetler (ağ gerekir).
 
 ### Atlas
 

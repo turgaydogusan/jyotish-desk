@@ -3,6 +3,7 @@
 // her çağrı `window.__ipcCalls`'a yazılır, testler kayıtları buradan okur.
 import { readFileSync } from "node:fs";
 import type { Page } from "@playwright/test";
+import type { EventSearchSpec, EventSearchView } from "../ui/bindings";
 
 export const FIXTURE = JSON.parse(readFileSync(new URL("../ui/test/fixtures/delhi.json", import.meta.url), "utf8"));
 // Geçiş araçlarının fikstürleri (Plan 26) ayrı dosyalardadır; taklit onları `fixture.transit_tools` altında görür.
@@ -10,6 +11,9 @@ FIXTURE.transit_tools = { sankranti: JSON.parse(readFileSync(new URL("../ui/test
 FIXTURE.transit_tools.ephemeris = JSON.parse(readFileSync(new URL("../ui/test/fixtures/ephemeris.json", import.meta.url), "utf8"));
 // Sarvatobhadra (Plan 31) da ayrı bir dosyadadır: taklit onu `fixture.sarvatobhadra` altında görür.
 FIXTURE.sarvatobhadra = JSON.parse(readFileSync(new URL("../ui/test/fixtures/sarvatobhadra.json", import.meta.url), "utf8"));
+// Tutulma fikstürü (Plan 30) ayrı dosyadadır; taklit onu `fixture.eclipses` altında görür.
+FIXTURE.eclipses = JSON.parse(readFileSync(new URL("../ui/test/fixtures/eclipses.json", import.meta.url), "utf8"));
+FIXTURE.mundane = JSON.parse(readFileSync(new URL("../ui/test/fixtures/mundane.json", import.meta.url), "utf8"));
 
 export interface IpcOptions {
   /** `restore_session` dönüşü: `true` Delhi haritası, `false` oturum yok. */
@@ -59,6 +63,7 @@ export async function mockIpc(page: Page, { session, unknownTime = false, partne
       let savedSearches: { id: number; name: string; query: unknown; updated_at: string }[] = [];
       // Bu oturumda kurulan prashna haritaları: harita kimliği → açılan kayıt.
       const prashnas: Record<number, typeof ayse> = {};
+      const mundaneCharts: (typeof ayse.chart_record)[] = [];
       const chartOf = (clientId: number) => opened[clientId].chart_record.id;
       const stamp = () => new Date(Date.UTC(2026, 10, 25, 10, 0, noteSeq)).toISOString();
       const respond: Record<string, (args: Record<string, unknown>) => unknown> = {
@@ -77,7 +82,7 @@ export async function mockIpc(page: Page, { session, unknownTime = false, partne
           for (const list of Object.values(tags)) for (const t of list) count.set(t, (count.get(t) ?? 0) + 1);
           return [...count].map(([name, charts]) => ({ name, charts }));
         },
-        list_charts: (args) => [opened[args.clientId as number].chart_record],
+        list_charts: (args) => [...mundaneCharts.filter((chart) => chart.client_id === args.clientId), opened[args.clientId as number].chart_record],
         set_chart_tags: (args) => {
           tags[args.chartId as number] = (args.tags as string[]).filter((t) => t.trim() !== "");
           return tags[args.chartId as number];
@@ -115,7 +120,11 @@ export async function mockIpc(page: Page, { session, unknownTime = false, partne
         update_client: (args) => ({ ...opened[args.clientId as number].client, name: args.name, gender: args.gender }),
         create_client: () => fixture.opened,
         update_chart: () => fixture.opened,
-        search_places: () => fixture.places,
+        search_places: (args) => {
+          if (args.query !== "Dallas") return fixture.places;
+          const { place, tz } = fixture.mundane.place_eclipse;
+          return [{ ...place, geoname_id: 4684888, timezone: tz.Iana }];
+        },
         preview_moment: () => fixture.preview,
         dasha_children: (args) =>
           JSON.stringify(args.path) === JSON.stringify(fixture.dasha_children.path) ? fixture.dasha_children.periods : [],
@@ -285,8 +294,41 @@ export async function mockIpc(page: Page, { session, unknownTime = false, partne
           savedSearches = savedSearches.filter((x) => x.id !== args.searchId);
           return null;
         },
-        event_search: () => fixture.search.events,
+        // Tutulma türü seçiliyse İstanbul 2024 fikstüründen yalnızca istenen türler döner.
+        event_search: (args) => {
+          const { kinds } = args.spec as EventSearchSpec;
+          if (!kinds.includes("SolarEclipse") && !kinds.includes("LunarEclipse")) return fixture.search.events;
+          const view = fixture.eclipses.year as EventSearchView;
+          const events = view.events.filter(({ event }) => kinds.includes(event.kind));
+          const eclipses = view.eclipses.filter(({ facts }) => {
+            const kind = facts.kind === "Solar" ? "SolarEclipse" : "LunarEclipse";
+            return events.some(({ event }) => event.kind === kind && event.jd_ut === facts.max_jd_ut);
+          });
+          return { ...view, events, eclipses };
+        },
         event_search_cancel: () => null,
+        mundane_chart: (args) => {
+          if (args.event === null) return fixture.mundane.default;
+          const event = args.event as { kind: string; jd_ut: number };
+          if (event.kind === fixture.mundane.eclipse.event.kind && Math.abs(event.jd_ut - fixture.mundane.eclipse.event.jd_ut) < 1 / 86_400) {
+            return { ...fixture.mundane.eclipse, event };
+          }
+          throw { code: "ipc", params: { detail: "no fixture for this event" } };
+        },
+        save_mundane_chart: (args) => {
+          const request = args.request as { chart_id: number; chart_uuid: string; place: typeof fixture.mundane.place; label: string };
+          const source = Object.values(opened).find((entry) => entry.chart_record.id === request.chart_id && entry.chart_record.uuid === request.chart_uuid);
+          if (!source) throw { code: "not_found", params: { what: "chart", id: String(request.chart_id) } };
+          const chart = {
+            ...source.chart_record,
+            id: 950 + mundaneCharts.length,
+            kind: "Event",
+            label: request.label,
+            birth: { ...source.chart_record.birth, ...request.place },
+          };
+          mundaneCharts.unshift(chart);
+          return chart;
+        },
         print_window: () => null,
         // Güncelleme: sahte yayın; ağ yoktur. Kurulum yalnızca denetimin bildirdiği sürümü kabul eder.
         app_info: () => ({ version: "0.9.0", updaterConfigured: true }),
