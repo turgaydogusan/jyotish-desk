@@ -137,10 +137,19 @@ pub fn sahams(lagna_lon: f64, lons: &[f64; 7], day: bool) -> Vec<Saham> {
             (f.minuend, f.subtrahend)
         };
         let value = |p: SahamPoint| match p {
-            SahamPoint::Graha(graha) => lons.get(graha as usize).copied().unwrap_or(lagna_lon),
+            SahamPoint::Graha(graha) => lons
+                .get(graha as usize)
+                .copied()
+                .expect("saham formulas reference only the seven classical grahas, not nodes"),
             SahamPoint::Lagna => lagna_lon,
-            // Tablo sırası, kullanılan sahamın önce hesaplanmasını sağlar.
-            SahamPoint::Saham(id) => out.iter().find(|s| s.id == id).map_or(lagna_lon, |s| s.lon),
+            SahamPoint::Saham(id) => {
+                out.iter()
+                    .find(|s| s.id == id)
+                    .expect(
+                        "each saham term appears only after its saham is computed in table order",
+                    )
+                    .lon
+            }
         };
         let (lon, shifted) = saham_lon(value(minuend), value(subtrahend), lagna_lon);
         let sign = Sign::of(lon);
