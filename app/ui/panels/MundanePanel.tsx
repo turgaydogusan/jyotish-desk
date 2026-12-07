@@ -4,7 +4,7 @@
 // "Harita olarak aç" seçimidir; seçim yoksa yerin bu yılki Mesha Sankrantisi gösterilir (anı
 // Rust bulur). Yer astroloğun seçimidir (varsayılan: bulunulan yer): ülke, başkent ve kuruluş
 // haritası listesi yoktur. İstenirse olay haritası olarak saklanır.
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { api } from "../api";
 import type { Chart, CommandError, OpenedClient, SaveMundaneRequest } from "../bindings";
@@ -99,29 +99,59 @@ function Body({ panel, opened }: { panel: Panel; opened: OpenedClient }) {
   );
 }
 
-type SaveState = { status: "saving" } | { status: "saved"; label: string } | { status: "error"; error: CommandError };
+type SaveState = { status: "saving" } | { status: "saved"; chartId: number; clientId: number; label: string } | { status: "error"; error: CommandError };
 
 function SaveAsEvent({ request }: { request: SaveMundaneRequest | null }) {
   const { t, i18n } = useTranslation();
-  const { touch } = useSession();
+  const { revision, touch } = useSession();
   const [states, setStates] = useState(() => new Map<string, SaveState>());
-  // Keep the click guard synchronous and mounted even while there is no chart to save.
-  const started = useRef(new Set<string>());
+  // Both click handlers and async refreshes need the latest state before React renders it.
+  const latest = useRef(states);
+
+  useEffect(() => {
+    let live = true;
+    const checked = latest.current;
+    const clients = new Set<number>();
+    for (const state of checked.values()) {
+      if (state.status === "saved") clients.add(state.clientId);
+    }
+    for (const clientId of clients) {
+      void api.listCharts(clientId).then((r) => {
+        if (!live || r.status !== "ok") return;
+        const ids = new Set(r.data.map((chart) => chart.id));
+        const before = latest.current;
+        const next = new Map(before);
+        for (const [key, state] of checked) {
+          // A list can only invalidate the exact success that existed when it was requested.
+          if (state.status === "saved" && state.clientId === clientId && !ids.has(state.chartId) && before.get(key) === state) next.delete(key);
+        }
+        if (next.size === before.size) return;
+        latest.current = next;
+        setStates(next);
+      });
+    }
+    return () => {
+      live = false;
+    };
+  }, [revision]);
+
   if (request === null) return null;
 
   const key = JSON.stringify([request.chart_id, request.event, request.place, request.settings]);
   const state = states.get(key);
-  const report = (next: SaveState) => setStates((previous) => new Map(previous).set(key, next));
+  const report = (next: SaveState) => {
+    latest.current = new Map(latest.current).set(key, next);
+    setStates(latest.current);
+  };
   const save = async () => {
-    if (started.current.has(key)) return;
-    started.current.add(key);
+    const current = latest.current.get(key);
+    if (current?.status === "saving" || current?.status === "saved") return;
     report({ status: "saving" });
     const r = await api.saveMundaneChart(request);
     if (r.status === "error") {
-      started.current.delete(key);
       report({ status: "error", error: r.error });
     } else {
-      report({ status: "saved", label: r.data.label });
+      report({ status: "saved", chartId: r.data.id, clientId: r.data.client_id, label: r.data.label });
       touch();
     }
   };

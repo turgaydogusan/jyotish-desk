@@ -3,10 +3,11 @@
 import { act, fireEvent, screen, within } from "@testing-library/react";
 import { beforeEach, expect, test, vi } from "vitest";
 
-vi.mock("../api", () => ({ api: { mundaneChart: vi.fn(), saveMundaneChart: vi.fn(), searchPlaces: vi.fn(), setAppPrefs: vi.fn() } }));
+vi.mock("../api", () => ({ api: { mundaneChart: vi.fn(), saveMundaneChart: vi.fn(), listCharts: vi.fn(), deleteChart: vi.fn(), searchPlaces: vi.fn(), setAppPrefs: vi.fn() } }));
 
 import { api, type Result } from "../api";
-import type { AppPrefs, MundaneEvent, MundaneView } from "../bindings";
+import type { AppPrefs, ChartRecord, MundaneEvent, MundaneView } from "../bindings";
+import { OpenClient } from "../clients/OpenClient";
 import { en } from "../i18n/en";
 import { fr } from "../i18n/fr";
 import { tr } from "../i18n/tr";
@@ -26,17 +27,26 @@ const savedLabel = "Sankranti · 2026-04-14 09:32";
 
 let setEvent: (e: MundaneEvent | null) => void;
 let revision: number;
-function LivePanel() {
+let refreshSession: () => void;
+let records: ChartRecord[];
+function LivePanel({ sidebar }: { sidebar: boolean }) {
   const { active } = useLayoutStore();
   setEvent = useMundaneEvent(fixture().opened.chart_record.id).setEvent;
-  revision = useSession().revision;
-  return <MundanePanel panel={active.panels[0]} />;
+  const session = useSession();
+  revision = session.revision;
+  refreshSession = session.touch;
+  return (
+    <>
+      {sidebar && session.opened && <OpenClient opened={session.opened} onAddChart={() => {}} />}
+      <MundanePanel panel={active.panels[0]} />
+    </>
+  );
 }
 /** Varsayılan: yer haritanın doğum yeridir (fikstürde bulunulan yer seçilmemiştir). */
-function renderPanel(settings: Record<string, unknown> = { place: "chart" }, prefs: AppPrefs | null = fixture().prefs.prefs) {
+function renderPanel(settings: Record<string, unknown> = { place: "chart" }, prefs: AppPrefs | null = fixture().prefs.prefs, sidebar = false) {
   const panel: Panel = { id: "mu", kind: "mundane", x: 0, y: 0, w: 7, h: 24, settings };
   const layout = { schema_version: 1, active_layout_id: "user:t", layouts: [{ id: "user:t", name: "T", builtin: false, panels: [panel] }] };
-  return renderWithStores(<LivePanel />, { layout, prefs });
+  return renderWithStores(<LivePanel sidebar={sidebar} />, { layout, prefs });
 }
 const settle = () => act(async () => {});
 const heading = () => document.querySelector("[data-mundane]")?.textContent;
@@ -51,7 +61,19 @@ beforeEach(() => {
   resetMundaneEvent();
   // Olay verilmezse varsayılan harita, verilirse tutulma haritası (olay isteğin olayıdır).
   vi.mocked(api.mundaneChart).mockImplementation(async (event) => ok(event === null ? mundaneFixture().default : { ...mundaneFixture().eclipse, event }));
-  vi.mocked(api.saveMundaneChart).mockImplementation(async ({ label }) => ({ status: "ok", data: { ...fixture().opened.chart_record, id: 100, kind: "Event", label } }));
+  const source = fixture().opened.chart_record;
+  records = [source];
+  let nextId = 100;
+  vi.mocked(api.saveMundaneChart).mockImplementation(async ({ label }) => {
+    const data = { ...source, id: nextId++, kind: "Event" as const, label };
+    records.push(data);
+    return { status: "ok", data };
+  });
+  vi.mocked(api.listCharts).mockImplementation(async (clientId) => ({ status: "ok", data: records.filter((r) => r.client_id === clientId) }));
+  vi.mocked(api.deleteChart).mockImplementation(async (id) => {
+    records = records.filter((r) => r.id !== id);
+    return { status: "ok", data: null };
+  });
 });
 
 test("without a place nothing is asked and the panel says how to pick one", () => {
@@ -280,6 +302,56 @@ test("returning through a missing place keeps the original save pending and prev
   await act(async () => resolve({ status: "ok", data: { ...fixture().opened.chart_record, label: savedLabel } }));
   expect(screen.getByRole("status")).toHaveTextContent(savedLabel);
   expect(revision).toBe(1);
+});
+
+test("deleting one saved event from the sidebar frees that snapshot but leaves the other protected", async () => {
+  const prefs = { ...fixture().prefs.prefs, home_place: MX.place_eclipse };
+  vi.mocked(api.mundaneChart).mockResolvedValueOnce(ok(MX.default)).mockResolvedValueOnce(ok({ ...MX.default, local_minute: "2026-04-14 08:02" }));
+  renderPanel({ place: "chart" }, prefs, true);
+  fireEvent.click(await screen.findByRole("button", { name: saveName }));
+  const location = screen.getByRole("combobox", { name: "Yer" });
+  fireEvent.change(location, { target: { value: "home" } });
+  fireEvent.click(await screen.findByRole("button", { name: saveName }));
+  const remove = await screen.findByRole("button", { name: `Haritayı sil: “${savedLabel}”` });
+  fireEvent.click(remove);
+  const dialog = screen.getByRole("dialog");
+  fireEvent.click(within(dialog).getByRole("button", { name: "Haritayı sil" }));
+  await settle();
+  expect(api.deleteChart).toHaveBeenCalledWith(100);
+  expect(remove).not.toBeInTheDocument();
+
+  const otherSave = screen.getByRole("button", { name: saveName });
+  expect(otherSave).toHaveAttribute("aria-disabled", "true");
+  fireEvent.click(otherSave);
+  expect(api.saveMundaneChart).toHaveBeenCalledTimes(2);
+  fireEvent.change(location, { target: { value: "chart" } });
+  const deletedSave = await screen.findByRole("button", { name: saveName });
+  expect(deletedSave).not.toHaveAttribute("aria-disabled");
+  fireEvent.click(deletedSave);
+  await settle();
+  expect(api.saveMundaneChart).toHaveBeenCalledTimes(3);
+  expect(deletedSave).toHaveAttribute("aria-disabled", "true");
+});
+
+test("only successful current chart lists can release a saved snapshot", async () => {
+  renderPanel();
+  fireEvent.click(await screen.findByRole("button", { name: saveName }));
+  await settle();
+  const save = screen.getByRole("button", { name: saveName });
+  expect(save).toHaveAttribute("aria-disabled", "true");
+
+  let resolve!: (r: Result<ChartRecord[]>) => void;
+  vi.mocked(api.listCharts).mockImplementationOnce(() => new Promise((r) => (resolve = r)));
+  act(() => refreshSession());
+  expect(api.listCharts).toHaveBeenCalledTimes(2);
+  vi.mocked(api.listCharts).mockResolvedValueOnce({ status: "error", error: { code: "ipc", params: {} } });
+  await act(async () => refreshSession());
+  expect(save).toHaveAttribute("aria-disabled", "true");
+  await act(async () => resolve({ status: "ok", data: [records[0]] }));
+  expect(save).toHaveAttribute("aria-disabled", "true");
+  await act(async () => refreshSession());
+  expect(save).toHaveAttribute("aria-disabled", "true");
+  expect(api.saveMundaneChart).toHaveBeenCalledTimes(1);
 });
 
 test("the place choice and the chart style are panel settings; the home place is the default", async () => {
