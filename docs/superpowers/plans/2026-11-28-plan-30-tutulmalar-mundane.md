@@ -111,7 +111,7 @@ Sankranti listesinden Güneş girişleri; Olay aramasından yeni ay, dolunay ve 
 
 ### Task 6 — Olayı mundane harita olarak açma
 
-**Gereksinim ve teslim:** Beş olay türü seçicide açılır; seçim yoksa yerin yılına ait sidereal Mesha Sankrantisi kullanılır. Olay anı yer değişince sabit kalır. Yer yoksa istek gönderilmez; yeni hesap beklerken aynı kaynak UUID'nin önceki haritası görülebilir ve geç yanıt atılır. Kaynağın sayısal kimliği yeniden kullanılırsa önceki seçim, sonuç listesi, önizleme ve kayıt durumu yeni UUID'ye geçmez. Panel bir kez eklenir, açılışta odak panele gider.\
+**Gereksinim ve teslim:** Beş olay türü seçicide açılır. Seçilen olayın anı yer değişince sabit kalır; olay seçilmemişse yeni yerin bugünkü yılına ait sidereal Mesha Sankrantisi yeniden hesaplanır. Yer yoksa istek gönderilmez; yeni hesap beklerken aynı kaynak UUID'nin önceki haritası görülebilir ve geç yanıt atılır. Kaynağın sayısal kimliği yeniden kullanılırsa önceki seçim, sonuç listesi, önizleme ve kayıt durumu yeni UUID'ye geçmez. Panel bir kez eklenir, açılışta odak panele gider.\
 **Dosyalar:** `app/src-tauri/src/mundane_commands.rs`, `app/src-tauri/tests/mundane.rs`, `app/ui/mundane/`, `app/ui/modules/useMundane.ts`, `app/ui/panels/` (Olay araması, Sankranti, `MundanePanel`), `app/ui/test/fixtures/mundane.json`.\
 **Arayüz:** `mundane_chart`, `mundane_chart_blocking`, `MundaneKind`, `MundaneEvent`, `MundaneView`, `OpenAsChart`, `useMundaneEvent`, `useMundaneChart`.\
 **Doğrulama:** `mundane_charts_open_at_the_event_moment` varsayılan girişi, seçili anları, yer değişince örnekte değişen lagnayı ve alan adlı hatayı; `OpenAsChartRows.test.tsx`, `OpenAsChart.test.tsx` ve `MundanePanel.test.tsx` kaynak satırlarını, tek paneli, yer seçimini ve eski yanıtı denetler.\
