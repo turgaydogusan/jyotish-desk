@@ -217,39 +217,36 @@ fn vedha_checks(engine: &Engine, cases: &[(String, ChartInput)]) {
             );
             assert_eq!(p.retrograde, g.speed < 0.0, "{id} {:?}", g.graha);
         }
-        // Vedhayı yedi graha verir; düğümler vermez (D15, D16).
+        // Vedhayı dokuz geçiş grahası da verir, düğümler dahil (D16).
         let givers: Vec<Graha> = report.vedha.iter().map(|v| v.graha).collect();
-        assert_eq!(
-            givers,
-            [
-                Graha::Sun,
-                Graha::Moon,
-                Graha::Mars,
-                Graha::Mercury,
-                Graha::Jupiter,
-                Graha::Venus,
-                Graha::Saturn
-            ],
-            "{id}"
-        );
+        assert_eq!(givers, Graha::ALL, "{id}");
         for v in &report.vedha {
             let giver = transit
                 .iter()
                 .find(|p| p.graha == v.graha)
                 .expect("placement");
             assert_eq!(v.from, giver.nakshatra, "{id} {:?}", v.graha);
+            // Hareket yönü vuruşları değiştirmez: her graha karşı, sağ, solu verir.
             let targets = vedha_targets(v.from).expect("targets");
-            let want = if giver.retrograde {
-                let mut want = vec![(VedhaDirection::Front, targets.front)];
-                want.extend(targets.right.map(|n| (VedhaDirection::Right, n)));
-                want.extend(targets.left.map(|n| (VedhaDirection::Left, n)));
-                want
-            } else {
-                vec![(VedhaDirection::Front, targets.front)]
-            };
+            let want = [
+                (VedhaDirection::Front, targets.front),
+                (VedhaDirection::Right, targets.right.nakshatra),
+                (VedhaDirection::Left, targets.left.nakshatra),
+            ];
             let got: Vec<(VedhaDirection, u8)> =
                 v.hits.iter().map(|h| (h.direction, h.nakshatra)).collect();
             assert_eq!(got, want, "{id} {:?}", v.graha);
+            // Yan vuruşlar köşegenin iç hücrelerini taşır; karşı vuruş taşımaz.
+            assert!(v.hits[0].path.is_empty(), "{id} {:?}", v.graha);
+            assert_eq!(v.hits[1].path, targets.right.path, "{id} {:?}", v.graha);
+            assert_eq!(v.hits[2].path, targets.left.path, "{id} {:?}", v.graha);
+            for cell in v.hits.iter().flat_map(|h| &h.path) {
+                assert!(
+                    !matches!(sbc_content(*cell), Some(SbcContent::Nakshatra(_))),
+                    "{id} {:?} {cell:?}",
+                    v.graha
+                );
+            }
             // Vurulan doğum grahaları, hedef hücrelerde duranlardır (`Graha::ALL` sırasında).
             let expected: Vec<Graha> = report
                 .natal
