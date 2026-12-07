@@ -45,14 +45,16 @@ pub trait Ephemeris {
     /// yerinden görülen güneş tutulması ya da ay tutulması). `Ok(None)`: motorun listesi ya da
     /// desteklenen ephemeris aralığı bitti. Hesap hataları ayrıca döner.
     ///
-    /// Varsayılan gövde "tutulma bilmiyorum" der: tutulma hesaplamayan test motorları bu
-    /// yöntemi yazmak zorunda değildir. `SwissEph` ve çekirdeğin sahte motoru ikisini de yazar.
+    /// Tutulma hesaplamayan motorlar sessizce tükenme bildirmek yerine hata döner. `SwissEph`
+    /// ve çekirdeğin sahte motoru bu yöntemi yazar.
     fn next_eclipse(
         &mut self,
         _after_jd_ut: f64,
         _kind: EclipseKind,
     ) -> Result<Option<Eclipse>, EphError> {
-        Ok(None)
+        Err(EphError::Calc(
+            "this ephemeris does not compute eclipses".into(),
+        ))
     }
     /// `kind` tutulmasının `jd_ut` anında, bir yerden görünümü: büyüklük ve tutulan cismin
     /// yüksekliği. `geo_lat` kuzey +, `geo_lon` doğu +, derece; gözlemci deniz seviyesinde.

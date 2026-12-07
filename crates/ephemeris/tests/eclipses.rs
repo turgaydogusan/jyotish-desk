@@ -245,10 +245,15 @@ impl Ephemeris for Plain {
 }
 
 #[test]
-fn an_engine_without_eclipses_knows_none() {
+fn an_engine_without_eclipses_reports_unsupported_searches() {
     let mut plain = Plain;
     for kind in KINDS {
-        assert_eq!(plain.next_eclipse(2_451_545.0, kind), Ok(None));
+        assert_eq!(
+            plain.next_eclipse(2_451_545.0, kind),
+            Err(EphError::Calc(
+                "this ephemeris does not compute eclipses".into()
+            ))
+        );
         assert!(matches!(
             plain.eclipse_sight(2_451_545.0, kind, 0.0, 0.0),
             Err(EphError::Calc(_))
