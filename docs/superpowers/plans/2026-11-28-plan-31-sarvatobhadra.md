@@ -464,8 +464,14 @@ Yol haritası görev taslağının (5). maddesi; D18, D20, D23, D24, D26, D27.
 
 **Interfaces:**
 - Rust: `compute_sarvatobhadra_blocking(engine, input, transit_jd_ut)` ve `#[tauri::command] compute_sarvatobhadra`.
-- Arayüz: `api.computeSarvatobhadra(input, transitJdUt)`; `useSarvatobhadra(opened, transitJdUt)`; `<SbcGrid chakra selected onSelect />`.
+- Arayüz: `api.computeSarvatobhadra(input, transitJdUt)`; `useSarvatobhadra(opened, transitJdUt)`; `<SbcGrid chakra selected />`.
 - Panel türü `sarvatobhadra` (9 × 22); `panel.sarvatobhadra` metni üç dilde.
+
+**Gerçekleşen farklar (Task 5).**
+- **Panel türünün kaydı Task 6'ya taşındı.** `PANEL_REGISTRY` `Record<KnownPanelKind, …>` olduğu için `model.ts`'e eklenen tür, aynı commit'te bir bileşen ister; bileşen Task 6'nındır. Task 5 komutu, bağlamayı, fikstürü, `api`yi, kancayı ve `SbcGrid`i bırakır; `model.ts`, `registry.ts`, `panels.test.tsx` ve `panel.sarvatobhadra` metni Task 6'dadır. e2e koşusu da Task 6'ya gider (Task 5 arayüz kabuğunu değiştirmez).
+- **Izgara tablosu bağlama sabitidir.** `SARVATOBHADRA_GRID`, `SBC_VOWELS` ve `SBC_SOUND_CLASS_LETTERS` `specta_builder`'a sabit olarak eklendi (`NAKSHATRA_LORDS` yolu, C4). Rapor yalnızca yerleşimi ve vedhaları taşır; 81 hücre her istekte ağdan geçmez.
+- **`SbcGrid`in `onSelect`i yok:** seçim denetimi panelindir (Task 6), ızgara yalnızca `selected`i çizer.
+- **Yeni arayüz dosyası `panels/sbcLabels.ts`:** 28'li adlar ve hücre sözleri `labels.ts`'e dokunmadan burada durur (paylaşılan dosya değişmez).
 
 - [ ] **Step 1: Komut testini yaz ve kırmızı koştur** — `tests/sarvatobhadra.rs`: golden anların hepsinde rapor döner; her grahanın nakshatra28'i `compute_transits`/`compute_chart`'ın 27'li nakshatrasıyla Tablo 1'in eşlemesine göre tutarlıdır; yerleşim hücreleri ızgaranın hücreleridir; düğümler vedha vermez; ev sistemi ve zodyak kipi raporu değiştirmez (nakshatra sidereal); hata kodları `compute_chart`'ınkilerdir; bütçe ≤ 15 ms; fikstür üretimi (`UPDATE_FIXTURES=1`).
 - [ ] **Step 2: Komut ve bağlama** — `UPDATE_BINDINGS=1 cargo test -p jyotish-desk --test bindings`; `UPDATE_FIXTURES=1 cargo test -p jyotish-desk --test sarvatobhadra`.

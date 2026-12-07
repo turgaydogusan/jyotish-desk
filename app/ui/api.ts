@@ -120,6 +120,9 @@ export const api = {
   computePanchangExtras: (input: ChartInput) => wrap(() => commands.computePanchangExtras(input)),
   computeNavatara: (input: ChartInput, transitJdUt: number | null) => wrap(() => commands.computeNavatara(input, transitJdUt)),
   computeVimshopaka: (input: ChartInput) => wrap(() => commands.computeVimshopaka(input)),
+  // Sarvatobhadra chakra (Plan 31): lagna istemez. `transitJdUt` transit anıdır
+  // (`TransitView.snapshot.jd_ut`); `null` ise yalnızca doğum yerleşimi döner, vedha olmaz.
+  computeSarvatobhadra: (input: ChartInput, transitJdUt: number | null) => wrap(() => commands.computeSarvatobhadra(input, transitJdUt)),
   // Yogalar: doğum saati bilinmiyorsa rapor yine döner; lagna isteyen kurallar atlanmış,
   // diğer kayıtlar `approximate` işaretlidir.
   computeYogas: (input: ChartInput) => wrap(() => commands.computeYogas(input)),

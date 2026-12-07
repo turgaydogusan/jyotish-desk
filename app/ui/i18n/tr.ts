@@ -254,6 +254,30 @@ export const tr = {
     drishti: "Drishti",
     note: "Bhavalar eşittir: bhava ortası lagnadan 30°'lik adımlarla sayılır ve ev sistemi ayarından bağımsızdır. Bhavadhipati, lordun Shadbala toplamıdır.",
   },
+  // Sarvatobhadra ızgarası (Plan 31). Harfler (ünlüler ve ses sınıfları) IAST yazımındadır ve
+  // üç dilde aynıdır (K11): çevrilmez.
+  sbc: {
+    caption: "Sarvatobhadra ızgarası: dokuz satır, dokuz sütun; satır 1 doğu, sütun 9 güney",
+    column: "Sütun {{n}}",
+    columnSide: "Sütun {{n}}, {{side}}",
+    row: "Satır {{n}}",
+    rowSide: "Satır {{n}}, {{side}}",
+    side: { east: "doğu", south: "güney", west: "batı", north: "kuzey" },
+    direction: { Ishana: "İşana", Agni: "Agni", Nairrita: "Nairrita", Vayu: "Vayu" },
+    cell: {
+      nakshatra: "Nakshatra {{name}}",
+      rasi: "Burç {{sign}}",
+      vara: "Vara {{day}}",
+      tithi: "{{group}} tithi grubu",
+      vowel: "Ünlü {{letter}}",
+      soundClass: "{{head}} dizisi: {{letters}}",
+      direction: "{{name}} köşesi",
+      center: "Orta hücre, boş",
+    },
+    natalIn: "Doğum {{graha}}",
+    transitIn: "Geçiş {{graha}}",
+    vedha: { Front: "karşı vedha", Right: "sağ vedha", Left: "sol vedha" },
+  },
   navatara: {
     caption: "Navatara: doğum nakshatrası {{nakshatra}}; dokuz tara, üç tur",
     tara: "Tara",

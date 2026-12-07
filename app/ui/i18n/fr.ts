@@ -255,6 +255,30 @@ export const fr: Messages = {
     drishti: "Drishti",
     note: "Les bhavas sont égaux : chaque milieu est compté depuis le lagna par pas de 30° et ne dépend pas du système de maisons choisi. Bhavadhipati est le total Shadbala du maître.",
   },
+  // Grille Sarvatobhadra (Plan 31). Les lettres (voyelles et classes de sons) sont en IAST et
+  // identiques dans les trois langues (K11) : elles ne sont pas traduites.
+  sbc: {
+    caption: "Grille Sarvatobhadra : neuf lignes, neuf colonnes ; ligne 1 est, colonne 9 sud",
+    column: "Colonne {{n}}",
+    columnSide: "Colonne {{n}}, {{side}}",
+    row: "Ligne {{n}}",
+    rowSide: "Ligne {{n}}, {{side}}",
+    side: { east: "est", south: "sud", west: "ouest", north: "nord" },
+    direction: { Ishana: "Ishana", Agni: "Agni", Nairrita: "Nairrita", Vayu: "Vayu" },
+    cell: {
+      nakshatra: "Nakshatra {{name}}",
+      rasi: "Signe {{sign}}",
+      vara: "Vara {{day}}",
+      tithi: "Groupe de tithi {{group}}",
+      vowel: "Voyelle {{letter}}",
+      soundClass: "Série {{head}} : {{letters}}",
+      direction: "Angle {{name}}",
+      center: "Cellule centrale, vide",
+    },
+    natalIn: "{{graha}} natal",
+    transitIn: "{{graha}} en transit",
+    vedha: { Front: "vedha de face", Right: "vedha de droite", Left: "vedha de gauche" },
+  },
   navatara: {
     caption: "Navatara : nakshatra de naissance {{nakshatra}} ; neuf taras en trois tours",
     tara: "Tara",

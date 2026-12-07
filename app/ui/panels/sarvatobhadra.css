@@ -1,0 +1,63 @@
+/* Sarvatobhadra ızgarası (Plan 31): 9 × 9 tablo. Renk anlam taşımaz (C9): vedha işareti
+   biçimdir (●, ▶, ◀) ve hücrenin okunuşunda sözle de vardır. */
+.sbc-grid {
+  border-collapse: collapse;
+  table-layout: fixed;
+  width: 100%;
+}
+
+.sbc-grid caption {
+  caption-side: top;
+  padding-bottom: 4px;
+  text-align: start;
+  color: var(--text-2);
+}
+
+.sbc-grid .sbc-head {
+  width: 14px;
+  padding: 1px;
+  color: var(--text-2);
+  font-weight: var(--fw-regular);
+  text-align: center;
+}
+
+.sbc-cell {
+  border: 1px solid var(--line);
+  padding: 2px;
+  height: 44px;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+.sbc-cell[data-kind="center"] {
+  border-style: dashed;
+}
+
+/* Vurulan hücre: kalın kenar ve köşedeki işaret. */
+.sbc-cell[data-vedha] {
+  border-color: var(--ink);
+  border-width: 2px;
+}
+
+.sbc-text {
+  display: block;
+  line-height: 1.15;
+}
+
+.sbc-mark {
+  float: inline-end;
+  color: var(--ink);
+}
+
+.sbc-grahas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  margin-top: 1px;
+}
+
+/* Geçiş grahası doğum grahasından yazı biçimiyle ayrılır: renk tek başına ayırmaz (C9). */
+.sbc-transit .link-button {
+  font-style: italic;
+  text-decoration: underline dotted;
+}

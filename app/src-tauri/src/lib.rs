@@ -9,6 +9,7 @@ pub mod module_commands;
 pub mod muhurta_commands;
 pub mod natal_extras_commands;
 pub mod prashna_commands;
+pub mod sarvatobhadra_commands;
 pub mod search_commands;
 pub mod store_commands;
 pub mod transit_commands;
@@ -33,6 +34,14 @@ pub fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
         .disable_serde_phases()
         // Nakshatra lordları tablosu (Plan 26): arayüz lordu bu sabitten okur, türetmez (C4).
         .constant("NAKSHATRA_LORDS", jyotish_core::NAKSHATRA_LORDS)
+        // Sarvatobhadra ızgarası ve harfleri (Plan 31): arayüz hücreleri bu sabitlerden okur,
+        // türetmez (C4). Harfler üç dilde aynıdır (K11).
+        .constant("SARVATOBHADRA_GRID", jyotish_core::SARVATOBHADRA_GRID)
+        .constant("SBC_VOWELS", jyotish_core::SBC_VOWELS)
+        .constant(
+            "SBC_SOUND_CLASS_LETTERS",
+            jyotish_core::SbcSoundClass::ALL.map(|c| c.letters()),
+        )
         .commands(tauri_specta::collect_commands![
             commands::engine_status,
             commands::compute_chart,
@@ -59,6 +68,7 @@ pub fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
             natal_extras_commands::compute_panchang_extras,
             natal_extras_commands::compute_navatara,
             natal_extras_commands::compute_vimshopaka,
+            sarvatobhadra_commands::compute_sarvatobhadra,
             muhurta_commands::day_panchang,
             muhurta_commands::muhurta_search,
             calendar_commands::month_calendar,

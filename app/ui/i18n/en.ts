@@ -255,6 +255,30 @@ export const en: Messages = {
     drishti: "Drishti",
     note: "The bhavas are equal: each midpoint is counted from the lagna in steps of 30° and does not depend on the house system setting. Bhavadhipati is the Shadbala total of the lord.",
   },
+  // Sarvatobhadra grid (Plan 31). The letters (vowels and sound classes) are IAST and the same
+  // in all three languages (K11): they are not translated.
+  sbc: {
+    caption: "Sarvatobhadra grid: nine rows, nine columns; row 1 east, column 9 south",
+    column: "Column {{n}}",
+    columnSide: "Column {{n}}, {{side}}",
+    row: "Row {{n}}",
+    rowSide: "Row {{n}}, {{side}}",
+    side: { east: "east", south: "south", west: "west", north: "north" },
+    direction: { Ishana: "Ishana", Agni: "Agni", Nairrita: "Nairrita", Vayu: "Vayu" },
+    cell: {
+      nakshatra: "Nakshatra {{name}}",
+      rasi: "Sign {{sign}}",
+      vara: "Vara {{day}}",
+      tithi: "{{group}} tithi group",
+      vowel: "Vowel {{letter}}",
+      soundClass: "{{head}} series: {{letters}}",
+      direction: "{{name}} corner",
+      center: "Centre cell, empty",
+    },
+    natalIn: "Natal {{graha}}",
+    transitIn: "Transit {{graha}}",
+    vedha: { Front: "front vedha", Right: "right vedha", Left: "left vedha" },
+  },
   navatara: {
     caption: "Navatara: birth nakshatra {{nakshatra}}; nine taras in three rounds",
     tara: "Tara",
