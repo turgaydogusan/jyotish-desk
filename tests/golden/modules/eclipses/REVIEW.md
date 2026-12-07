@@ -15,10 +15,13 @@ denetimi `app/src-tauri/tests/eclipses.rs`, arayüz ve tarayıcı denetimleri a�
 
 ## Okuma kuralları ve sınırlar
 
-1. **Olayın anı.** Aramaya girilen iki takvim günü de dahildir; son günün ertesi yerel gece
-   yarısı hesap aralığının dışındadır. `eclipse.swe_v1` yöntemi bu yarı açık aralıkta
-   tutulmayı yerden bağımsız en büyük evre anıyla listeler. Güneş tutulması tam, halka
-   biçimli, halka-tam veya parçalı; Ay tutulması tam, parçalı veya yarı gölge olabilir.
+1. **Olayın anı.** Girilen tarihlerin aralığı, seçilen yerde ilk günün başlangıcından son
+   günü izleyen günün başlangıcına uzanır. Başlangıç dahil, son sınır hariçtir. Yerel 00:00 çözülemezse
+   yerel öğle anından 12 saat çıkarılır (`day_start_jd`). Bu sınır günün ilk geçerli anı olmayabilir;
+   sınıra yakın bir tutulma, yerel tarihine göre beklenenin aksine listeye girebilir ya da
+   listeden düşebilir. `eclipse.swe_v1`, tutulmayı yerden bağımsız en büyük evre anıyla listeler.
+   Güneş tutulması tam, halka biçimli, halka-tam veya parçalı; Ay tutulması tam, parçalı
+   veya yarı gölge olabilir.
    İki tür de isteğe bağlıdır, graha seçimi istemez ve önceki varsayılan seçimi değiştirmez.
 2. **Konumlar.** Güneş ve Ay en büyük evrede okunur: burç açık haritanın rasi çerçevesini
    izler, nakshatra her zaman sidereal boylamdandır. Tutulma olguları satırla tür ve an
@@ -49,8 +52,8 @@ Otomatik denetim, sahibin seçimlerini veya gerçek uygulama denetimini onaylama
   `solar_eclipse_maxima_match_the_published_instants`,
   `lunar_eclipse_maxima_match_the_published_instants`, `the_eclipses_of_a_year_are_those_of_the_almanac`)
 - [x] **[otomatik]** Güneş tutulması tümüyle görünürken ya da ufukta kesilirken yerel en büyük evre
-  bulunur; ufuk altında ve tutulma yolunun dışında görünmez. Ay tutulmasında Ay'ın ufkun
-  üzerinde oluşu aranır. (`crates/jyotish-core/src/eclipse/local.rs`:
+  bulunur. Güneş tutulma boyunca ufkun altındaysa görünürlük yoktur. Ay tutulmasında
+  Ay'ın ufkun üzerinde oluşu aranır. (`crates/jyotish-core/src/eclipse/local.rs`:
   `a_solar_eclipse_seen_whole_peaks_at_its_maximum`,
   `a_solar_eclipse_cut_by_the_horizon_peaks_where_the_sun_rises`,
   `a_solar_eclipse_below_the_horizon_or_off_the_path_is_not_seen`,
