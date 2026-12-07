@@ -1,25 +1,31 @@
 //! Mundane harita komutları (yol haritası Plan 30, §4.13): bir gök olayının (Sankranti, yeni ay,
 //! dolunay, tutulma) anı için seçilen yerde harita.
 //! İleri modül komutlarının kalıbı: hesap motor iş parçacığında, komut gövdesi `blocking`
-//! havuzunda, hata `CommandError`. Harita anlık hesaplanır: `Chart`'a eklenmez ve saklanmaz
-//! (K1); veritabanı şeması değişmez (Y6). "Bu yıl" Rust'ta okunur (C4).
+//! havuzunda, hata `CommandError`. Harita anlık hesaplanır; açıkça istenirse var olan olay
+//! haritası yoluyla saklanır. Veritabanı şeması değişmez (Y6). "Bu yıl" Rust'ta okunur (C4).
 //!
 //! Ülke, başkent ve kuruluş haritası listesi yoktur: yeri astrolog seçer. Yer kişisel veridir:
 //! loglanmaz. Bu dosyanın ürettiği hatalar var olan `invalid_transit_input` kodunu ve yalnızca
 //! alan adını taşır (`place`, `moment`).
 
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 
-use atlas::Timestamp;
+use atlas::{moment::local_datetime_at, Timestamp, TzSpec};
 use ephemeris::{Engine, SwissEph};
 use jyotish_core::{CalcSettings, Chart, Sign, JD_UT_RANGE};
 use serde::{Deserialize, Serialize};
 use specta::Type;
+use store::{
+    BirthData, ChartKind, ChartRecord, FoldChoice, HomePlace, NewChart, Store, TimeCertainty,
+    TzChoice,
+};
 use tauri::State;
 
-use crate::client_commands::blocking;
+use crate::client_commands::{blocking, lock, StoreState};
 use crate::commands::CommandError;
 use crate::muhurta_commands::{day_start_jd, offset_at, today, MuhurtaPlace, J2000_JD};
+
+const UNIX_EPOCH_JD: f64 = 2_440_587.5;
 
 /// Haritası açılabilen olay türü.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, Type)]
@@ -57,6 +63,68 @@ fn checked_jd(jd_ut: f64) -> Result<f64, CommandError> {
     } else {
         Err(invalid("moment"))
     }
+}
+
+/// Snapshot of the displayed chart. The source chart identifies its owning client.
+#[derive(Debug, Clone, Deserialize, Type)]
+pub struct SaveMundaneRequest {
+    pub chart_id: u32,
+    pub event: MundaneEvent,
+    pub place: HomePlace,
+    pub settings: CalcSettings,
+    pub label: String,
+}
+
+fn event_birth(place: HomePlace, jd_ut: f64) -> Result<BirthData, CommandError> {
+    let jd_ut = checked_jd(jd_ut)?;
+    let utc =
+        Timestamp::from_nanosecond(((jd_ut - UNIX_EPOCH_JD) * 86_400.0 * 1e9).round() as i128)
+            .map_err(|_| invalid("moment"))?;
+    if !(-90.0..=90.0).contains(&place.place.lat) {
+        return Err(invalid("place"));
+    }
+    let tz = match &place.tz {
+        TzChoice::Iana(id) => TzSpec::Iana(id.trim().to_owned()),
+        TzChoice::Fixed(secs) => TzSpec::Fixed(*secs),
+        TzChoice::Lmt => TzSpec::Lmt,
+    };
+    let local = local_datetime_at(&tz, place.place.lon, utc).map_err(|_| invalid("place"))?;
+    let mut birth = BirthData {
+        date: local.date().to_string(),
+        time: Some(local.time().to_string()),
+        time_certainty: TimeCertainty::Exact,
+        place: place.place,
+        tz: place.tz,
+        fold: None,
+        notes: String::new(),
+    };
+    // At a DST overlap the wall clock alone is ambiguous. Keep the side that round-trips.
+    for fold in [None, Some(FoldChoice::Earlier), Some(FoldChoice::Later)] {
+        birth.fold = fold;
+        if store::resolve_birth(&birth)
+            .ok()
+            .and_then(|(_, resolved)| resolved.utc.parse::<Timestamp>().ok())
+            == Some(utc)
+        {
+            return Ok(birth);
+        }
+    }
+    Err(invalid("moment"))
+}
+
+/// Store the displayed moment and place without recalculating the event or opening the record.
+pub fn save_mundane_chart_blocking(
+    store: &Mutex<Store>,
+    request: SaveMundaneRequest,
+) -> Result<ChartRecord, CommandError> {
+    let chart = NewChart {
+        label: request.label,
+        kind: ChartKind::Event,
+        birth: event_birth(request.place, request.event.jd_ut)?,
+    };
+    let mut store = lock(store)?;
+    let client_id = store.chart(request.chart_id)?.client_id;
+    Ok(store.add_chart_with_settings(client_id, &chart, &request.settings)?)
 }
 
 /// Yerin bugünkü yılının Mesha Sankrantisi (Güneş'in sidereal Koç'a girişi): olay seçilmeden
@@ -121,7 +189,7 @@ pub fn mundane_chart_blocking(
 
 /// Mundane harita: `event` anının `place` yerindeki haritası. `event` boşsa yerin bugünkü
 /// yılının Mesha Sankrantisi hesaplanır ("bugün" Rust'ta okunur). `settings` açık haritanın
-/// hesap ayarıdır. Harita saklanmaz; yer loglanmaz.
+/// hesap ayarıdır. Hesap kaydetmez; yer loglanmaz.
 #[tauri::command]
 #[specta::specta]
 pub async fn mundane_chart(
@@ -133,4 +201,14 @@ pub async fn mundane_chart(
     let engine = Arc::clone(&engine);
     blocking(move || mundane_chart_blocking(&engine, event, place, settings, Timestamp::now()))
         .await
+}
+
+#[tauri::command]
+#[specta::specta]
+pub async fn save_mundane_chart(
+    store: State<'_, StoreState>,
+    request: SaveMundaneRequest,
+) -> Result<ChartRecord, CommandError> {
+    let store = Arc::clone(&store);
+    blocking(move || save_mundane_chart_blocking(&store, request)).await
 }

@@ -9,11 +9,16 @@ use jyotish_core::{angular_distance, CalcSettings, Graha, Sign, SkyEventKind, Zo
 use jyotish_desk_lib::commands::compute_chart_blocking;
 use jyotish_desk_lib::muhurta_commands::MuhurtaPlace;
 use jyotish_desk_lib::mundane_commands::{
-    mundane_chart_blocking, MundaneEvent, MundaneKind, MundaneView,
+    mundane_chart_blocking, save_mundane_chart_blocking, MundaneEvent, MundaneKind, MundaneView,
+    SaveMundaneRequest,
 };
 use jyotish_desk_lib::search_commands::{event_search_blocking, EventSearchSpec, SearchRegistry};
 use jyotish_desk_lib::transit_tools_commands::sankranti::sankranti_list_blocking;
-use store::{HomePlace, Place, TzChoice};
+use std::sync::Mutex;
+use store::{
+    BirthData, ChartKind, FoldChoice, HomePlace, NewChart, NewClient, Place, Store, TimeCertainty,
+    TzChoice,
+};
 
 /// Bir saniye, gün.
 const SECOND: f64 = 1.0 / 86_400.0;
@@ -202,4 +207,127 @@ fn mundane_charts_open_at_the_event_moment() {
         };
         assert_eq!(field(Some(event), at(&delhi)), "moment");
     }
+}
+
+#[test]
+fn saving_preserves_the_displayed_event_place_and_settings() {
+    let mut store = Store::open_in_memory().expect("store");
+    let delhi = home("Delhi", 28.6139, 77.209, "Asia/Kolkata");
+    let dallas = home("Dallas", 32.7767, -96.797, "America/Chicago");
+    let new_york = home("New York", 40.7128, -74.006, "America/New_York");
+    let (client, source) = store
+        .create_client(&NewClient {
+            name: "Example".into(),
+            gender: None,
+            chart: NewChart {
+                label: "Natal".into(),
+                kind: ChartKind::Natal,
+                birth: BirthData {
+                    date: "2000-01-01".into(),
+                    time: None,
+                    time_certainty: TimeCertainty::Unknown,
+                    place: delhi.place.clone(),
+                    tz: delhi.tz.clone(),
+                    fold: None,
+                    notes: "Not copied".into(),
+                },
+            },
+        })
+        .expect("client");
+    let mut prefs = store.app_prefs().expect("preferences");
+    prefs.home_place = Some(dallas.clone());
+    store.set_app_prefs(&prefs).expect("home place");
+    let store = Mutex::new(store);
+    let settings = CalcSettings {
+        zodiac: ZodiacMode::TropicalRasiSiderealNakshatra,
+        ..CalcSettings::default()
+    };
+    let event = MundaneEvent {
+        kind: MundaneKind::SolarEclipse,
+        jd_ut: 2_460_409.262_079,
+    };
+    let request = |place, event| SaveMundaneRequest {
+        chart_id: source.id,
+        event,
+        place,
+        settings: settings.clone(),
+        label: "Solar eclipse".into(),
+    };
+    for (place, offset) in [
+        (delhi, 19_800),
+        (dallas, -18_000),
+        (new_york.clone(), -14_400),
+    ] {
+        let saved = save_mundane_chart_blocking(&store, request(place.clone(), event))
+            .expect("event chart");
+        assert_eq!(saved.kind, ChartKind::Event);
+        assert_eq!(saved.client_id, client.id);
+        assert_eq!(saved.label, "Solar eclipse");
+        assert_eq!(saved.birth.place, place.place);
+        assert_eq!(saved.birth.tz, place.tz);
+        assert_eq!(saved.birth.time_certainty, TimeCertainty::Exact);
+        assert!(saved.birth.notes.is_empty());
+        assert_eq!(saved.resolved.jd_ut, event.jd_ut);
+        assert_eq!(saved.resolved.offset_secs, offset);
+        let s = store.lock().expect("store");
+        assert_eq!(
+            s.calc_settings(saved.id).expect("settings").settings(),
+            &settings
+        );
+        assert_eq!(
+            s.client(client.id).expect("client").last_chart_id,
+            Some(source.id)
+        );
+    }
+
+    // The later side of the New York overlap: 06:30 UTC is 01:30 EST, not EDT.
+    let jd_ut = 2_440_587.5 + 1_730_615_400.125 / 86_400.0;
+    let fold_event = MundaneEvent { jd_ut, ..event };
+    let saved = save_mundane_chart_blocking(&store, request(new_york.clone(), fold_event))
+        .expect("overlap");
+    assert_eq!(saved.birth.fold, Some(FoldChoice::Later));
+    assert_eq!(saved.birth.date, "2024-11-03");
+    assert_eq!(saved.resolved.jd_ut, jd_ut);
+
+    // Fractional local mean time offsets must not move the saved event.
+    let lmt = HomePlace {
+        tz: TzChoice::Lmt,
+        ..new_york.clone()
+    };
+    let saved = save_mundane_chart_blocking(&store, request(lmt, event)).expect("local mean time");
+    assert_eq!(saved.resolved.jd_ut, event.jd_ut);
+
+    let wrong = HomePlace {
+        tz: TzChoice::Fixed(i32::MIN),
+        ..new_york.clone()
+    };
+    let err = save_mundane_chart_blocking(&store, request(wrong, event)).unwrap_err();
+    assert_eq!(err.code, "invalid_transit_input");
+    assert_eq!(err.params.len(), 1);
+    assert_eq!(err.params["field"], "place");
+    let err = save_mundane_chart_blocking(
+        &store,
+        request(
+            new_york.clone(),
+            MundaneEvent {
+                jd_ut: 0.0,
+                ..event
+            },
+        ),
+    )
+    .unwrap_err();
+    assert_eq!(err.params.len(), 1);
+    assert_eq!(err.params["field"], "moment");
+    let mut invalid_settings = request(new_york, event);
+    invalid_settings.settings.schema_version = 0;
+    assert!(save_mundane_chart_blocking(&store, invalid_settings).is_err());
+    assert_eq!(
+        store
+            .lock()
+            .expect("store")
+            .charts_of(client.id)
+            .expect("charts")
+            .len(),
+        6
+    );
 }

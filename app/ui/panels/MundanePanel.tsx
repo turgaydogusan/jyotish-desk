@@ -3,14 +3,16 @@
 // açıkken istenir (K1); burada hesap yoktur (C4). Olay, Sankranti ve Olay araması panellerindeki
 // "Harita olarak aç" seçimidir; seçim yoksa yerin bu yılki Mesha Sankrantisi gösterilir (anı
 // Rust bulur). Yer astroloğun seçimidir (varsayılan: bulunulan yer): ülke, başkent ve kuruluş
-// haritası listesi yoktur. Harita olgudur: hüküm ve açıklama metni yoktur. Saklanmaz.
-import { useId } from "react";
+// haritası listesi yoktur. İstenirse olay haritası olarak saklanır.
+import { useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import type { Chart, CommandError, MundaneView, OpenedClient } from "../bindings";
+import { api } from "../api";
+import type { Chart, CommandError, HomePlace, MundaneView, OpenedClient, SaveMundaneRequest } from "../bindings";
 import { chartDataFromChart, signIndex } from "../chart/adapter";
 import { ChartSvg } from "../chart/ChartSvg";
 import { CHART_STYLES, isChartStyle, RETRO_MARK, showsRetro } from "../chart/types";
 import { useHighlight } from "../highlight/store";
+import { errorMessage } from "../i18n/errors";
 import type { Panel } from "../layout/model";
 import { placeLabel } from "../modules/muhurta";
 import { useMundaneChart } from "../modules/useMundane";
@@ -46,7 +48,7 @@ function Body({ panel, opened }: { panel: Panel; opened: OpenedClient }) {
   const place = usePanelPlace(panel, opened);
   const { event, setEvent } = useMundaneEvent(opened.chart_record.id);
   const module = useMundaneChart(opened, place.place, event, panel.id);
-  const view = module.shown;
+  const shown = module.shown;
   const phase = usePanelLoadPhase(module.loading);
   const shownError = module.error === null ? null : fieldError(module.error, (f) => (i18n.exists(`mundane.field.${f}`) ? t(`mundane.field.${f}`) : f));
   return (
@@ -69,28 +71,71 @@ function Body({ panel, opened }: { panel: Panel; opened: OpenedClient }) {
         <PlaceMissing choice={place.choice} />
       ) : shownError ? (
         <PanelError error={shownError} onRetry={module.retry} />
-      ) : view === null ? (
+      ) : shown === null ? (
         phase === "skeleton" && <PanelSkeleton />
       ) : (
-        <Report panel={panel} view={view} placeName={placeLabel(place.place)} />
+        <Report panel={panel} view={shown.view} place={shown.place} saveFor={module.data === null ? null : opened.chart_record.id} />
       )}
     </div>
   );
 }
 
-function Report({ panel, view, placeName }: { panel: Panel; view: MundaneView; placeName: string }) {
+function Report({ panel, view, place, saveFor }: { panel: Panel; view: MundaneView; place: HomePlace; saveFor: number | null }) {
   const { t } = useTranslation();
   const name = t(`mundane.kind.${view.event.kind}`);
   const when = formatJdMinute(view.event.jd_ut, view.offset_secs);
   return (
     <>
       <p className="panel-message" data-mundane={view.event.kind}>
-        {t("mundane.heading", { event: name, when, place: placeName })}
+        {t("mundane.heading", { event: name, when, place: placeLabel(place) })}
       </p>
+      <SaveAsEvent
+        request={saveFor === null ? null : { chart_id: saveFor, event: view.event, place, settings: view.chart.meta.settings, label: t("mundane.save.label", { event: name, when }) }}
+      />
       <Figure panel={panel} chart={view.chart} title={t("mundane.chartTitle", { event: name })} />
       <Positions chart={view.chart} caption={t("mundane.positions", { event: name })} />
       <p className="panel-message">{t("mundane.note")}</p>
     </>
+  );
+}
+
+type SaveResult = { key: string; label: string } | { key: string; error: CommandError };
+
+function SaveAsEvent({ request }: { request: SaveMundaneRequest | null }) {
+  const { t, i18n } = useTranslation();
+  const { touch } = useSession();
+  const [saving, setSaving] = useState(false);
+  const [result, setResult] = useState<SaveResult | null>(null);
+  const pending = useRef(false);
+  if (request === null) return null;
+
+  const key = JSON.stringify([request.chart_id, request.event, request.place, request.settings]);
+  const saved = result?.key === key && "label" in result ? result.label : null;
+  const failure = result?.key === key && "error" in result ? result.error : null;
+  const save = async () => {
+    if (pending.current || saved !== null) return;
+    pending.current = true;
+    setSaving(true);
+    setResult(null);
+    const r = await api.saveMundaneChart(request);
+    pending.current = false;
+    setSaving(false);
+    if (r.status === "error") {
+      setResult({ key, error: r.error });
+    } else {
+      setResult({ key, label: r.data.label });
+      touch();
+    }
+  };
+  const message = failure && fieldError(failure, (f) => (i18n.exists(`mundane.field.${f}`) ? t(`mundane.field.${f}`) : f));
+  return (
+    <div className="module-toolbar mundane-save">
+      <button type="button" aria-disabled={saving || saved !== null || undefined} onClick={() => void save()}>
+        {t("mundane.save.action")}
+      </button>
+      <span role="status">{saving ? t("mundane.save.saving") : saved === null ? "" : t("mundane.save.saved", { label: saved })}</span>
+      {message && <span role="alert" className="panel-notice">{t("mundane.save.failed", { message: errorMessage(t, i18n, message) })}</span>}
+    </div>
   );
 }
 

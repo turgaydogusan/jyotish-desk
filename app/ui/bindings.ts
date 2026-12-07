@@ -44,9 +44,10 @@ export const commands = {
 	/**
 	 *  Mundane harita: `event` anının `place` yerindeki haritası. `event` boşsa yerin bugünkü
 	 *  yılının Mesha Sankrantisi hesaplanır ("bugün" Rust'ta okunur). `settings` açık haritanın
-	 *  hesap ayarıdır. Harita saklanmaz; yer loglanmaz.
+	 *  hesap ayarıdır. Hesap kaydetmez; yer loglanmaz.
 	 */
 	mundaneChart: (event: MundaneEvent | null, place: MuhurtaPlace, settings: CalcSettings, options?: InvokeOptions) => typedError<MundaneView, CommandError>(__TAURI_INVOKE("mundane_chart", { event, place, settings }, options)),
+	saveMundaneChart: (request: SaveMundaneRequest, options?: InvokeOptions) => typedError<ChartRecord, CommandError>(__TAURI_INVOKE("save_mundane_chart", { request }, options)),
 	/**
 	 *  Bhava tablosu: haritanın ev sisteminde on iki bhavanın başlangıcı, ortası ve bitişi (burç,
 	 *  derece, nakshatra, pada, burç lordu, nakshatra lordu) ve dokuz grahanın bhavası ile bhava
@@ -2144,6 +2145,15 @@ export type SankrantiListView = {
 export type SankrantiView = {
 	sankranti: Sankranti,
 	offset_secs: number,
+};
+
+/**  Snapshot of the displayed chart. The source chart identifies its owning client. */
+export type SaveMundaneRequest = {
+	chart_id: number,
+	event: MundaneEvent,
+	place: HomePlace,
+	settings: CalcSettings,
+	label: string,
 };
 
 /**  "Aramayı sakla"nın girdisi. */

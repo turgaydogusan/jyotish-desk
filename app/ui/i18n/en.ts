@@ -1504,9 +1504,16 @@ export const en: Messages = {
     chartTitle: "{{event}} chart",
     positions: "{{event}} chart: lagna and grahas",
     col: { graha: "Graha", sign: "Sign", degree: "Degree", nakshatra: "Nakshatra", house: "House" },
-    note: "The chart is for the moment of the event and the chosen place; it uses the open chart’s calculation settings and is not stored. The moment is in the chosen place’s time zone.",
+    note: "The chart is for the moment of the event and the chosen place; it uses the open chart’s calculation settings. The moment is in the chosen place’s time zone.",
     field: { place: "place", moment: "moment of the event" },
     open: { label: "Open as a chart", run: "Open" },
+    save: {
+      action: "Save as an event chart",
+      saving: "Saving…",
+      saved: "Event chart saved: {{label}}",
+      failed: "Could not save the event chart. {{message}}",
+      label: "{{event}} · {{when}}",
+    },
   },
   sankranti: {
     form: "Sankranti list settings",

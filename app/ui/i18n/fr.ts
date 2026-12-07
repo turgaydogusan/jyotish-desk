@@ -1504,9 +1504,16 @@ export const fr: Messages = {
     chartTitle: "Thème : {{event}}",
     positions: "Thème de l’événement ({{event}}) : lagna et grahas",
     col: { graha: "Graha", sign: "Signe", degree: "Degré", nakshatra: "Nakshatra", house: "Maison" },
-    note: "Le thème vaut pour l’instant de l’événement et le lieu choisi ; il est calculé avec les réglages du thème ouvert et n’est pas enregistré. L’instant est dans le fuseau du lieu choisi.",
+    note: "Le thème est calculé pour l’instant de l’événement et le lieu choisi, avec les réglages du thème ouvert. L’instant est indiqué dans le fuseau du lieu choisi.",
     field: { place: "lieu", moment: "instant de l’événement" },
     open: { label: "Ouvrir comme thème", run: "Ouvrir" },
+    save: {
+      action: "Enregistrer comme thème d’événement",
+      saving: "Enregistrement…",
+      saved: "Thème d’événement enregistré : {{label}}",
+      failed: "Impossible d’enregistrer le thème d’événement. {{message}}",
+      label: "{{event}} · {{when}}",
+    },
   },
   sankranti: {
     form: "Réglages de la liste des sankranti",

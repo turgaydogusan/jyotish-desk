@@ -1503,9 +1503,16 @@ export const tr = {
     chartTitle: "{{event}} haritası",
     positions: "{{event}} haritası: lagna ve grahalar",
     col: { graha: "Graha", sign: "Burç", degree: "Derece", nakshatra: "Nakshatra", house: "Ev" },
-    note: "Harita olayın anı ve seçilen yer içindir; açık haritanın hesap ayarlarıyla hesaplanır ve saklanmaz. An seçilen yerin saat dilimindedir.",
+    note: "Harita olayın anı ve seçilen yer içindir; açık haritanın hesap ayarlarıyla hesaplanır. An seçilen yerin saat dilimindedir.",
     field: { place: "yer", moment: "olayın anı" },
     open: { label: "Harita olarak aç", run: "Aç" },
+    save: {
+      action: "Olay haritası olarak kaydet",
+      saving: "Kaydediliyor…",
+      saved: "Olay haritası kaydedildi: {{label}}",
+      failed: "Olay haritası kaydedilemedi. {{message}}",
+      label: "{{event}} · {{when}}",
+    },
   },
   sankranti: {
     form: "Sankranti listesi ayarları",

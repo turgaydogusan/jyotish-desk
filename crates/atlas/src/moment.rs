@@ -119,7 +119,7 @@ pub fn resolve_moment(
     let local = date.to_datetime(time);
     match tz {
         TzSpec::Fixed(secs) => {
-            if secs.abs() > MAX_FIXED_OFFSET_SECS {
+            if secs.unsigned_abs() > MAX_FIXED_OFFSET_SECS as u32 {
                 return Err(MomentError::OffsetOutOfRange(*secs));
             }
             let offset =
@@ -192,7 +192,7 @@ fn lmt(
     lon_deg: f64,
     warnings: Vec<MomentWarning>,
 ) -> Result<ResolvedMoment, MomentError> {
-    let offset_ns = (lon_deg * 240.0 * 1e9).round() as i64;
+    let offset_ns = lmt_offset_nanos(lon_deg);
     let utc = Offset::UTC
         .to_timestamp(local)
         .and_then(|t| t.checked_sub(SignedDuration::from_nanos(offset_ns)))
@@ -201,30 +201,52 @@ fn lmt(
     Ok(moment(utc, offset_secs, "LMT".to_owned(), warnings))
 }
 
+fn lmt_offset_nanos(lon_deg: f64) -> i64 {
+    (lon_deg * 240.0 * 1e9).round() as i64
+}
+
 /// `utc` anında `tz`'nin UTC ofseti, saniye (doğuda pozitif); gösterim içindir (bir anı o yerin
 /// duvar saatiyle yazmak). `resolve_moment` ile aynı kurallar: sabit ofset aralık denetiminden
 /// geçer; `Lmt` boylamdan hesaplanır; IANA bölgesinde tzdb'nin "LMT" kaydı yerin boylamıyla
 /// değiştirilir. Bir an hiçbir zaman belirsiz değildir: boşluk ve örtüşme burada oluşmaz.
 pub fn offset_at(tz: &TzSpec, lon_deg: f64, utc: Timestamp) -> Result<i32, MomentError> {
+    let nanos = offset_nanos_at(tz, lon_deg, utc)?;
+    Ok((nanos as f64 / 1e9).round() as i32)
+}
+
+/// Exact local wall time for a known instant, including fractional LMT offsets.
+pub fn local_datetime_at(
+    tz: &TzSpec,
+    lon_deg: f64,
+    utc: Timestamp,
+) -> Result<DateTime, MomentError> {
+    let offset = offset_nanos_at(tz, lon_deg, utc)?;
+    let shifted = utc
+        .checked_add(SignedDuration::from_nanos(offset))
+        .map_err(|_| MomentError::DateOutOfRange)?;
+    Ok(Offset::UTC.to_datetime(shifted))
+}
+
+fn offset_nanos_at(tz: &TzSpec, lon_deg: f64, utc: Timestamp) -> Result<i64, MomentError> {
     if !lon_deg.is_finite() || !(-180.0..=180.0).contains(&lon_deg) {
         return Err(MomentError::LongitudeOutOfRange(lon_deg));
     }
-    let lmt_secs = (lon_deg * 240.0).round() as i32;
+    let nanos = |secs| i64::from(secs) * 1_000_000_000;
     match tz {
-        TzSpec::Fixed(secs) if secs.abs() > MAX_FIXED_OFFSET_SECS => {
+        TzSpec::Fixed(secs) if secs.unsigned_abs() > MAX_FIXED_OFFSET_SECS as u32 => {
             Err(MomentError::OffsetOutOfRange(*secs))
         }
-        TzSpec::Fixed(secs) => Ok(*secs),
-        TzSpec::Lmt => Ok(lmt_secs),
+        TzSpec::Fixed(secs) => Ok(nanos(*secs)),
+        TzSpec::Lmt => Ok(lmt_offset_nanos(lon_deg)),
         TzSpec::Iana(id) => {
             let zone = tzdb()
                 .get(id)
                 .map_err(|_| MomentError::UnknownTimeZone(id.to_owned()))?;
             let info = zone.to_offset_info(utc);
             if info.abbreviation() == "LMT" && !info.dst().is_dst() {
-                Ok(lmt_secs)
+                Ok(lmt_offset_nanos(lon_deg))
             } else {
-                Ok(info.offset().seconds())
+                Ok(nanos(info.offset().seconds()))
             }
         }
     }

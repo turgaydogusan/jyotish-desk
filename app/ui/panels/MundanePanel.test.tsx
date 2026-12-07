@@ -3,7 +3,7 @@
 import { act, fireEvent, screen, within } from "@testing-library/react";
 import { beforeEach, expect, test, vi } from "vitest";
 
-vi.mock("../api", () => ({ api: { mundaneChart: vi.fn(), searchPlaces: vi.fn(), setAppPrefs: vi.fn() } }));
+vi.mock("../api", () => ({ api: { mundaneChart: vi.fn(), saveMundaneChart: vi.fn(), searchPlaces: vi.fn(), setAppPrefs: vi.fn() } }));
 
 import { api, type Result } from "../api";
 import type { AppPrefs, MundaneEvent, MundaneView } from "../bindings";
@@ -12,6 +12,7 @@ import { fr } from "../i18n/fr";
 import { tr } from "../i18n/tr";
 import { MODULE_PANELS, type Panel } from "../layout/model";
 import { resetMundaneEvent, useMundaneEvent } from "../mundane/store";
+import { useSession } from "../session/store";
 import { fixture } from "../test/fixture";
 import { mundaneFixture } from "../test/mundaneFixture";
 import { renderWithStores } from "../test/render";
@@ -20,11 +21,15 @@ import { MundanePanel } from "./MundanePanel";
 
 const MX = mundaneFixture();
 const ok = (view: MundaneView): Result<MundaneView> => ({ status: "ok", data: view });
+const saveName = "Olay haritası olarak kaydet";
+const savedLabel = "Sankranti · 2026-04-14 09:32";
 
 let setEvent: (e: MundaneEvent | null) => void;
+let revision: number;
 function LivePanel() {
   const { active } = useLayoutStore();
   setEvent = useMundaneEvent(fixture().opened.chart_record.id).setEvent;
+  revision = useSession().revision;
   return <MundanePanel panel={active.panels[0]} />;
 }
 /** Varsayılan: yer haritanın doğum yeridir (fikstürde bulunulan yer seçilmemiştir). */
@@ -46,6 +51,7 @@ beforeEach(() => {
   resetMundaneEvent();
   // Olay verilmezse varsayılan harita, verilirse tutulma haritası (olay isteğin olayıdır).
   vi.mocked(api.mundaneChart).mockImplementation(async (event) => ok(event === null ? mundaneFixture().default : { ...mundaneFixture().eclipse, event }));
+  vi.mocked(api.saveMundaneChart).mockImplementation(async ({ label }) => ({ status: "ok", data: { ...fixture().opened.chart_record, id: 100, kind: "Event", label } }));
 });
 
 test("without a place nothing is asked and the panel says how to pick one", () => {
@@ -54,6 +60,32 @@ test("without a place nothing is asked and the panel says how to pick one", () =
   expect(screen.getAllByRole("note").some((n) => /Bulunulan yer seçilmedi/.test(n.textContent ?? ""))).toBe(true);
   expect(api.mundaneChart).not.toHaveBeenCalled();
   expect(screen.queryByRole("table")).toBeNull();
+  expect(screen.queryByRole("button", { name: saveName })).toBeNull();
+});
+
+test("custom place with no selection has help and nothing to save", () => {
+  renderPanel({ place: "custom" });
+  expect(screen.getByText(tr.muhurta.place.missingCustom)).toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: saveName })).toBeNull();
+  expect(api.mundaneChart).not.toHaveBeenCalled();
+});
+
+test("a slow initial compute shows the panel skeleton and offers no save until it succeeds", async () => {
+  vi.useFakeTimers();
+  try {
+    let resolve!: (r: Result<MundaneView>) => void;
+    vi.mocked(api.mundaneChart).mockImplementationOnce(() => new Promise((r) => (resolve = r)));
+    renderPanel();
+    expect(screen.queryByLabelText(tr.panel.loading)).toBeNull();
+    act(() => vi.advanceTimersByTime(1000));
+    expect(screen.getByLabelText(tr.panel.loading)).toHaveAttribute("aria-busy", "true");
+    expect(screen.queryByRole("button", { name: saveName })).toBeNull();
+    await act(async () => resolve(ok(MX.default)));
+    expect(screen.queryByLabelText(tr.panel.loading)).toBeNull();
+    expect(screen.getByRole("button", { name: saveName })).toBeEnabled();
+  } finally {
+    vi.useRealTimers();
+  }
 });
 
 test("without an event this year's Mesha Sankranti is asked from Rust and drawn", async () => {
@@ -124,10 +156,76 @@ test("an input error names its field in the interface language and can be retrie
   await settle();
   expect(screen.getByRole("alert")).toHaveTextContent(/olayın anı/);
   expect(screen.queryByRole("table")).toBeNull();
+  expect(screen.queryByRole("button", { name: saveName })).toBeNull();
   fireEvent.click(within(screen.getByRole("alert")).getByRole("button"));
   await settle();
   expect(screen.queryByRole("alert")).toBeNull();
   expect(rows()).toHaveLength(10);
+  expect(screen.getByRole("button", { name: saveName })).toBeEnabled();
+});
+
+test.each([
+  { choice: "home", settings: {}, place: MX.place_eclipse, view: MX.default },
+  { choice: "chart", settings: { place: "chart" }, place: { place: fixture().opened.chart_record.birth.place, tz: fixture().opened.chart_record.birth.tz }, view: MX.default },
+  { choice: "custom", settings: { place: "custom", custom: MX.place_eclipse }, place: MX.place_eclipse, view: MX.eclipse },
+])("saving uses the settled event, settings and $choice place", async ({ settings, place, view }) => {
+  const { chart_record } = fixture().opened;
+  vi.mocked(api.mundaneChart).mockResolvedValue(ok(view));
+  renderPanel(settings, { ...fixture().prefs.prefs, home_place: MX.place_eclipse });
+  fireEvent.click(await screen.findByRole("button", { name: saveName }));
+  await settle();
+  const label = view === MX.default ? savedLabel : "Güneş tutulması · 2024-04-08 13:17";
+  expect(api.saveMundaneChart).toHaveBeenCalledWith({
+    chart_id: chart_record.id,
+    event: view.event,
+    place,
+    settings: view.chart.meta.settings,
+    label,
+  });
+  expect(screen.getByText(`Olay haritası kaydedildi: ${label}`)).toHaveAttribute("role", "status");
+  expect(revision).toBe(1);
+});
+
+test("a failed save leaves the chart in place and the save action can retry without duplicating writes", async () => {
+  let resolve!: (r: Result<ReturnType<typeof fixture>["opened"]["chart_record"]>) => void;
+  vi.mocked(api.saveMundaneChart).mockImplementationOnce(() => new Promise((r) => (resolve = r)));
+  renderPanel();
+  const button = await screen.findByRole("button", { name: saveName });
+  fireEvent.click(button);
+  expect(button).toHaveAttribute("aria-disabled", "true");
+  expect(screen.getByRole("status")).toHaveTextContent("Kaydediliyor…");
+  fireEvent.click(button);
+  expect(api.saveMundaneChart).toHaveBeenCalledTimes(1);
+
+  await act(async () => resolve({ status: "error", error: { code: "invalid_transit_input", params: { field: "place" } } }));
+  expect(screen.getByRole("alert")).toHaveTextContent(/kaydedilemedi.*yer/i);
+  expect(screen.getByRole("table")).toBeInTheDocument();
+  expect(revision).toBe(0);
+  fireEvent.click(button);
+  await settle();
+  expect(screen.queryByRole("alert")).toBeNull();
+  expect(screen.getByRole("status")).toHaveTextContent(savedLabel);
+  expect(button).toHaveAttribute("aria-disabled", "true");
+  fireEvent.click(button);
+  expect(api.saveMundaneChart).toHaveBeenCalledTimes(2);
+  expect(revision).toBe(1);
+});
+
+test("the old chart cannot be saved while a new place is computing, and its status does not carry over", async () => {
+  renderPanel({ place: "chart", custom: MX.place_eclipse });
+  fireEvent.click(await screen.findByRole("button", { name: saveName }));
+  await settle();
+  let resolve!: (r: Result<MundaneView>) => void;
+  vi.mocked(api.mundaneChart).mockImplementationOnce(() => new Promise((r) => (resolve = r)));
+  fireEvent.change(screen.getByRole("combobox", { name: "Yer" }), { target: { value: "custom" } });
+  expect(screen.getByRole("table")).toBeInTheDocument();
+  expect(heading()).toMatch(/New Delhi, Delhi, India$/);
+  expect(screen.queryByRole("button", { name: saveName })).toBeNull();
+  expect(api.saveMundaneChart).toHaveBeenCalledTimes(1);
+  await act(async () => resolve(ok(MX.default)));
+  expect(heading()).toMatch(/Dallas$/);
+  expect(screen.getByRole("button", { name: saveName })).not.toHaveAttribute("aria-disabled");
+  expect(screen.queryByText(/Olay haritası kaydedildi/)).toBeNull();
 });
 
 test("the place choice and the chart style are panel settings; the home place is the default", async () => {
@@ -154,6 +252,7 @@ test("the panel is in the catalog and its texts exist in the three languages", (
     // Sankranti klasik terimdir: üç dilde aynı yazılır (K11).
     expect(m.mundane.kind.Sankranti).toBe("Sankranti");
     expect(Object.keys(m.mundane.field)).toEqual(["place", "moment"]);
+    expect(Object.keys(m.mundane.save)).toEqual(["action", "saving", "saved", "failed", "label"]);
   }
   expect([tr.mundane.open.label, en.mundane.open.label, fr.mundane.open.label]).toEqual(["Harita olarak aç", "Open as a chart", "Ouvrir comme thème"]);
 });

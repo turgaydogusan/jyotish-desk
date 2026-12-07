@@ -23,6 +23,7 @@ import {
   type MuhurtaPlace,
   type MuhurtaQuery,
   type MundaneEvent,
+  type SaveMundaneRequest,
   type NatalMoon,
   type NewChart,
   type NewClient,
@@ -83,6 +84,7 @@ export const api = {
   // Mundane harita (yol haritası Plan 30). `event` boşsa yerin bu yılki Mesha Sankrantisidir
   // ("bu yıl" Rust'ta okunur). Yer kişisel veridir: loglanmaz.
   mundaneChart: (event: MundaneEvent | null, place: MuhurtaPlace, settings: CalcSettings) => wrap(() => commands.mundaneChart(event, place, settings)),
+  saveMundaneChart: (request: SaveMundaneRequest) => wrap(() => commands.saveMundaneChart(request)),
   deleteClient: (clientId: number) => wrap(() => commands.deleteClient(clientId)),
   deleteChart: (chartId: number) => wrap(() => commands.deleteChart(chartId)),
   listClients: (limit: number) => wrap(() => commands.listClients(limit)),
