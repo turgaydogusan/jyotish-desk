@@ -380,3 +380,14 @@ farkları yazar.
 | Gözden geçiren | Tarih | Sonuç |
 |---|---|---|
 | Plan 28'i yazan oturum (örneklerin yazarı) | 2026-11-28 | Örnekler, motorun kaynağından ayrı yazılmış bir türetmeyle (kesirli aritmetik; hadda genişliklerle, drekkana yedili sırayla, navamsha element kuralıyla, 30° kuralı iki yayın toplamıyla) kural metninden üretildi ve motorla karşılaştırıldı: sekiz bala örneği, beş yıl lordu örneği, dört saham örneğinde 48 saham; fark yok. Sınır: türetmeyi ve motoru aynı yazar yazdı ve tablolar aynı bellekten geldi; bir hücredeki ortak yanlış ikisinde de aynıdır. Basılı kaynak onayı sahibinindir. |
+| Bağımsız yeniden türetme (ayrı model oturumu; insan değil) | 2026-12-07 | On yedi el örneği motoru çalıştırmadan yeniden hesaplandı; hadda tablosunun her iki okumasında da hücre farkı yok (0). |
+
+### Açık sahip noktaları (bağımsız inceleme B1–B5)
+
+Bağımsız incelemenin kural okuması ile bu plandaki kod okuması aşağıda özetlenir; karar sahibin basılı kaynak onayı içindir. Kod bu maddeler için değiştirilmez.
+
+- **B1 — T5, İkizler 2.–3. ve Yay 4.–5. dilimler (22. nokta):** Kod: İkizler'de Venüs 6°–12°, Jüpiter 12°–17°; Yay'da Mars 21°–26°, Satürn 26°–30°. Öteki okuma: İkizler'de Jüpiter 6°–12°, Venüs 12°–17°; Yay'da Satürn 21°–26°, Mars 26°–30° (lord toplamları 66, 76, 79, 82, 57). İki okuma da mevcut el örneklerinde aynı sonucu verir.
+- **B2 — Kalemlerde dostluk (18. nokta):** Kod: yıllık haritada burç sayımı (3/5/9/11 dost; 1/4/7/10 düşman). Öteki okuma: sabit doğal dostluk tablosu (konuma bağlı değil).
+- **B3 — Ay'ın yıl lordu olması (33. nokta):** Kod: Ay aday olarak seçilebilir. Öteki okuma: Ay yıl lordu olmaz; yerine metne göre başka bir aday alınır.
+- **B4 — Hiçbir aday lagnaya bakmıyorsa (32. nokta):** Kod: muntha lordu. Öteki okuma: lagnaya bakış aranmadan balası en yüksek aday.
+- **B5 — Eşitlik (31. nokta, düşük güven):** Kod: daha çok görev, sonra görev sırası (muntha, doğum lagnası, yıl lagnası, üçlülük, gün-gece). Öteki okuma: eşit güçte muntha lordu tercih edilir.
