@@ -8,6 +8,8 @@ export const FIXTURE = JSON.parse(readFileSync(new URL("../ui/test/fixtures/delh
 // Geçiş araçlarının fikstürleri (Plan 26) ayrı dosyalardadır; taklit onları `fixture.transit_tools` altında görür.
 FIXTURE.transit_tools = { sankranti: JSON.parse(readFileSync(new URL("../ui/test/fixtures/sankranti.json", import.meta.url), "utf8")) };
 FIXTURE.transit_tools.ephemeris = JSON.parse(readFileSync(new URL("../ui/test/fixtures/ephemeris.json", import.meta.url), "utf8"));
+// Sarvatobhadra (Plan 31) da ayrı bir dosyadadır: taklit onu `fixture.sarvatobhadra` altında görür.
+FIXTURE.sarvatobhadra = JSON.parse(readFileSync(new URL("../ui/test/fixtures/sarvatobhadra.json", import.meta.url), "utf8"));
 
 export interface IpcOptions {
   /** `restore_session` dönüşü: `true` Delhi haritası, `false` oturum yok. */
@@ -164,6 +166,9 @@ export async function mockIpc(page: Page, { session, unknownTime = false, partne
         compute_panchang_extras: () => fixture.natal_extras.panchang_extras,
         compute_navatara: (args) => (args.transitJdUt === null ? { ...fixture.natal_extras.navatara, transit: null, transit_jd_ut: null } : fixture.natal_extras.navatara),
         compute_vimshopaka: () => fixture.natal_extras.vimshopaka,
+        // Sarvatobhadra (Plan 31): fikstürdeki gerçek sonuçlar. Transit anı verilmezse yalnızca
+        // doğum yerleşimi döner (Rust'taki gibi); verilirse yanıt istenen anı taşır.
+        compute_sarvatobhadra: (args) => (args.transitJdUt === null ? fixture.sarvatobhadra.natal : { ...fixture.sarvatobhadra.with_transit, transit_jd_ut: args.transitJdUt }),
         // Yogalar: fikstürdeki iki gerçek sonuç (doğum saati bilinen ve bilinmeyen girdi).
         compute_yogas: (args) => ((args.input as { time_known: boolean }).time_known ? fixture.yogas : fixture.yogas_time_unknown),
         // Avasthalar: fikstürdeki iki gerçek sonuç (doğum saati bilinen ve bilinmeyen girdi).

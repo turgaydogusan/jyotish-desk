@@ -499,8 +499,14 @@ Yol haritası görev taslağının (6). maddesi; D16, D19, D21, D24.
 
 Panel: üstte `TransitDate` (var olan bileşen), geçiş grahası seçici (dokuz graha + "vedha yok"; düğümler seçilebilir ama vedha vermediğini söyler), ızgara, altında işaretlerin anlamı, vurulan doğum grahalarının listesi ve yöntem kimliği. Doğum saati bilinmiyorsa yerleşim yine gelir ve Ay'ın hücresi "≈" taşır (lagna gerekmez, K2).
 
-- [ ] **Step 1: Panel testlerini yaz ve kırmızı koştur** — (1) açık harita yoksa söyler; (2) dokuz doğum grahası hücrelerinde; (3) geçiş anı değişince rapor yeniden istenir ve ızgara yerinde durur; (4) varsayılan seçim Ay'dır ve Ay'ın vedha hücreleri işaretlidir; (5) başka graha seçilince işaretler değişir; (6) düğüm seçilince "vedha vermez" satırı çıkar ve hiçbir hücre işaretlenmez; (7) vurulan doğum grahaları sözle listelenir; (8) hata `role="alert"` ve yeniden denenir.
-- [ ] **Step 2: Panel, e2e akışı, kapılar, commit**
+- [x] **Step 1: Panel testlerini yaz ve kırmızı koştur** — (1) açık harita yoksa söyler; (2) dokuz doğum grahası hücrelerinde; (3) geçiş anı değişince rapor yeniden istenir ve ızgara yerinde durur; (4) varsayılan seçim Ay'dır ve Ay'ın vedha hücreleri işaretlidir; (5) başka graha seçilince işaretler değişir; (6) düğüm seçilince "vedha vermez" satırı çıkar ve hiçbir hücre işaretlenmez; (7) vurulan doğum grahaları sözle listelenir; (8) hata `role="alert"` ve yeniden denenir.
+- [x] **Step 2: Panel, e2e akışı, kapılar, commit**
+
+**Gerçekleşen farklar:**
+- Panel kaydı (`layout/model.ts`'deki `PANEL_KINDS` ve `MODULE_PANELS` 9 × 22, `panels/registry.ts`, `panel.sarvatobhadra` başlığı üç dilde) Task 5'ten buraya taşındı: `PANEL_REGISTRY` tüketilmiş bir `Record<KnownPanelKind, …>` olduğundan tür ancak panel bileşeni varken tutuyor. Palet komutu `MODULE_PANELS`'ten kendiliğinden geliyor, ayrı kayıt gerekmedi.
+- Doğum saati bilinmeyen harita için Ay hücresinde "≈" yerine panelin başında bir not var: işaret hücrenin içinde vedha imiyle karışıyordu, not hem üç dilde çevrilebilir hem de ekran okuyucuya tek seferde okunuyor (C9).
+- Vedha cümlesi "{{graha}} ({{from}}) vedha veriyor: …" biçiminde: Türkçede nakshatra adına ek getirmek (–dan/–den) üç dilde ortak bir şablonla yapılamıyordu.
+- Testlerde geçiş yerleşimi beklenirken yazılan satır `sarvatobhadra.transitBusy`; gerçek uygulamada transit anı panel açılmadan okunduğu için ilk istek de anı taşıyor (e2e bunu böyle doğruluyor).
 
 ```bash
 git commit -m "feat(ui): Sarvatobhadra panel with natal and transit placement and vedha marks" -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"

@@ -27,6 +27,7 @@ import { NavataraPanel } from "./NavataraPanel";
 import { PanchangPanel } from "./PanchangPanel";
 import { panelDefinition, PANEL_REGISTRY } from "./registry";
 import { SankrantiPanel } from "./SankrantiPanel";
+import { SarvatobhadraPanel } from "./SarvatobhadraPanel";
 import { ShadbalaPanel } from "./ShadbalaPanel";
 import { SudarshanaPanel } from "./SudarshanaPanel";
 import { UnavailablePanel } from "./UnavailablePanel";
@@ -72,6 +73,7 @@ test("registry covers every catalog kind", () => {
   expect(PANEL_REGISTRY.ephemeris.component).toBe(EphemerisPanel);
   expect(PANEL_REGISTRY.navatara.component).toBe(NavataraPanel);
   expect(PANEL_REGISTRY.vimshopaka.component).toBe(VimshopakaPanel);
+  expect(PANEL_REGISTRY.sarvatobhadra.component).toBe(SarvatobhadraPanel);
   // Kataloğun her türü uygulanmıştır: yer tutucu yoktur.
   for (const kind of PANEL_KINDS) expect(PANEL_REGISTRY[kind].component, kind).not.toBe(UnavailablePanel);
   expect(panelDefinition("yoga_list")).toMatchObject({ titleKey: "panel.unknown", component: UnavailablePanel });
