@@ -1,0 +1,25 @@
+{
+  "id": "night-no-aspect-falls-to-the-muntha-lord",
+  "source": "hand",
+  "rule_ref": "Tajika yıllık harita: beş görev ve yıl lordu seçimi (alıntı yapılmaz); okuma kuralları ve tablolar varsha/REVIEW.md",
+  "derivation": [
+    "Harita (sidereal sayılan boylamlar): Güneş İkizler 14,2°, Ay Akrep 21,5°, Mars Boğa 9,75°, Merkür İkizler 28,1°, Jüpiter Başak 3,4°, Venüs Yengeç 17°, Satürn Oğlak 12,6°.",
+    "Doğum lagnası Yay, yıl 4: muntha Koç; yıl lagnası Koç (12°).",
+    "Güneş lagnadan 62,2° ileride: 180°’den az, gece.",
+    "Görevler: muntha lordu Mars; doğum lagnasının lordu Jüpiter; yıl lagnasının lordu Mars; Koç burcunun gece üçlülük lordu Jüpiter; Ay Akrep burcunda, gün-gece lordu Mars.",
+    "Mars: 3 görev; bala 11,8611; Koç burcundan 2. burç: bakış yok.",
+    "Jüpiter: 2 görev; bala 7,7528; Koç burcundan 6. burç: bakış yok.",
+    "Hiçbir aday lagnaya bakmıyor: yıl lordu muntha lordu Mars."
+  ],
+  "input": {"natal_lagna_lon": 255.0, "annual_lagna_lon": 12.0, "age": 4, "lons": [74.2, 231.5, 39.75, 88.1, 153.4, 107.0, 282.6]},
+  "expected": {
+    "day": false,
+    "holders": ["Mars", "Jupiter", "Mars", "Jupiter", "Mars"],
+    "candidates": [
+      {"graha": "Mars", "offices": ["MunthaLord", "AnnualLagnaLord", "DayNightLord"], "bala": 11.861111, "lagna_house": 2, "lagna_aspect": null},
+      {"graha": "Jupiter", "offices": ["NatalLagnaLord", "TrirashiLord"], "bala": 7.752778, "lagna_house": 6, "lagna_aspect": null}
+    ],
+    "lord": "Mars",
+    "rule": "MunthaLord"
+  }
+}

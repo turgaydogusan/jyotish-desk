@@ -12,7 +12,12 @@
 mod collect;
 mod mudda;
 mod muntha;
+mod panchavargiya;
+mod saham;
 mod solar_return;
+mod tajika;
+mod tajika_report;
+mod year_lord;
 
 pub use collect::{compute_varsha, VarshaReport, VarshaYear};
 pub use mudda::{
@@ -20,9 +25,24 @@ pub use mudda::{
     MUDDA_OFFSET, MUDDA_ORDER, MUDDA_TOTAL_DAYS,
 };
 pub use muntha::{muntha_sign, year_facts, Muntha, YearFacts};
+pub use panchavargiya::{
+    hadda_lord, panchavargiya_bala, tajika_drekkana_lord, uccha_points, PanchaPart, PanchaStanding,
+    PanchavargiyaBala, HADDA, PANCHAVARGIYA_DIVISOR, PANCHAVARGIYA_MAX, TAJIKA_DREKKANA,
+};
+pub use saham::{saham_lon, sahams, Saham, SahamFormula, SahamId, SahamPoint, SAHAM_FORMULAS};
 pub use solar_return::{
     completed_years_at, solar_return_jd, varsha_span, RETURN_BRACKET_DAYS, RETURN_RESOLUTION_DAYS,
     SIDEREAL_YEAR_DAYS,
+};
+pub use tajika::{
+    deeptamsha, is_day_chart, tajika_aspect, tajika_aspect_angle, tajika_aspect_kind,
+    tajika_aspects, tajika_relation, TajikaAspect, TajikaAspectKind, TajikaRelation,
+    DEEPTAMSHA_DEG, TAJIKA_GRAHAS,
+};
+pub use tajika_report::{tajika_report, TajikaReport, TAJIKA_METHOD};
+pub use year_lord::{
+    day_night_lord, trirashi_lord, year_lord, YearLord, YearLordCandidate, YearLordRule,
+    YearOffice, TRIRASHI_LORDS,
 };
 
 /// `VarshaReport::method`: bu modüldeki okumaların kimliği.

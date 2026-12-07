@@ -1,0 +1,28 @@
+{
+  "id": "mars-deep-fall-enemy-sign",
+  "source": "hand",
+  "rule_ref": "Tajika yıllık harita: panchavargiya bala (alıntı yapılmaz); okuma kuralları ve tablolar varsha/REVIEW.md",
+  "derivation": [
+    "Harita (sidereal sayılan boylamlar): Güneş Terazi 10°, Ay Akrep 3°, Mars Yengeç 28°, Merkür Balık 15°, Jüpiter Oğlak 5°, Venüs Başak 27°, Satürn Koç 20°.",
+    "Mars 118° ÷ 30° → Yengeç 28°.",
+    "Kshetra: Yengeç burcunun lordu Ay; Ay Akrep burcunda, Yengeç burcundan 5. burç: dost → 30 × 0,75 = 22,5.",
+    "Uccha: derin düşüş Yengeç 28° (118°); uzaklık 0° ÷ 9 = 0.",
+    "Hadda: Yengeç 26°–30° dilimi Satürn; Satürn Koç burcunda, Yengeç burcundan 10. burç: düşman → 15 × 0,25 = 3,75.",
+    "Drekkana: Yengeç burcunun 3. on dereceliği, zodyağın 12. dilimi: Ay; Ay Akrep burcunda, Yengeç burcundan 5. burç: dost → 10 × 0,75 = 7,5.",
+    "Navamsha: 9. navamsha Balık, lordu Jüpiter; Jüpiter Oğlak burcunda, Yengeç burcundan 7. burç: düşman → 5 × 0,25 = 1,25.",
+    "Toplam 35; bala = toplam ÷ 4 = 8,75."
+  ],
+  "input": {
+    "lons": [190.0, 213.0, 118.0, 345.0, 275.0, 177.0, 20.0],
+    "graha": "Mars"
+  },
+  "expected": {
+    "kshetra": {"lord": "Moon", "standing": "Friend", "points": 22.5},
+    "uccha": 0.0,
+    "hadda": {"lord": "Saturn", "standing": "Enemy", "points": 3.75},
+    "drekkana": {"lord": "Moon", "standing": "Friend", "points": 7.5},
+    "navamsha": {"lord": "Jupiter", "standing": "Enemy", "points": 1.25},
+    "total": 35.0,
+    "bala": 8.75
+  }
+}

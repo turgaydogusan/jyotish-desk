@@ -1,0 +1,39 @@
+{
+  "id": "day-chart-sagittarius-lagna-all-fallen",
+  "source": "hand",
+  "rule_ref": "Tajika yıllık harita: sahamlar, gece değişimi ve 30° kuralı (alıntı yapılmaz); formül tablosu varsha/REVIEW.md",
+  "derivation": [
+    "Harita (sidereal sayılan boylamlar): Güneş Terazi 10°, Ay Akrep 3°, Mars Yengeç 28°, Merkür Balık 15°, Jüpiter Oğlak 5°, Venüs Başak 27°, Satürn Koç 20°.",
+    "Yıl lagnası Yay 10° (250°). Güneş lagnadan 300° ileride: gündüz.",
+    "Punya = Ay − Güneş + lagna: yay 190° → 213° (23°); lagna çıkandan 60° ileride: yayın dışında, 30° eklenir. 213 − 190 + 250 + 30 → 303°: Kova 3°, lordu Satürn, 3. ev.",
+    "Vidya = Güneş − Ay + lagna: yay 213° → 190° (337°); lagna çıkandan 37° ileride: yayın üstünde. 190 − 213 + 250 → 227°: Akrep 17°, lordu Mars, 12. ev.",
+    "Yashas = Jüpiter − Punya + lagna: yay 303° → 275° (332°); lagna çıkandan 307° ileride: yayın üstünde. 275 − 303 + 250 → 222°: Akrep 12°, lordu Mars, 12. ev.",
+    "Mahatmya = Punya − Mars + lagna: yay 118° → 303° (185°); lagna çıkandan 132° ileride: yayın üstünde. 303 − 118 + 250 → 75°: İkizler 15°, lordu Merkür, 7. ev.",
+    "Bhratri = Jüpiter − Satürn + lagna: yay 20° → 275° (255°); lagna çıkandan 230° ileride: yayın üstünde. 275 − 20 + 250 → 145°: Aslan 25°, lordu Güneş, 9. ev.",
+    "Pitri = Satürn − Güneş + lagna: yay 190° → 20° (190°); lagna çıkandan 60° ileride: yayın üstünde. 20 − 190 + 250 → 80°: İkizler 20°, lordu Merkür, 7. ev.",
+    "Matri = Ay − Venüs + lagna: yay 177° → 213° (36°); lagna çıkandan 73° ileride: yayın dışında, 30° eklenir. 213 − 177 + 250 + 30 → 316°: Kova 16°, lordu Satürn, 3. ev.",
+    "Putra = Jüpiter − Ay + lagna: yay 213° → 275° (62°); lagna çıkandan 37° ileride: yayın üstünde. 275 − 213 + 250 → 312°: Kova 12°, lordu Satürn, 3. ev.",
+    "Vivaha = Venüs − Satürn + lagna: yay 20° → 177° (157°); lagna çıkandan 230° ileride: yayın dışında, 30° eklenir. 177 − 20 + 250 + 30 → 77°: İkizler 17°, lordu Merkür, 7. ev.",
+    "Karma = Mars − Merkür + lagna: yay 345° → 118° (133°); lagna çıkandan 265° ileride: yayın dışında, 30° eklenir. 118 − 345 + 250 + 30 → 53°: Boğa 23°, lordu Venüs, 6. ev.",
+    "Roga = lagna − Ay + lagna: yay 213° → 250° (37°); lagna çıkandan 37° ileride: yayın üstünde. 250 − 213 + 250 → 287°: Oğlak 17°, lordu Satürn, 2. ev.",
+    "Shatru = Mars − Satürn + lagna: yay 20° → 118° (98°); lagna çıkandan 230° ileride: yayın dışında, 30° eklenir. 118 − 20 + 250 + 30 → 18°: Koç 18°, lordu Mars, 5. ev."
+  ],
+  "input": {"lagna_lon": 250.0, "lons": [190.0, 213.0, 118.0, 345.0, 275.0, 177.0, 20.0]},
+  "expected": {
+    "day": true,
+    "sahams": [
+      {"id": "Punya", "swapped": false, "shifted": true, "lon": 303.0, "sign": "Aquarius", "lord": "Saturn", "house": 3},
+      {"id": "Vidya", "swapped": false, "shifted": false, "lon": 227.0, "sign": "Scorpio", "lord": "Mars", "house": 12},
+      {"id": "Yashas", "swapped": false, "shifted": false, "lon": 222.0, "sign": "Scorpio", "lord": "Mars", "house": 12},
+      {"id": "Mahatmya", "swapped": false, "shifted": false, "lon": 75.0, "sign": "Gemini", "lord": "Mercury", "house": 7},
+      {"id": "Bhratri", "swapped": false, "shifted": false, "lon": 145.0, "sign": "Leo", "lord": "Sun", "house": 9},
+      {"id": "Pitri", "swapped": false, "shifted": false, "lon": 80.0, "sign": "Gemini", "lord": "Mercury", "house": 7},
+      {"id": "Matri", "swapped": false, "shifted": true, "lon": 316.0, "sign": "Aquarius", "lord": "Saturn", "house": 3},
+      {"id": "Putra", "swapped": false, "shifted": false, "lon": 312.0, "sign": "Aquarius", "lord": "Saturn", "house": 3},
+      {"id": "Vivaha", "swapped": false, "shifted": true, "lon": 77.0, "sign": "Gemini", "lord": "Mercury", "house": 7},
+      {"id": "Karma", "swapped": false, "shifted": true, "lon": 53.0, "sign": "Taurus", "lord": "Venus", "house": 6},
+      {"id": "Roga", "swapped": false, "shifted": false, "lon": 287.0, "sign": "Capricorn", "lord": "Saturn", "house": 2},
+      {"id": "Shatru", "swapped": false, "shifted": true, "lon": 18.0, "sign": "Aries", "lord": "Mars", "house": 5}
+    ]
+  }
+}

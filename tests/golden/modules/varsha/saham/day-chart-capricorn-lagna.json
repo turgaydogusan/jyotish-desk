@@ -1,0 +1,39 @@
+{
+  "id": "day-chart-capricorn-lagna",
+  "source": "hand",
+  "rule_ref": "Tajika yıllık harita: sahamlar, gece değişimi ve 30° kuralı (alıntı yapılmaz); formül tablosu varsha/REVIEW.md",
+  "derivation": [
+    "Harita (sidereal sayılan boylamlar): Güneş Yay 16,5°, Ay Yengeç 11,25°, Mars Terazi 7,4°, Merkür Yay 2,9°, Jüpiter İkizler 27,1°, Venüs Akrep 11,75°, Satürn Boğa 25,3°.",
+    "Yıl lagnası Kova 0° (300°). Güneş lagnadan 316,5° ileride: gündüz.",
+    "Punya = Ay − Güneş + lagna: yay 256,5° → 101,25° (204,75°); lagna çıkandan 43,5° ileride: yayın üstünde. 101,25 − 256,5 + 300 → 144,75°: Aslan 24,75°, lordu Güneş, 7. ev.",
+    "Vidya = Güneş − Ay + lagna: yay 101,25° → 256,5° (155,25°); lagna çıkandan 198,75° ileride: yayın dışında, 30° eklenir. 256,5 − 101,25 + 300 + 30 → 125,25°: Aslan 5,25°, lordu Güneş, 7. ev.",
+    "Yashas = Jüpiter − Punya + lagna: yay 144,75° → 87,1° (302,35°); lagna çıkandan 155,25° ileride: yayın üstünde. 87,1 − 144,75 + 300 → 242,35°: Yay 2,35°, lordu Jüpiter, 11. ev.",
+    "Mahatmya = Punya − Mars + lagna: yay 187,4° → 144,75° (317,35°); lagna çıkandan 112,6° ileride: yayın üstünde. 144,75 − 187,4 + 300 → 257,35°: Yay 17,35°, lordu Jüpiter, 11. ev.",
+    "Bhratri = Jüpiter − Satürn + lagna: yay 55,3° → 87,1° (31,8°); lagna çıkandan 244,7° ileride: yayın dışında, 30° eklenir. 87,1 − 55,3 + 300 + 30 → 1,8°: Koç 1,8°, lordu Mars, 3. ev.",
+    "Pitri = Satürn − Güneş + lagna: yay 256,5° → 55,3° (158,8°); lagna çıkandan 43,5° ileride: yayın üstünde. 55,3 − 256,5 + 300 → 98,8°: Yengeç 8,8°, lordu Ay, 6. ev.",
+    "Matri = Ay − Venüs + lagna: yay 221,75° → 101,25° (239,5°); lagna çıkandan 78,25° ileride: yayın üstünde. 101,25 − 221,75 + 300 → 179,5°: Başak 29,5°, lordu Merkür, 8. ev.",
+    "Putra = Jüpiter − Ay + lagna: yay 101,25° → 87,1° (345,85°); lagna çıkandan 198,75° ileride: yayın üstünde. 87,1 − 101,25 + 300 → 285,85°: Oğlak 15,85°, lordu Satürn, 12. ev.",
+    "Vivaha = Venüs − Satürn + lagna: yay 55,3° → 221,75° (166,45°); lagna çıkandan 244,7° ileride: yayın dışında, 30° eklenir. 221,75 − 55,3 + 300 + 30 → 136,45°: Aslan 16,45°, lordu Güneş, 7. ev.",
+    "Karma = Mars − Merkür + lagna: yay 242,9° → 187,4° (304,5°); lagna çıkandan 57,1° ileride: yayın üstünde. 187,4 − 242,9 + 300 → 244,5°: Yay 4,5°, lordu Jüpiter, 11. ev.",
+    "Roga = lagna − Ay + lagna: yay 101,25° → 300° (198,75°); lagna çıkandan 198,75° ileride: yayın üstünde. 300 − 101,25 + 300 → 138,75°: Aslan 18,75°, lordu Güneş, 7. ev.",
+    "Shatru = Mars − Satürn + lagna: yay 55,3° → 187,4° (132,1°); lagna çıkandan 244,7° ileride: yayın dışında, 30° eklenir. 187,4 − 55,3 + 300 + 30 → 102,1°: Yengeç 12,1°, lordu Ay, 6. ev."
+  ],
+  "input": {"lagna_lon": 300.0, "lons": [256.5, 101.25, 187.4, 242.9, 87.1, 221.75, 55.3]},
+  "expected": {
+    "day": true,
+    "sahams": [
+      {"id": "Punya", "swapped": false, "shifted": false, "lon": 144.75, "sign": "Leo", "lord": "Sun", "house": 7},
+      {"id": "Vidya", "swapped": false, "shifted": true, "lon": 125.25, "sign": "Leo", "lord": "Sun", "house": 7},
+      {"id": "Yashas", "swapped": false, "shifted": false, "lon": 242.35, "sign": "Sagittarius", "lord": "Jupiter", "house": 11},
+      {"id": "Mahatmya", "swapped": false, "shifted": false, "lon": 257.35, "sign": "Sagittarius", "lord": "Jupiter", "house": 11},
+      {"id": "Bhratri", "swapped": false, "shifted": true, "lon": 1.8, "sign": "Aries", "lord": "Mars", "house": 3},
+      {"id": "Pitri", "swapped": false, "shifted": false, "lon": 98.8, "sign": "Cancer", "lord": "Moon", "house": 6},
+      {"id": "Matri", "swapped": false, "shifted": false, "lon": 179.5, "sign": "Virgo", "lord": "Mercury", "house": 8},
+      {"id": "Putra", "swapped": false, "shifted": false, "lon": 285.85, "sign": "Capricorn", "lord": "Saturn", "house": 12},
+      {"id": "Vivaha", "swapped": false, "shifted": true, "lon": 136.45, "sign": "Leo", "lord": "Sun", "house": 7},
+      {"id": "Karma", "swapped": false, "shifted": false, "lon": 244.5, "sign": "Sagittarius", "lord": "Jupiter", "house": 11},
+      {"id": "Roga", "swapped": false, "shifted": false, "lon": 138.75, "sign": "Leo", "lord": "Sun", "house": 7},
+      {"id": "Shatru", "swapped": false, "shifted": true, "lon": 102.1, "sign": "Cancer", "lord": "Moon", "house": 6}
+    ]
+  }
+}

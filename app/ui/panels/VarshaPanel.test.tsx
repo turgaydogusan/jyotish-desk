@@ -314,7 +314,8 @@ test("loading: nothing under a second, then a skeleton, then the tables", async 
     expect(container.querySelector(".panel-skeleton")).toHaveAttribute("aria-busy", "true");
     await act(async () => resolve(ok()));
     expect(container.querySelector(".panel-skeleton")).toBeNull();
-    expect(screen.getAllByRole("table")).toHaveLength(2);
+    // Yılın olguları, konumlar, yıl lordu adayları ve sahamlar.
+    expect(screen.getAllByRole("table")).toHaveLength(4);
   } finally {
     vi.useRealTimers();
   }

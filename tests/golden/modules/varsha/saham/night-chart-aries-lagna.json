@@ -1,0 +1,39 @@
+{
+  "id": "night-chart-aries-lagna",
+  "source": "hand",
+  "rule_ref": "Tajika yıllık harita: sahamlar, gece değişimi ve 30° kuralı (alıntı yapılmaz); formül tablosu varsha/REVIEW.md",
+  "derivation": [
+    "Harita (sidereal sayılan boylamlar): Güneş İkizler 14,2°, Ay Akrep 21,5°, Mars Boğa 9,75°, Merkür İkizler 28,1°, Jüpiter Başak 3,4°, Venüs Yengeç 17°, Satürn Oğlak 12,6°.",
+    "Yıl lagnası Koç 12° (12°). Güneş lagnadan 62,2° ileride: gece.",
+    "Punya (gece biçimi) = Güneş − Ay + lagna: yay 231,5° → 74,2° (202,7°); lagna çıkandan 140,5° ileride: yayın üstünde. 74,2 − 231,5 + 12 → 214,7°: Akrep 4,7°, lordu Mars, 8. ev.",
+    "Vidya (gece biçimi) = Ay − Güneş + lagna: yay 74,2° → 231,5° (157,3°); lagna çıkandan 297,8° ileride: yayın dışında, 30° eklenir. 231,5 − 74,2 + 12 + 30 → 199,3°: Terazi 19,3°, lordu Venüs, 7. ev.",
+    "Yashas (gece biçimi) = Punya − Jüpiter + lagna: yay 153,4° → 214,7° (61,3°); lagna çıkandan 218,6° ileride: yayın dışında, 30° eklenir. 214,7 − 153,4 + 12 + 30 → 103,3°: Yengeç 13,3°, lordu Ay, 4. ev.",
+    "Mahatmya (gece biçimi) = Mars − Punya + lagna: yay 214,7° → 39,75° (185,05°); lagna çıkandan 157,3° ileride: yayın üstünde. 39,75 − 214,7 + 12 → 197,05°: Terazi 17,05°, lordu Venüs, 7. ev.",
+    "Bhratri = Jüpiter − Satürn + lagna: yay 282,6° → 153,4° (230,8°); lagna çıkandan 89,4° ileride: yayın üstünde. 153,4 − 282,6 + 12 → 242,8°: Yay 2,8°, lordu Jüpiter, 9. ev.",
+    "Pitri (gece biçimi) = Güneş − Satürn + lagna: yay 282,6° → 74,2° (151,6°); lagna çıkandan 89,4° ileride: yayın üstünde. 74,2 − 282,6 + 12 → 163,6°: Başak 13,6°, lordu Merkür, 6. ev.",
+    "Matri (gece biçimi) = Venüs − Ay + lagna: yay 231,5° → 107° (235,5°); lagna çıkandan 140,5° ileride: yayın üstünde. 107 − 231,5 + 12 → 247,5°: Yay 7,5°, lordu Jüpiter, 9. ev.",
+    "Putra = Jüpiter − Ay + lagna: yay 231,5° → 153,4° (281,9°); lagna çıkandan 140,5° ileride: yayın üstünde. 153,4 − 231,5 + 12 → 293,9°: Oğlak 23,9°, lordu Satürn, 10. ev.",
+    "Vivaha = Venüs − Satürn + lagna: yay 282,6° → 107° (184,4°); lagna çıkandan 89,4° ileride: yayın üstünde. 107 − 282,6 + 12 → 196,4°: Terazi 16,4°, lordu Venüs, 7. ev.",
+    "Karma (gece biçimi) = Merkür − Mars + lagna: yay 39,75° → 88,1° (48,35°); lagna çıkandan 332,25° ileride: yayın dışında, 30° eklenir. 88,1 − 39,75 + 12 + 30 → 90,35°: Yengeç 0,35°, lordu Ay, 4. ev.",
+    "Roga = lagna − Ay + lagna: yay 231,5° → 12° (140,5°); lagna çıkandan 140,5° ileride: yayın üstünde. 12 − 231,5 + 12 → 152,5°: Başak 2,5°, lordu Merkür, 6. ev.",
+    "Shatru (gece biçimi) = Satürn − Mars + lagna: yay 39,75° → 282,6° (242,85°); lagna çıkandan 332,25° ileride: yayın dışında, 30° eklenir. 282,6 − 39,75 + 12 + 30 → 284,85°: Oğlak 14,85°, lordu Satürn, 10. ev."
+  ],
+  "input": {"lagna_lon": 12.0, "lons": [74.2, 231.5, 39.75, 88.1, 153.4, 107.0, 282.6]},
+  "expected": {
+    "day": false,
+    "sahams": [
+      {"id": "Punya", "swapped": true, "shifted": false, "lon": 214.7, "sign": "Scorpio", "lord": "Mars", "house": 8},
+      {"id": "Vidya", "swapped": true, "shifted": true, "lon": 199.3, "sign": "Libra", "lord": "Venus", "house": 7},
+      {"id": "Yashas", "swapped": true, "shifted": true, "lon": 103.3, "sign": "Cancer", "lord": "Moon", "house": 4},
+      {"id": "Mahatmya", "swapped": true, "shifted": false, "lon": 197.05, "sign": "Libra", "lord": "Venus", "house": 7},
+      {"id": "Bhratri", "swapped": false, "shifted": false, "lon": 242.8, "sign": "Sagittarius", "lord": "Jupiter", "house": 9},
+      {"id": "Pitri", "swapped": true, "shifted": false, "lon": 163.6, "sign": "Virgo", "lord": "Mercury", "house": 6},
+      {"id": "Matri", "swapped": true, "shifted": false, "lon": 247.5, "sign": "Sagittarius", "lord": "Jupiter", "house": 9},
+      {"id": "Putra", "swapped": false, "shifted": false, "lon": 293.9, "sign": "Capricorn", "lord": "Saturn", "house": 10},
+      {"id": "Vivaha", "swapped": false, "shifted": false, "lon": 196.4, "sign": "Libra", "lord": "Venus", "house": 7},
+      {"id": "Karma", "swapped": true, "shifted": true, "lon": 90.35, "sign": "Cancer", "lord": "Moon", "house": 4},
+      {"id": "Roga", "swapped": false, "shifted": false, "lon": 152.5, "sign": "Virgo", "lord": "Mercury", "house": 6},
+      {"id": "Shatru", "swapped": true, "shifted": true, "lon": 284.85, "sign": "Capricorn", "lord": "Saturn", "house": 10}
+    ]
+  }
+}

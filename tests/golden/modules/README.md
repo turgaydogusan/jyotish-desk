@@ -58,6 +58,7 @@ doğum anı ve 365,25 günlük yıl kullanır, tarihleri el yıllarının biriki
 | `prashna` | `lagna` (`sign`, `deg_in_sign`, `kind`, `rising`, `lord`, dört `kendras`; lagna yoksa `null`), `focus` (`house`, `sign`, `lord`, `same_graha`, `links`, iki ev sayısı, `occupants`; odak evi ya da lagna yoksa `null`), `moon` (`sign`, `house`, `nakshatra`, `pada`, `tithi`, `paksha`, `aspected_by`) | 14 |
 | `avastha` (alt klasörler: `lajjitadi`, `shayanadi`) | `lajjitadi/`: `baladi`, `jagradadi`, `lajjitadi` (yedi graha; durum ve kuralı sağlayan grahalar), `absent`; `shayanadi/`: `basis` (`birth_nakshatra`, `ghatis`, `lagna_sign_number`), `grahas` (yedi graha: `state`, `nakshatra`, `navamsa`, `total`); Shayanadi hesaplanmıyorsa `expected` `null` | 7 + 6 |
 | `varsha` (alt klasörler: `muntha`, `mudda`) | `muntha/`: `sign`, `lord`, `natal_house`, `annual_house`, `lagna_sign`, `lagna_lord`, `natal_lagna_sign`, `natal_lagna_lord`; `mudda/`: `birth_nakshatra`, `remainder`, `first_lord`, `periods` (dokuz dönem: lord ve bitiş günü), `first_sub_periods` (ilk dönemin dokuz alt dönemi ya da `null`) | 5 + 9 |
+| `varsha` (Plan 28 alt klasörleri: `panchavargiya`, `year_lord`, `saham`) | `panchavargiya/`: `kshetra`, `hadda`, `drekkana`, `navamsha` (her biri `lord`, `standing`, `points`), `uccha`, `total`, `bala`; `year_lord/`: `day`, `holders` (beş görevin grahası), `candidates` (`graha`, `offices`, `bala`, `lagna_house`, `lagna_aspect`), `lord`, `rule`; `saham/`: `day`, `sahams` (on iki satır: `id`, `swapped`, `shifted`, `lon`, `sign`, `lord`, `house`) | 8 + 5 + 4 |
 
 Shadbala örnekleri çalışma kâğıdıdır (tasarım belgesi §7 "Test"): `shadbala/WORKSHEET.md` her
 kalemin aritmetiğini adım adım yazar, JSON dosyaları aynı girdiyi ve sonuçları taşır. Tolerans
@@ -124,6 +125,18 @@ dönüşe yılın, alt dönemlerin, doğum yılının, tam on iki yılın ve Bal
 örneklerde bulunduğunu sabitler. Dönüş anının örneği yoktur: gerçek motorla
 `app/src-tauri/tests/varsha.rs`'te denetlenir. Okuma kuralları, tablolar, sahibin onayını bekleyen
 varyant noktaları ve gözden geçirme kaydı `varsha/REVIEW.md`'dedir.
+
+Varshaphala II örnekleri (yol haritası §4.14, Plan 28) de ayrı bir test dosyasıyla yüklenir
+(`crates/jyotish-core/tests/tajika_golden.rs`) ve `varsha/` altında üç alt klasörde durur.
+Girdiler sidereal sayılan boylamlardır: `panchavargiya/` yedi grahayı ve puanı sorulan grahayı
+(`lons`, `graha`), `year_lord/` iki lagnayı, tamamlanan yılı ve yedi grahayı (`natal_lagna_lon`,
+`annual_lagna_lon`, `age`, `lons`), `saham/` yıl lagnasını ve yedi grahayı (`lagna_lon`, `lons`)
+alır. İki ayrı test dört durumun (kendi dilimi, dost, nötr, düşman), derin yücelmenin ve derin
+düşüşün, gündüz ve gece yılının, lagnaya bakmayan güçlü adayın, muntha lorduna düşen seçimin, gece
+biçiminin ve 30° kuralının iki yönünün örneklerde bulunduğunu sabitler. Eşitlik kuralları gerçek
+konumlarla kurulamaz ve `year_lord.rs`'in birim testlerindedir. Gerçek motorla çapraz denetim
+`app/src-tauri/tests/tajika.rs`'tedir. Tabloların her hücresi ve sahibin onayını bekleyen noktalar
+`varsha/REVIEW.md`'nin Plan 28 bölümündedir.
 
 Doğum anı ekleri (yol haritası §4.1–§4.3, Plan 23) ile bhava tablosu ve Sudarshana chakra
 (§4.5–§4.6, Plan 25) bu dizinde JSON örneği taşımaz: `natal_extras/` ve `bhava/` klasörlerinde

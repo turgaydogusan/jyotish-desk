@@ -1,0 +1,28 @@
+{
+  "id": "mercury-last-hadda-of-the-sign",
+  "source": "hand",
+  "rule_ref": "Tajika yıllık harita: panchavargiya bala (alıntı yapılmaz); okuma kuralları ve tablolar varsha/REVIEW.md",
+  "derivation": [
+    "Harita (sidereal sayılan boylamlar): Güneş İkizler 14,2°, Ay Akrep 21,5°, Mars Boğa 9,75°, Merkür İkizler 28,1°, Jüpiter Başak 3,4°, Venüs Yengeç 17°, Satürn Oğlak 12,6°.",
+    "Merkür 88,1° ÷ 30° → İkizler 28,1°.",
+    "Kshetra: İkizler burcunun lordu Merkür; grahanın kendisi → 30 × 1 = 30.",
+    "Uccha: derin düşüş Balık 15° (345°); uzaklık 103,1° ÷ 9 = 11,4556.",
+    "Hadda: İkizler 24°–30° dilimi Satürn; Satürn Oğlak burcunda, İkizler burcundan 8. burç: nötr → 15 × 0,5 = 7,5.",
+    "Drekkana: İkizler burcunun 3. on dereceliği, zodyağın 9. dilimi: Güneş; Güneş İkizler burcunda, İkizler burcundan 1. burç: düşman → 10 × 0,25 = 2,5.",
+    "Navamsha: 9. navamsha İkizler, lordu Merkür; grahanın kendisi → 5 × 1 = 5.",
+    "Toplam 56,4556; bala = toplam ÷ 4 = 14,1139."
+  ],
+  "input": {
+    "lons": [74.2, 231.5, 39.75, 88.1, 153.4, 107.0, 282.6],
+    "graha": "Mercury"
+  },
+  "expected": {
+    "kshetra": {"lord": "Mercury", "standing": "Own", "points": 30.0},
+    "uccha": 11.455556,
+    "hadda": {"lord": "Saturn", "standing": "Neutral", "points": 7.5},
+    "drekkana": {"lord": "Sun", "standing": "Enemy", "points": 2.5},
+    "navamsha": {"lord": "Mercury", "standing": "Own", "points": 5.0},
+    "total": 56.455556,
+    "bala": 14.113889
+  }
+}

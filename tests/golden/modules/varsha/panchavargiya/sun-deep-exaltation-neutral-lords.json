@@ -1,0 +1,28 @@
+{
+  "id": "sun-deep-exaltation-neutral-lords",
+  "source": "hand",
+  "rule_ref": "Tajika yıllık harita: panchavargiya bala (alıntı yapılmaz); okuma kuralları ve tablolar varsha/REVIEW.md",
+  "derivation": [
+    "Harita (sidereal sayılan boylamlar): Güneş Koç 10°, Ay Boğa 3°, Mars Akrep 5°, Merkür Koç 20°, Jüpiter Aslan 16°, Venüs Balık 27°, Satürn Kova 10°.",
+    "Güneş 10° ÷ 30° → Koç 10°.",
+    "Kshetra: Koç burcunun lordu Mars; Mars Akrep burcunda, Koç burcundan 8. burç: nötr → 30 × 0,5 = 15.",
+    "Uccha: derin düşüş Terazi 10° (190°); uzaklık 180° ÷ 9 = 20.",
+    "Hadda: Koç 6°–12° dilimi Venüs; Venüs Balık burcunda, Koç burcundan 12. burç: nötr → 15 × 0,5 = 7,5.",
+    "Drekkana: Koç burcunun 2. on dereceliği, zodyağın 2. dilimi: Güneş; grahanın kendisi → 10 × 1 = 10.",
+    "Navamsha: 4. navamsha Yengeç, lordu Ay; Ay Boğa burcunda, Koç burcundan 2. burç: nötr → 5 × 0,5 = 2,5.",
+    "Toplam 55; bala = toplam ÷ 4 = 13,75."
+  ],
+  "input": {
+    "lons": [10.0, 33.0, 215.0, 20.0, 136.0, 357.0, 310.0],
+    "graha": "Sun"
+  },
+  "expected": {
+    "kshetra": {"lord": "Mars", "standing": "Neutral", "points": 15.0},
+    "uccha": 20.0,
+    "hadda": {"lord": "Venus", "standing": "Neutral", "points": 7.5},
+    "drekkana": {"lord": "Sun", "standing": "Own", "points": 10.0},
+    "navamsha": {"lord": "Moon", "standing": "Neutral", "points": 2.5},
+    "total": 55.0,
+    "bala": 13.75
+  }
+}

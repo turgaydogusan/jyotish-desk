@@ -12,6 +12,7 @@ use crate::CoreError;
 use super::mudda::{mudda_dasha, MuddaDasha};
 use super::muntha::{year_facts, YearFacts};
 use super::solar_return::{completed_years_at, varsha_span};
+use super::tajika_report::{tajika_report, TajikaReport};
 use super::VARSHA_METHOD;
 
 /// İstenen yıl.
@@ -42,6 +43,8 @@ pub struct VarshaReport {
     /// Yılın lagnaya bağlı olguları (yıllık lagna, doğum lagnası, muntha); doğum saati
     /// bilinmiyorsa `None`.
     pub facts: Option<YearFacts>,
+    /// Yıl lordu ve sahamlar (Plan 28); lagnaya bağlıdır: doğum saati bilinmiyorsa `None`.
+    pub tajika: Option<TajikaReport>,
     pub mudda: MuddaDasha,
     /// Doğum haritasının ya da yıllık haritanın konum duyarlılığı uyarısı (`LowPrecision`).
     pub warnings: Vec<ChartWarning>,
@@ -78,13 +81,14 @@ pub fn compute_varsha<E: Ephemeris + ?Sized>(
     )?;
     let low = |chart: &Chart| chart.meta.warnings.contains(&ChartWarning::LowPrecision);
     let mut low_precision = low(&natal);
-    let (chart, facts) = if input.time_known {
+    let (chart, facts, tajika) = if input.time_known {
         let annual = compute_chart(eph, start_jd_ut, lat, lon, &input.settings)?;
         low_precision |= low(&annual);
         let facts = year_facts(natal.lagna.sign, annual.lagna.sign, age);
-        (Some(annual), Some(facts))
+        let tajika = tajika_report(&annual, &facts);
+        (Some(annual), Some(facts), Some(tajika))
     } else {
-        (None, None)
+        (None, None, None)
     };
     Ok(VarshaReport {
         age,
@@ -93,6 +97,7 @@ pub fn compute_varsha<E: Ephemeris + ?Sized>(
         time_known: input.time_known,
         chart,
         facts,
+        tajika,
         mudda,
         warnings: if low_precision {
             vec![ChartWarning::LowPrecision]

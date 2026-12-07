@@ -1,0 +1,29 @@
+{
+  "id": "day-muntha-lord-strongest-but-in-the-sixth",
+  "source": "hand",
+  "rule_ref": "Tajika yıllık harita: beş görev ve yıl lordu seçimi (alıntı yapılmaz); okuma kuralları ve tablolar varsha/REVIEW.md",
+  "derivation": [
+    "Harita (sidereal sayılan boylamlar): Güneş Yay 16,5°, Ay Yengeç 11,25°, Mars Terazi 7,4°, Merkür Yay 2,9°, Jüpiter İkizler 27,1°, Venüs Akrep 11,75°, Satürn Boğa 25,3°.",
+    "Doğum lagnası Terazi, yıl 9: muntha Yengeç; yıl lagnası Kova (300°).",
+    "Güneş lagnadan 316,5° ileride: 180° ile 360° arasında, gündüz.",
+    "Görevler: muntha lordu Ay; doğum lagnasının lordu Venüs; yıl lagnasının lordu Satürn; Kova burcunun gündüz üçlülük lordu Jüpiter; Güneş Yay burcunda, gün-gece lordu Jüpiter.",
+    "Ay: 1 görev; bala 15,6042; Kova burcundan 6. burç: bakış yok.",
+    "Venüs: 1 görev; bala 9,3681; Kova burcundan 10. burç: gizli düşman bakış.",
+    "Satürn: 1 görev; bala 9,7306; Kova burcundan 4. burç: gizli düşman bakış.",
+    "Jüpiter: 2 görev; bala 9,4681; Kova burcundan 5. burç: açık dost bakış.",
+    "Lagnaya bakan adayların balası en yüksek olanı Satürn (9,7306): yıl lordu."
+  ],
+  "input": {"natal_lagna_lon": 200.0, "annual_lagna_lon": 300.0, "age": 9, "lons": [256.5, 101.25, 187.4, 242.9, 87.1, 221.75, 55.3]},
+  "expected": {
+    "day": true,
+    "holders": ["Moon", "Venus", "Saturn", "Jupiter", "Jupiter"],
+    "candidates": [
+      {"graha": "Moon", "offices": ["MunthaLord"], "bala": 15.604167, "lagna_house": 6, "lagna_aspect": null},
+      {"graha": "Venus", "offices": ["NatalLagnaLord"], "bala": 9.368056, "lagna_house": 10, "lagna_aspect": "SecretEnemy"},
+      {"graha": "Saturn", "offices": ["AnnualLagnaLord"], "bala": 9.730556, "lagna_house": 4, "lagna_aspect": "SecretEnemy"},
+      {"graha": "Jupiter", "offices": ["TrirashiLord", "DayNightLord"], "bala": 9.468056, "lagna_house": 5, "lagna_aspect": "OpenFriend"}
+    ],
+    "lord": "Saturn",
+    "rule": "Strongest"
+  }
+}
