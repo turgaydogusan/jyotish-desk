@@ -10,6 +10,7 @@ import type { CommandError, OpenedClient, SankrantiListView } from "../bindings"
 import { signIndex } from "../chart/adapter";
 import type { Panel } from "../layout/model";
 import { useSankrantiList } from "../modules/useSankranti";
+import { OpenAsChart } from "../mundane/OpenAsChart";
 import { useSession } from "../session/store";
 import { useTransitControl } from "../transit/store";
 import { BalaScroll } from "./bala";
@@ -124,13 +125,13 @@ function Body({ panel, opened }: { panel: Panel; opened: OpenedClient }) {
       ) : view === null ? (
         phase === "skeleton" && <PanelSkeleton />
       ) : (
-        <List view={view} />
+        <List view={view} chartId={opened.chart_record.id} />
       )}
     </div>
   );
 }
 
-function List({ view }: { view: SankrantiListView }) {
+function List({ view, chartId }: { view: SankrantiListView; chartId: number }) {
   const { t } = useTranslation();
   const transit = useTransitControl();
   const captionId = useId();
@@ -189,6 +190,13 @@ function List({ view }: { view: SankrantiListView }) {
           </tbody>
         </table>
       </BalaScroll>
+      {/* "Harita olarak aç" (Plan 30): girişin anı için mundane harita. */}
+      <OpenAsChart
+        chartId={chartId}
+        options={view.rows.flatMap(({ sankranti: s, offset_secs }) =>
+          s.jd_ut === null ? [] : [{ event: { kind: "Sankranti" as const, jd_ut: s.jd_ut }, label: `${formatJdMinute(s.jd_ut, offset_secs)} · ${t(`sign.${signIndex(s.sign)}`)}` }],
+        )}
+      />
       <p className="panel-message">{t("sankranti.method", { method: view.method })}</p>
     </>
   );

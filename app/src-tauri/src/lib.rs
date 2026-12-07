@@ -8,6 +8,7 @@ pub mod data_dir;
 pub mod eclipse_view;
 pub mod module_commands;
 pub mod muhurta_commands;
+pub mod mundane_commands;
 pub mod natal_extras_commands;
 pub mod prashna_commands;
 pub mod search_commands;
@@ -45,6 +46,7 @@ pub fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
             transit_tools_commands::sankranti::sankranti_list,
             transit_tools_commands::ephemeris::ephemeris_month,
             transit_tools_commands::step::transit_step,
+            mundane_commands::mundane_chart,
             bhava_commands::compute_bhava_table,
             bhava_commands::compute_sudarshana,
             commands::dasha_children,

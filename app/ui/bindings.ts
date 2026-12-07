@@ -42,6 +42,12 @@ export const commands = {
 	 */
 	transitStep: (request: TransitStepRequest, options?: InvokeOptions) => typedError<TransitStepView, CommandError>(__TAURI_INVOKE("transit_step", { request }, options)),
 	/**
+	 *  Mundane harita: `event` anının `place` yerindeki haritası. `event` boşsa yerin bugünkü
+	 *  yılının Mesha Sankrantisi hesaplanır ("bugün" Rust'ta okunur). `settings` açık haritanın
+	 *  hesap ayarıdır. Harita saklanmaz; yer loglanmaz.
+	 */
+	mundaneChart: (event: MundaneEvent | null, place: MuhurtaPlace, settings: CalcSettings, options?: InvokeOptions) => typedError<MundaneView, CommandError>(__TAURI_INVOKE("mundane_chart", { event, place, settings }, options)),
+	/**
 	 *  Bhava tablosu: haritanın ev sisteminde on iki bhavanın başlangıcı, ortası ve bitişi (burç,
 	 *  derece, nakshatra, pada, burç lordu, nakshatra lordu) ve dokuz grahanın bhavası ile bhava
 	 *  başlangıcına ve ortasına uzaklığı. Doğum saati bilinmiyorsa (`time_known == false`) `null`
@@ -1727,6 +1733,22 @@ export type MuhurtaWindowView = {
 	start_offset_secs: number,
 	end_offset_secs: number,
 	snapshot: WindowSnapshot,
+};
+
+/**  Haritası açılan olay: türü ve anı (tutulmada en büyük evre). */
+export type MundaneEvent = {
+	kind: MundaneKind,
+	jd_ut: number | null,
+};
+
+/**  Haritası açılabilen olay türü. */
+export type MundaneKind = "Sankranti" | "NewMoon" | "FullMoon" | "SolarEclipse" | "LunarEclipse";
+
+/**  Olayın haritası ve yerin o andaki UTC ofseti (an bu ofsetle gösterilir). */
+export type MundaneView = {
+	event: MundaneEvent,
+	chart: Chart,
+	offset_secs: number,
 };
 
 /**  Yılın munthası. */

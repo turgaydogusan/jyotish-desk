@@ -31,6 +31,7 @@ export const PANEL_KINDS = [
   "event_search",
   "sankranti",
   "ephemeris",
+  "mundane",
   "navatara",
   "vimshopaka",
 ] as const;
@@ -75,6 +76,8 @@ export const MODULE_PANELS = [
   // Geçiş araçları (yol haritası Plan 26).
   { kind: "sankranti", w: 7, h: 16 },
   { kind: "ephemeris", w: 12, h: 22 },
+  // Mundane harita (yol haritası Plan 30).
+  { kind: "mundane", w: 7, h: 24 },
   // Doğum anı ekleri (Plan 23).
   { kind: "navatara", w: 7, h: 16 },
   { kind: "vimshopaka", w: 7, h: 12 },

@@ -1,0 +1,10 @@
+/* Mundane harita (yol haritası Plan 30): çizimin kutusu ve "Harita olarak aç" seçicisi. */
+.mundane-figure {
+  width: 100%;
+  max-width: 26rem;
+  aspect-ratio: 1;
+  margin: 0 auto;
+}
+.mundane-open select {
+  max-width: 100%;
+}

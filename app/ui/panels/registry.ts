@@ -21,6 +21,7 @@ import { GrahaTablePanel } from "./GrahaTablePanel";
 import { JaiminiKarakasPanel } from "./JaiminiKarakasPanel";
 import { MuhurtaDayPanel } from "./MuhurtaDayPanel";
 import { MuhurtaSearchPanel } from "./MuhurtaSearchPanel";
+import { MundanePanel } from "./MundanePanel";
 import { NavataraPanel } from "./NavataraPanel";
 import { PanchangPanel } from "./PanchangPanel";
 import { EventSearchPanel } from "./EventSearchPanel";
@@ -81,6 +82,8 @@ export const PANEL_REGISTRY: Record<KnownPanelKind, PanelDefinition> = {
   // Geçiş araçları (yol haritası Plan 26).
   sankranti: { titleKey: "panel.sankranti", component: SankrantiPanel },
   ephemeris: { titleKey: "panel.ephemeris", component: EphemerisPanel },
+  // Mundane harita (yol haritası Plan 30).
+  mundane: { titleKey: "panel.mundane", component: MundanePanel },
   // Doğum anı ekleri (Plan 23).
   navatara: { titleKey: "panel.navatara", component: NavataraPanel },
   vimshopaka: { titleKey: "panel.vimshopaka", component: VimshopakaPanel },

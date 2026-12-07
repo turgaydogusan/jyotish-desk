@@ -23,6 +23,7 @@ import { JaiminiKarakasPanel } from "./JaiminiKarakasPanel";
 import { MuhurtaDayPanel } from "./MuhurtaDayPanel";
 import { EventSearchPanel } from "./EventSearchPanel";
 import { MuhurtaSearchPanel } from "./MuhurtaSearchPanel";
+import { MundanePanel } from "./MundanePanel";
 import { NavataraPanel } from "./NavataraPanel";
 import { PanchangPanel } from "./PanchangPanel";
 import { panelDefinition, PANEL_REGISTRY } from "./registry";
@@ -70,6 +71,7 @@ test("registry covers every catalog kind", () => {
   expect(PANEL_REGISTRY.event_search.component).toBe(EventSearchPanel);
   expect(PANEL_REGISTRY.sankranti.component).toBe(SankrantiPanel);
   expect(PANEL_REGISTRY.ephemeris.component).toBe(EphemerisPanel);
+  expect(PANEL_REGISTRY.mundane.component).toBe(MundanePanel);
   expect(PANEL_REGISTRY.navatara.component).toBe(NavataraPanel);
   expect(PANEL_REGISTRY.vimshopaka.component).toBe(VimshopakaPanel);
   // Kataloğun her türü uygulanmıştır: yer tutucu yoktur.

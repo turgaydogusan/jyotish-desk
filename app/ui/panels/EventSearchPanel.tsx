@@ -11,12 +11,13 @@
 // grahalarına yakınlığını da yazar (Plan 30; `EclipseFacts.tsx`): olgular aynı yanıttan okunur.
 import { useEffect, useId, useLayoutEffect, useRef, useState, type FormEvent, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
-import { ECLIPSE_NATAL_ORB_DEG, type CommandError, type EventSearchSpec, type Graha, type OpenedClient, type SkyEventKind, type SkyEventView } from "../bindings";
+import { ECLIPSE_NATAL_ORB_DEG, type CommandError, type EventSearchSpec, type Graha, type MundaneKind, type OpenedClient, type SkyEventKind, type SkyEventView } from "../bindings";
 import { signIndex } from "../chart/adapter";
 import { GRAHA_IDS } from "../chart/types";
 import type { Panel } from "../layout/model";
 import { chartInput } from "../modules/input";
 import { muhurtaPlace } from "../modules/muhurta";
+import { OpenAsChart, type MundaneOption } from "../mundane/OpenAsChart";
 import { useEventSearch, type EventSearch } from "../modules/useEventSearch";
 import { CheckSet } from "../search/CheckSet";
 import { EVENT_KINDS, MAX_EVENTS, toggle } from "../search/model";
@@ -43,6 +44,9 @@ const NATAL_KINDS: readonly SkyEventKind[] = ["TransitToNatal", "HouseFromNatalM
 const GRAHA_FREE: readonly SkyEventKind[] = ["NewMoon", "FullMoon", "HouseFromNatalMoon", "SolarEclipse", "LunarEclipse"];
 /** Tutulma türleri: açık haritanın doğum verisi yakınlık olguları için gönderilir. */
 const ECLIPSE_KINDS: readonly SkyEventKind[] = ["SolarEclipse", "LunarEclipse"];
+
+/** Haritası açılabilen olay türleri ve mundane karşılıkları (yeni ay, dolunay, tutulmalar). */
+const MUNDANE_KINDS: Partial<Record<SkyEventKind, MundaneKind>> = { NewMoon: "NewMoon", FullMoon: "FullMoon", SolarEclipse: "SolarEclipse", LunarEclipse: "LunarEclipse" };
 
 /** Kavuşum aranabilecek bir çift var mı: en az iki graha; Rahu ile Ketu çifti aranmaz (seçimin biçimi, hesap değil). */
 function hasPair(grahas: readonly Graha[]): boolean {
@@ -172,7 +176,7 @@ function Search({ panel, opened }: { panel: Panel; opened: OpenedClient }) {
           }}
         />
       )}
-      <Results search={search} stale={stale} statusId={`${id}-status`} />
+      <Results search={search} stale={stale} statusId={`${id}-status`} chartId={opened.chart_record.id} />
     </div>
   );
 }
@@ -201,7 +205,7 @@ function StopButton({ onStop, fallback }: { onStop(): void; fallback: RefObject<
   );
 }
 
-function Results({ search, stale, statusId }: { search: EventSearch; stale: boolean; statusId: string }) {
+function Results({ search, stale, statusId, chartId }: { search: EventSearch; stale: boolean; statusId: string; chartId: number }) {
   const { t } = useTranslation();
   const transit = useTransitControl();
   const captionId = useId();
@@ -260,6 +264,13 @@ function Results({ search, stale, statusId }: { search: EventSearch; stale: bool
     return [e.sign === null ? null : t(`sign.${signIndex(e.sign)}`), e.nakshatra === null ? null : nakshatraName(e.nakshatra), lord(row)].filter((x) => x !== null).join(" · ");
   };
   const day = (jd: number | null, offset: number) => formatJdDate(jd, offset);
+  // Haritası açılabilen satırlar: an ve olay adıyla.
+  const mundane: MundaneOption[] = shown.flatMap((row) => {
+    const kind = MUNDANE_KINDS[row.event.kind];
+    const jd = row.event.jd_ut;
+    if (kind === undefined || jd === null) return [];
+    return [{ event: { kind, jd_ut: jd }, label: `${day(jd, row.offset_secs)} ${formatJdClock(jd, row.offset_secs, jd)} · ${label(row)}` }];
+  });
   // Kesilen liste son olayın anına dek taranmıştır: an, o olayın kendi ofsetiyle yazılır.
   const until = formatJdMinute(view.scanned_to_jd_ut, view.events.at(-1)?.offset_secs ?? view.to_offset_secs);
   return (
@@ -320,6 +331,8 @@ function Results({ search, stale, statusId }: { search: EventSearch; stale: bool
           </table>
         </div>
       )}
+      {/* "Harita olarak aç": gösterilen satırlardan yeni ay, dolunay ve tutulmalar. */}
+      <OpenAsChart chartId={chartId} options={mundane} />
       <p className="panel-message">{t("eventSearch.method", { method: view.method })}</p>
       {view.eclipses.length > 0 && <p className="panel-message">{t("eventSearch.eclipse.method", { orb: ECLIPSE_NATAL_ORB_DEG })}</p>}
     </>
