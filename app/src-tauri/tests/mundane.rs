@@ -119,13 +119,14 @@ fn mundane_charts_open_at_the_event_moment() {
     let delhi = home("Delhi", 28.6139, 77.2090, "Asia/Kolkata");
     let dallas = home("Dallas", 32.7767, -96.7970, "America/Chicago");
     let mut unsupported = delhi.clone();
-    unsupported.tz = TzChoice::Fixed(3_600);
+    unsupported.tz = TzChoice::Fixed(0);
+    let unsupported_now = "3003-04-26T00:00:00Z".parse().expect("accepted timestamp");
     let error = mundane_chart_blocking(
         &engine,
         None,
         at(&unsupported),
         settings.clone(),
-        Timestamp::MAX,
+        unsupported_now,
     )
     .expect_err("unsupported year");
     assert_eq!(error.code, "invalid_transit_input");

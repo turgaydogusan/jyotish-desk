@@ -65,6 +65,14 @@ fn checked_jd(jd_ut: f64) -> Result<f64, CommandError> {
     }
 }
 
+fn call_with_checked_range<T>(
+    from: f64,
+    to: f64,
+    engine_call: impl FnOnce(f64, f64) -> Result<T, CommandError>,
+) -> Result<T, CommandError> {
+    engine_call(checked_jd(from)?, checked_jd(to)?)
+}
+
 /// Snapshot of the displayed chart. The source ID and UUID identify its owning client.
 #[derive(Debug, Clone, Deserialize, Type)]
 pub struct SaveMundaneRequest {
@@ -160,18 +168,20 @@ fn mesha_sankranti(
     now: Timestamp,
 ) -> Result<f64, CommandError> {
     let date: atlas::Date = today(place, now)
-        .map_err(|_| invalid("moment"))?
+        .map_err(|_| invalid("place"))?
         .parse()
         .map_err(|_| invalid("moment"))?;
     let year = i32::from(date.year());
     let start = |y: i32| {
         day_start_jd(&format!("{y:04}-01-01"), place, "moment").map_err(|_| invalid("moment"))
     };
-    let (from, to) = (checked_jd(start(year)?)?, checked_jd(start(year + 1)?)?);
+    let (from, to) = (start(year)?, start(year + 1)?);
     let settings = settings.clone();
-    let moments = engine.call(move |se: &mut SwissEph| {
-        jyotish_core::sankranti_moments(se, &settings, from, to)
-    })??;
+    let moments = call_with_checked_range(from, to, |from, to| {
+        Ok(engine.call(move |se: &mut SwissEph| {
+            jyotish_core::sankranti_moments(se, &settings, from, to)
+        })??)
+    })?;
     moments
         .into_iter()
         .find(|(_, sign)| *sign == Sign::Aries)
@@ -235,4 +245,31 @@ pub async fn save_mundane_chart(
 ) -> Result<ChartRecord, CommandError> {
     let store = Arc::clone(&store);
     blocking(move || save_mundane_chart_blocking(&store, request)).await
+}
+
+#[cfg(test)]
+mod tests {
+    use std::cell::Cell;
+
+    use super::*;
+
+    #[test]
+    fn invalid_range_stops_before_engine_call() {
+        for (from, to) in [
+            (*JD_UT_RANGE.start() - 1.0, *JD_UT_RANGE.start()),
+            (*JD_UT_RANGE.end(), *JD_UT_RANGE.end() + 1.0),
+        ] {
+            let engine_called = Cell::new(false);
+            let error = call_with_checked_range::<()>(from, to, |_, _| {
+                engine_called.set(true);
+                Err(invalid("range"))
+            })
+            .expect_err("invalid range");
+
+            assert_eq!(error.code, "invalid_transit_input");
+            assert_eq!(error.params.len(), 1);
+            assert_eq!(error.params["field"], "moment");
+            assert!(!engine_called.get());
+        }
+    }
 }
