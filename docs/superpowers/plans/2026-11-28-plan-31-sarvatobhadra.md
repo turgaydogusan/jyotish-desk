@@ -550,7 +550,7 @@ git commit -m "feat(ui): three languages, accessibility and visual baselines for
 
 Yol haritası görev taslağının (8). maddesi; D28.
 
-- [ ] **Step 1: Bütün kapılar**
+- [x] **Step 1: Bütün kapılar**
 
 ```bash
 cargo fmt --all -- --check
@@ -564,13 +564,17 @@ lsof -i :14331          # boş
 git status --short      # yalnızca izlenmeyen PLAN31-REPORT.md ve port dosyası
 ```
 
-- [ ] **Step 2: REVIEW kaydı ve `tests/golden/modules/README.md`'ye bir paragraf**
-- [ ] **Step 3: Paylaşılan dosyalarda yalnızca ek olduğunun sayaçla denetimi ve commit**
+- [x] **Step 2: REVIEW kaydı ve `tests/golden/modules/README.md`'ye bir paragraf**
+- [x] **Step 3: Paylaşılan dosyalarda yalnızca ek olduğunun sayaçla denetimi ve commit**
 
 ```bash
 git diff 7369972..HEAD --numstat -- app/ui/layout/model.ts app/ui/panels/registry.ts app/ui/api.ts
 git commit -m "docs(review): Sarvatobhadra reading rules, tables and the owner's review record" -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
 ```
+
+**Gerçekleşen farklar:**
+- Paylaşılan altı dosyanın hepsi yalnızca ek aldı (`git diff --numstat`: 5/10/3/39/3/3 satır ek, 0 silme): `app/e2e/ipc.ts`, `app/src-tauri/src/lib.rs`, `app/ui/api.ts`, `app/ui/i18n/{tr,en,fr}.ts`, `app/ui/layout/model.ts`, `app/ui/panels/registry.ts`.
+- `cargo deny check` tabandan gelen iki `serde_json` uyarısı (RUSTSEC-2026-0649, RUSTSEC-2026-0650) ve yanked `pin-project-lite` yüzünden "advisories FAILED" diyor; bu plan bağımlılık eklemedi ve `Cargo.lock` değişmedi, öteki üç bölüm (bans, licenses, sources) temiz.
 
 ---
 

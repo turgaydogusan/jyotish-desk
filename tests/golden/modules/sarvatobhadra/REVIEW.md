@@ -197,11 +197,37 @@ danışanları kullanılır.
   vurur ve vurulan doğum grahalarını `Graha::ALL` sırasında yazar; geçiş anı haritadan önce
   denetlenir; doğum saati bilinmiyorsa yerleşim değişmez ve rapor `approximate` taşır;
   tropikal-rasi kipi yerleşimi değiştirmez. (`collect.rs` dört test)
+- [x] **[otomatik]** Komut: `compute_sarvatobhadra` gerçek motorla golden anların hepsinde ve iki
+  zodyak kipinde çalışır; yerleşim haritanın nakshatrasıyla, vedha `compute_transits`'in geçiş
+  grahalarıyla uyuşur; hataları var olan kodlara eşler (`invalid_location`,
+  `invalid_transit_input{field}`, `unsupported_schema_version`); ms bütçesinin altındadır.
+  (`app/src-tauri/tests/sarvatobhadra.rs`, ölçülen ortanca 906 µs, bütçe 15 ms)
+- [x] **[otomatik]** Izgara bileşeni: dokuz satır dokuz sütun, her hücre içeriğini sözle söyler,
+  grahalar hücrelerinde ve tam adlarıyla okunur, vedha işareti biçim ve sözdür, seçim değişince
+  ızgara yeniden kurulmaz. (`SbcGrid.test.tsx` yedi test)
+- [x] **[otomatik]** Panel: doğum ve geçiş yerleşimi, varsayılan seçim Ay, seçim değişince
+  işaretler değişir, düğüm vedha vermez, vurulan doğum grahaları sözle listelenir, geçiş anı
+  değişince rapor yeniden istenir ve ızgara yerinde durur, hata `role="alert"` ve yeniden
+  denenir, geçiş anı yokken seçici `aria-disabled` taşır ama odak sırasında durur, "doğrulanmamış
+  tablo" notu üç dilde görünür ve harfler çevrilmez. (`SarvatobhadraPanel.test.tsx` on bir test;
+  `app/e2e/sarvatobhadra.desk.spec.ts` iki akış)
+- [x] **[otomatik]** Görsel temeller: açık tema, koyu tema ve retro grahanın üç işareti
+  (`app/e2e/sarvatobhadra.visual.spec.ts`, üç PNG; yalnızca yerelde koşar).
+- [x] **[otomatik]** Bütün kapılar yeşildir: `cargo fmt`, `clippy -D warnings`,
+  `cargo test --workspace`, MSRV `cargo check`, `pnpm test` (1110 test), `pnpm build`, e2e ve
+  görsel (67 test). `cargo deny check` yalnızca tabandan gelen `serde_json` (RUSTSEC-2026-0649,
+  RUSTSEC-2026-0650) ve yanked `pin-project-lite` uyarılarını verir; bu plan bağımlılık
+  eklemedi, `Cargo.lock` değişmedi.
 
 - [ ] **[insan]** §1.2'nin üç yayı basılı bir kaynakla karşılaştırılır.
 - [ ] **[insan]** §2.2'nin dokuz satırı basılı bir kaynakla hücre hücre karşılaştırılır.
 - [ ] **[insan]** §3.2'nin yirmi sekiz satırı basılı bir kaynakla karşılaştırılır; sağ ile solun
   yönü (§3.3) karara bağlanır.
+- [ ] **[insan]** Panel gerçek uygulamada bir deneme danışanıyla açılır: ızgara dar ve geniş
+  panoda okunur durur, geçiş anı değişince yerleşim yerinde güncellenir, seçili grahanın vedha
+  işaretleri doğru hücrelerdedir.
+- [ ] **[insan]** Ekran okuyucuyla: ızgara kutusu başlığıyla duyurulur, hücreler içeriğini ve
+  üzerindeki grahaları sözle söyler, vedha işareti renk görülmeden de anlaşılır.
 - [ ] **[insan]** Denetim boyunca terminalde (Rust ve Vite çıktısı) danışan adı, doğum verisi,
   koordinat, yer ya da dosya yolu görünmez.
 

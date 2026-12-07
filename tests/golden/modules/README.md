@@ -151,4 +151,15 @@ gerçek motorla çapraz denetim (gün panchangı ve olay aramasıyla) `app/src-t
 dosyasındadır. Okuma kuralları (gün tanımı, gün doğumu olmayan gün, olayın günü), sahibin kararını
 bekleyen noktalar, denetim maddeleri ve gözden geçirme kaydı `calendar/REVIEW.md`'dedir.
 
+Sarvatobhadra chakra (yol haritası §4.15, Plan 31) da bu dizinde JSON örneği taşımaz:
+`sarvatobhadra/` klasöründe yalnızca `REVIEW.md` vardır ve hiçbir test bu klasörü yüklemez. El
+örnekleri modülün birim testleridir (`crates/jyotish-core/src/sarvatobhadra/` içindeki
+`mod tests`, sahte gökyüzüyle); gerçek motorla çapraz denetim
+`app/src-tauri/tests/sarvatobhadra.rs` dosyasındadır ve bu test arayüz fikstürünü de üretir
+(`app/ui/test/fixtures/sarvatobhadra.json`). Izgaranın 81 hücresi, 28'li bölümün sınırları ve
+28 × 3 vedha hedefi bellekten yazılmış tablolardır: her biri ikinci bir yazımla (kuşak kuralı,
+bakış döndürmesi) karşılaştırılır, hücre hücre `sarvatobhadra/REVIEW.md`'de listelenir ve sahip
+basılı kaynakla onaylayana dek panel "doğrulanmamış tablo" notunu taşır. Okuma kuralları,
+sahibin kararını bekleyen noktalar, denetim maddeleri ve gözden geçirme kaydı da oradadır.
+
 Sonraki alt projeler kendi klasörünü ve `expected` yapısını ekler.
