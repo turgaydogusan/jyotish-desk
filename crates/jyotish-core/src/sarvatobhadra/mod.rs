@@ -25,6 +25,6 @@ pub use grid::{
 };
 pub use nakshatra28::{nakshatra28, ABHIJIT_NUMBER, NAKSHATRA28_BOUNDS};
 pub use vedha::{
-    sbc_side, vedha_of, vedha_targets, SbcSide, VedhaDirection, VedhaHit, VedhaTargets,
+    sbc_side, vedha_of, vedha_targets, SbcSide, VedhaDirection, VedhaHit, VedhaSide, VedhaTargets,
     SARVATOBHADRA_METHOD,
 };

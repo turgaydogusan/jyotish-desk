@@ -42,9 +42,9 @@ pub struct SbcVedha {
     pub graha: Graha,
     /// Grahanın durduğu 28'li nakshatra.
     pub from: u8,
-    /// Karşı, sağ, sol sırasında; yan hedefi olmayan nakshatrada kısalır.
+    /// Karşı, sağ, sol sırasında üçü birden.
     pub hits: Vec<VedhaHit>,
-    /// Vurulan hücrelerdeki doğum grahaları, `Graha::ALL` sırasında.
+    /// Vurulan nakshatra hücrelerindeki doğum grahaları, `Graha::ALL` sırasında.
     pub natal_hit: Vec<Graha>,
 }
 
@@ -57,7 +57,7 @@ pub struct Sarvatobhadra {
     /// Geçiş anı verildiyse dokuz geçiş grahası, `Graha::ALL` sırasında.
     pub transit: Option<Vec<SbcPlacement>>,
     pub transit_jd_ut: Option<f64>,
-    /// Geçiş grahalarının vedhaları; düğümler vedha vermez (D15).
+    /// Geçiş grahalarının vedhaları; düğümler de verir.
     pub vedha: Vec<SbcVedha>,
     /// Doğum saati bilinmiyor.
     pub approximate: bool,
@@ -95,10 +95,10 @@ pub fn sarvatobhadra(
     let vedha = transit_placements
         .iter()
         .flatten()
-        // Düğümler vedha vermez (D15); vedhayı yalnızca geçiş grahaları verir (D16).
-        .filter(|p| !matches!(p.graha, Graha::Rahu | Graha::Ketu))
+        // Vedhayı yalnızca geçiş grahaları verir (D16); düğümler de verir ve her graha üçünü
+        // birden verir. Vurulan doğum grahaları yolun değil, hedeflerin nakshatralarındandır.
         .map(|p| {
-            let hits = vedha_of(p.nakshatra, p.retrograde);
+            let hits = vedha_of(p.nakshatra);
             let natal_hit = natal
                 .iter()
                 .filter(|n| hits.iter().any(|h| h.nakshatra == n.nakshatra))
@@ -225,7 +225,7 @@ mod tests {
         assert_eq!(got.transit_jd_ut, None);
         assert!(got.vedha.is_empty());
         assert!(!got.approximate);
-        assert_eq!(got.method, "sarvatobhadra.grid_v1");
+        assert_eq!(got.method, "sarvatobhadra.grid_v2");
 
         // Abhijit'te duran graha: tropikal 302° → sidereal 278°, 276°40′ ile 280°53′20″
         // arasında. 27'li bölüm Uttara Ashadha'nın 4. padasını verir; 28'li bölümde pada yoktur.
@@ -239,7 +239,7 @@ mod tests {
     }
 
     #[test]
-    fn only_transit_grahas_give_vedha_and_the_nodes_give_none() {
+    fn every_transit_graha_gives_three_vedhas_and_the_nodes_give_them_too() {
         let mut eph = FakeEph::default();
         let got = compute_sarvatobhadra(
             &mut eph,
@@ -274,69 +274,122 @@ mod tests {
             ],
             [28, 16, 14, 1, 17, 3, 21, 8, 21]
         );
-        // Vedhayı yalnızca geçiş grahaları verir; düğümler vermez (D15, D16).
+        // Vedhayı yalnızca geçiş grahaları verir (D16); dokuzu da verir, düğümler dahil.
         let givers: Vec<Graha> = got.vedha.iter().map(|v| v.graha).collect();
-        assert_eq!(
-            givers,
-            [Sun, Moon, Mars, Mercury, Jupiter, Venus, Saturn].to_vec()
-        );
+        assert_eq!(givers, Graha::ALL.to_vec());
         for v in &got.vedha {
             assert_eq!(v.from, at(v.graha), "{:?}", v.graha);
+            assert_eq!(v.hits.len(), 3, "{:?}", v.graha);
         }
-        // Düz giden graha bir hücreyi vurur; Jüpiter'in hızı −0,1'dir, yani retrodur.
+        // Ay Vishakha'dadır (16) ve düz gider: karşısı Dhanishta (24), sağı Krittika (3),
+        // solu Anuradha'dır (17). Sağ köşegeni altı iç hücreden geçer, sol köşegeni
+        // tek adımdır: Vishakha güney kenarının ucundadır.
         let moon = &got.vedha[1];
         assert_eq!(moon.graha, Moon);
-        assert_eq!(moon.hits.len(), 1);
-        // Vishakha'nın (16) karşısı Dhanishta'dır (24); sol hedefi yoktur.
+        assert!(!transit[1].retrograde);
         assert_eq!(
-            moon.hits[0],
-            VedhaHit {
-                direction: VedhaDirection::Front,
-                nakshatra: 24,
-            }
-        );
-        let jupiter = got
-            .vedha
-            .iter()
-            .find(|v| v.graha == Jupiter)
-            .expect("Jüpiter");
-        // Anuradha (17) batı kenarındadır: karşısı Ashlesha (9), sağ hedefi yoktur, solu
-        // Pushya'dır (8).
-        assert_eq!(
-            jupiter.hits,
+            moon.hits,
             vec![
                 VedhaHit {
                     direction: VedhaDirection::Front,
-                    nakshatra: 9,
+                    nakshatra: 24,
+                    path: Vec::new(),
+                },
+                VedhaHit {
+                    direction: VedhaDirection::Right,
+                    nakshatra: 3,
+                    path: vec![
+                        SbcCellRef { row: 7, col: 8 },
+                        SbcCellRef { row: 6, col: 7 },
+                        SbcCellRef { row: 5, col: 6 },
+                        SbcCellRef { row: 4, col: 5 },
+                        SbcCellRef { row: 3, col: 4 },
+                        SbcCellRef { row: 2, col: 3 },
+                    ],
                 },
                 VedhaHit {
                     direction: VedhaDirection::Left,
-                    nakshatra: 8,
+                    nakshatra: 17,
+                    path: Vec::new(),
                 },
             ]
         );
-        // Doğum Rahu'su Pushya'dadır: vurulan doğum grahası odur.
-        assert_eq!(jupiter.natal_hit, vec![Rahu]);
+        let of = |g: Graha| {
+            got.vedha
+                .iter()
+                .find(|v| v.graha == g)
+                .unwrap_or_else(|| panic!("{g:?}"))
+        };
+        // Anuradha (17) batı kenarındadır: karşısı Ashlesha (9), sağı Vishakha (16), solu
+        // Bharani'dir (2). Doğum Venüs'ü Bharani'dedir, öteki iki hücre boştur.
+        let jupiter = of(Jupiter);
+        assert_eq!(
+            jupiter
+                .hits
+                .iter()
+                .map(|h| (h.direction, h.nakshatra))
+                .collect::<Vec<(VedhaDirection, u8)>>(),
+            [
+                (VedhaDirection::Front, 9),
+                (VedhaDirection::Right, 16),
+                (VedhaDirection::Left, 2)
+            ]
+        );
+        assert_eq!(jupiter.natal_hit, vec![Venus]);
+        // Ortalama düğüm her zaman geri gider; işareti raporda durur ama vedhayı değiştirmez:
+        // Rahu Pushya'dan (8) karşıya Jyeshtha'yı (18), sağa Shatabhisha'yı (25), sola
+        // Purva Phalguni'yi (11) vurur.
+        let rahu_place = transit.iter().find(|p| p.graha == Rahu).expect("Rahu");
+        assert!(rahu_place.retrograde);
+        assert_eq!(
+            of(Rahu)
+                .hits
+                .iter()
+                .map(|h| (h.direction, h.nakshatra))
+                .collect::<Vec<(VedhaDirection, u8)>>(),
+            [
+                (VedhaDirection::Front, 18),
+                (VedhaDirection::Right, 25),
+                (VedhaDirection::Left, 11)
+            ]
+        );
+        // Ketu Uttara Ashadha'dadır (21): karşısı Mrigashira (5), sağı Uttara Phalguni (12),
+        // solu Purva Bhadrapada'dır (26).
+        assert_eq!(
+            of(Ketu)
+                .hits
+                .iter()
+                .map(|h| (h.direction, h.nakshatra))
+                .collect::<Vec<(VedhaDirection, u8)>>(),
+            [
+                (VedhaDirection::Front, 5),
+                (VedhaDirection::Right, 12),
+                (VedhaDirection::Left, 26)
+            ]
+        );
     }
 
     #[test]
-    fn a_retrograde_transit_graha_hits_three_cells_and_names_the_natal_grahas_in_them() {
+    fn a_transit_graha_walks_both_diagonals_and_names_the_natal_grahas_it_strikes() {
         // Jüpiter tropikal 69° → sidereal 45°, Rohini (4; 40°–53°20′), hızı −0,1: retro.
-        // Satürn tropikal 309° → sidereal 285°, Shravana (23; 280°53′20″–293°20′).
-        // Rohini doğu kenarındadır: karşısı Abhijit (22), sağı Shravana (23), solu Uttara
-        // Ashadha (21). Doğum Satürn'ü Shravana'da, doğum Ketu'su (sidereal 276°) Uttara
-        // Ashadha'dadır: ikisi de vurulur, Abhijit boştur.
-        let mut eph =
-            FakeEph::default()
-                .with(Body::Jupiter, 69.0, -0.1)
-                .with(Body::Saturn, 309.0, 0.05);
+        // Merkür tropikal 28° → sidereal 4°, Ashwini (1). Satürn tropikal 214° → sidereal
+        // 190°, Swati (15), hızı artı: düz gider.
+        // Rohini doğu kenarındadır: karşısı Abhijit (22), sağ köşegeni "u" ünlüsünden geçip
+        // Ashwini'ye (1), sol köşegeni beş iç hücreden geçip Swati'ye (15) varır. Geçiş anı
+        // doğum anıdır: doğum Merkür'ü Ashwini'de, doğum Satürn'ü Swati'dedir, Abhijit boştur.
+        let mut eph = FakeEph::default()
+            .with(Body::Jupiter, 69.0, -0.1)
+            .with(Body::Mercury, 28.0, 1.0)
+            .with(Body::Saturn, 214.0, 0.05);
         let got = compute_sarvatobhadra(&mut eph, &input(CalcSettings::default(), true), Some(JD))
             .expect("rapor");
-        let jupiter = got
-            .vedha
-            .iter()
-            .find(|v| v.graha == Jupiter)
-            .expect("Jüpiter");
+        let of = |g: Graha| {
+            got.vedha
+                .iter()
+                .find(|v| v.graha == g)
+                .unwrap_or_else(|| panic!("{g:?}"))
+        };
+        let jupiter = of(Jupiter);
         assert_eq!(jupiter.from, 4);
         assert_eq!(
             jupiter.hits,
@@ -344,29 +397,55 @@ mod tests {
                 VedhaHit {
                     direction: VedhaDirection::Front,
                     nakshatra: 22,
+                    path: Vec::new(),
                 },
                 VedhaHit {
                     direction: VedhaDirection::Right,
-                    nakshatra: 23,
+                    nakshatra: 1,
+                    path: vec![SbcCellRef { row: 2, col: 2 }],
                 },
                 VedhaHit {
                     direction: VedhaDirection::Left,
-                    nakshatra: 21,
+                    nakshatra: 15,
+                    path: vec![
+                        SbcCellRef { row: 2, col: 4 },
+                        SbcCellRef { row: 3, col: 5 },
+                        SbcCellRef { row: 4, col: 6 },
+                        SbcCellRef { row: 5, col: 7 },
+                        SbcCellRef { row: 6, col: 8 },
+                    ],
                 },
             ]
         );
-        // `Graha::ALL` sırasında: Satürn Ketu'dan öncedir.
-        assert_eq!(jupiter.natal_hit, vec![Saturn, Ketu]);
-        // Düz giden Satürn aynı anda yalnızca karşısını vurur ve kimseyi bulmaz: Shravana'nın
-        // (23) karşısı Krittika'dır (3).
-        let saturn = got
-            .vedha
-            .iter()
-            .find(|v| v.graha == Saturn)
-            .expect("Satürn");
-        assert_eq!(saturn.hits.len(), 1);
-        assert_eq!(saturn.hits[0].nakshatra, 3);
-        assert!(saturn.natal_hit.is_empty());
+        // `Graha::ALL` sırasında: Merkür Satürn'den öncedir. Yoldaki iç hücreler doğum
+        // grahası saymaz: vurulan grahalar yalnızca hedef nakshatralardandır.
+        assert_eq!(jupiter.natal_hit, vec![Mercury, Saturn]);
+        // Düz giden Satürn de üçünü verir: Swati'den (15) karşıya Shatabhisha (25), sağa
+        // Rohini (4), sola Jyeshtha (18). Rohini'de doğum Jüpiter'i durur.
+        let saturn = of(Saturn);
+        assert_eq!(saturn.from, 15);
+        assert!(
+            !got.transit
+                .as_ref()
+                .expect("geçiş")
+                .iter()
+                .find(|p| p.graha == Saturn)
+                .expect("Satürn")
+                .retrograde
+        );
+        assert_eq!(
+            saturn
+                .hits
+                .iter()
+                .map(|h| (h.direction, h.nakshatra))
+                .collect::<Vec<(VedhaDirection, u8)>>(),
+            [
+                (VedhaDirection::Front, 25),
+                (VedhaDirection::Right, 4),
+                (VedhaDirection::Left, 18)
+            ]
+        );
+        assert_eq!(saturn.natal_hit, vec![Jupiter]);
     }
 
     #[test]
