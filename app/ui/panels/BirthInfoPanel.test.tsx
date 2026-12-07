@@ -37,6 +37,18 @@ test("shows the stored birth data and the moment Rust resolved", () => {
   expect(screen.getByText("Uyarı yok.")).toBeInTheDocument();
 });
 
+test.each([
+  ["21:17:23.123456789", "21:17:23.123"],
+  ["21:17:00.000000000", "21:17"],
+  ["21:17:05.500000000", "21:17:05.5"],
+  ["17:30:00", "17:30"],
+])("displays stored time %s as %s", (storedTime, displayedTime) => {
+  const o = fixture().opened;
+  o.chart_record.birth.time = storedTime;
+  renderInfo(o);
+  expect(value("Saat")).toBe(displayedTime);
+});
+
 test("an unknown time says so and its warning is explained in text, not only in a badge", () => {
   const o = unknownTimeOpened();
   o.chart.meta.warnings = ["LowPrecision"];

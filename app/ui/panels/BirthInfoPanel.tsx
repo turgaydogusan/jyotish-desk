@@ -16,10 +16,14 @@ function tzText(t: TFunction, tz: TzChoice): string {
   return formatFixedOffset(tz.Fixed ?? 0);
 }
 
-/** "17:30:00" → "17:30"; sıfırdan farklı saniye ve kesir korunur. */
+/** "17:30:00" → "17:30"; kesir en çok üç basamakla gösterilir. */
 function timeText(t: TFunction, b: BirthData): string {
   if (b.time_certainty === "Unknown" || b.time === null) return t("birth.certaintyUnknown");
-  return b.time.replace(/^(\d{2}:\d{2}):00(\.0+)?$/, "$1");
+  const truncated = b.time.replace(/\.(\d{1,3})\d*$/, (_match, digits: string) => {
+    const fraction = digits.replace(/0+$/, "");
+    return fraction === "" ? "" : `.${fraction}`;
+  });
+  return truncated.replace(/:00$/, "");
 }
 
 function placeText(t: TFunction, b: BirthData): string {
