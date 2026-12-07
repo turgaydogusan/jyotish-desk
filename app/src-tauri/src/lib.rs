@@ -38,9 +38,11 @@ pub fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
         // türetmez (C4). Harfler üç dilde aynıdır (K11).
         .constant("SARVATOBHADRA_GRID", jyotish_core::SARVATOBHADRA_GRID)
         .constant("SBC_VOWELS", jyotish_core::SBC_VOWELS)
+        .constant("SBC_CONSONANTS", jyotish_core::SBC_CONSONANTS)
+        // Tithi gruplarının günleri, `TithiGroup::ALL` sırasında.
         .constant(
-            "SBC_SOUND_CLASS_LETTERS",
-            jyotish_core::SbcSoundClass::ALL.map(|c| c.letters()),
+            "SBC_TITHI_DAYS",
+            jyotish_core::TithiGroup::ALL.map(jyotish_core::sbc_tithi_days),
         )
         .commands(tauri_specta::collect_commands![
             commands::engine_status,

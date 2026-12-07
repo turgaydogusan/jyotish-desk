@@ -1,14 +1,16 @@
 //! Sarvatobhadra ızgarası: 9 × 9 = 81 hücre (yol haritası §4.15 (a), (d)).
 //!
 //! Satır 1 üstte doğu, sütun 9 sağda güney, satır 9 altta batı, sütun 1 solda kuzeydir. Hücreler
-//! iç içe dört halka ile ortadan oluşur: 32 (28 nakshatra + 4 ara yön), 24 (12 burç ile 7 vara ve
-//! 5 tithi grubu dönüşümlü), 16 ünlü, 8 ses sınıfı, 1 orta. Dış halka Krittika'dan saat yönünde
-//! yürür.
+//! iç içe dört kuşak ile ortadan oluşur. Her kuşağın dört köşesinde bir ünlü durur (hepsi birlikte
+//! on altı ünlü); kenarlarında dıştan içe 28 nakshatra, 20 ad harfi (ünsüz), 12 burç ve dört tithi
+//! grubu yürür; ortada beşinci tithi grubu (Purna) durur: 28 + 16 + 20 + 12 + 5 = 81. Her kuşak
+//! kendi kuzeydoğu köşesinden saat yönünde yürür; dış kuşağın nakshatraları Krittika'dan başlar.
+//! Tithi grubu hücresi günlerini de taşır (`sbc_tithi_days`).
 //!
-//! Tablo sabittir ve elle yazılmıştır; halka kuralı ve hücre sayımı testte yaşar (ikinci yazım).
-//! Hücrelerin tamamı sahibin basılı kaynak onayını bekler (Y4):
-//! `tests/golden/modules/sarvatobhadra/REVIEW.md`. Harfler üç dilde aynı yazılır (K11): burada
-//! Latin harfli IAST yazımı durur, arayüz bunu çevirmez.
+//! Tablo sabittir ve elle yazılmıştır; kuşak kuralı ve hücre sayımı testte yaşar (ikinci yazım).
+//! Yerleşim sahibin yetki verdiği oturumun kararıdır (grid v2) ve basılı kaynakla denetlenmedi
+//! (Y4): `tests/golden/modules/sarvatobhadra/REVIEW.md`. Harfler üç dilde aynı yazılır (K11):
+//! burada Latin harfli IAST yazımı durur, arayüz bunu çevirmez.
 
 use serde::{Deserialize, Serialize};
 
@@ -16,7 +18,8 @@ use crate::muhurta::TithiGroup;
 use crate::panchang::Vara;
 use crate::zodiac::Sign;
 
-/// Izgaranın dört köşesindeki ara yönler.
+/// Kuşak köşelerindeki ara yönler; köşe hücresi bir ünlü taşır, yön adı hücrenin ikinci
+/// bilgisidir (`sbc_corner`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[cfg_attr(feature = "specta", derive(specta::Type))]
 pub enum SbcCorner {
@@ -30,54 +33,14 @@ pub enum SbcCorner {
     Vayu,
 }
 
-/// Sekiz ses sınıfı (varga); adı başındaki harften gelir.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
-#[cfg_attr(feature = "specta", derive(specta::Type))]
-pub enum SbcSoundClass {
-    /// On altı ünlü.
-    AVarga,
-    KaVarga,
-    CaVarga,
-    /// Damak ardı (ṭa) dizisi.
-    TtaVarga,
-    /// Diş (ta) dizisi.
-    TaVarga,
-    PaVarga,
-    YaVarga,
-    ShaVarga,
-}
-
-impl SbcSoundClass {
-    /// Dördüncü halkanın saat yönündeki sırası.
-    pub const ALL: [SbcSoundClass; 8] = [
-        SbcSoundClass::AVarga,
-        SbcSoundClass::KaVarga,
-        SbcSoundClass::CaVarga,
-        SbcSoundClass::TtaVarga,
-        SbcSoundClass::TaVarga,
-        SbcSoundClass::PaVarga,
-        SbcSoundClass::YaVarga,
-        SbcSoundClass::ShaVarga,
+impl SbcCorner {
+    /// Kuşağın köşeleri saat yönünde: kuzeydoğudan başlar.
+    pub const ALL: [SbcCorner; 4] = [
+        SbcCorner::Ishana,
+        SbcCorner::Agni,
+        SbcCorner::Nairrita,
+        SbcCorner::Vayu,
     ];
-
-    /// Sınıfın başındaki harf (IAST).
-    pub fn head(self) -> &'static str {
-        self.letters()[0]
-    }
-
-    /// Sınıfın harfleri (IAST), klasik sırada.
-    pub fn letters(self) -> &'static [&'static str] {
-        match self {
-            SbcSoundClass::AVarga => &SBC_VOWELS,
-            SbcSoundClass::KaVarga => &["ka", "kha", "ga", "gha", "ṅa"],
-            SbcSoundClass::CaVarga => &["ca", "cha", "ja", "jha", "ña"],
-            SbcSoundClass::TtaVarga => &["ṭa", "ṭha", "ḍa", "ḍha", "ṇa"],
-            SbcSoundClass::TaVarga => &["ta", "tha", "da", "dha", "na"],
-            SbcSoundClass::PaVarga => &["pa", "pha", "ba", "bha", "ma"],
-            SbcSoundClass::YaVarga => &["ya", "ra", "la", "va"],
-            SbcSoundClass::ShaVarga => &["śa", "ṣa", "sa", "ha"],
-        }
-    }
 }
 
 /// Bir hücrenin içeriği.
@@ -88,13 +51,12 @@ pub enum SbcContent {
     /// 28'li bölümün numarası, 1..=28.
     Nakshatra(u8),
     Rasi(Sign),
-    Vara(Vara),
+    /// Tithi grubu; hücrenin günleri `sbc_tithi_days`tedir.
     Tithi(TithiGroup),
     /// Ünlünün `SBC_VOWELS` içindeki sırası, 0..=15.
     Vowel(u8),
-    SoundClass(SbcSoundClass),
-    Direction(SbcCorner),
-    Center,
+    /// Ad harfinin (ünsüz) `SBC_CONSONANTS` içindeki sırası, 0..=19.
+    Consonant(u8),
 }
 
 /// Izgara hücresinin yeri; satır ve sütun 1'den başlar.
@@ -105,25 +67,43 @@ pub struct SbcCellRef {
     pub col: u8,
 }
 
-/// On altı ünlü, üçüncü halkanın saat yönündeki sırası.
+/// On altı ünlü: 0–3 birinci kuşağın, 4–7 ikincinin, 8–11 üçüncünün, 12–15 dördüncünün
+/// köşeleridir; her dördü kuzeydoğudan saat yönünde.
 pub const SBC_VOWELS: [&str; 16] = [
     "a", "ā", "i", "ī", "u", "ū", "ṛ", "ṝ", "ḷ", "ḹ", "e", "ai", "o", "au", "aṃ", "aḥ",
 ];
+
+/// Yirmi ad harfi (ünsüz), ikinci kuşağın doğu kenarından saat yönünde.
+pub const SBC_CONSONANTS: [&str; 20] = [
+    "a", "va", "ka", "ha", "ḍa", "ma", "ṭa", "pa", "ra", "ta", "na", "ya", "bha", "ja", "kha",
+    "ga", "sa", "da", "ca", "la",
+];
+
+/// Tithi grubunun günleri; yedi vara beş gruba bölünür.
+pub fn sbc_tithi_days(group: TithiGroup) -> &'static [Vara] {
+    match group {
+        TithiGroup::Nanda => &[Vara::Sunday, Vara::Tuesday],
+        TithiGroup::Bhadra => &[Vara::Monday, Vara::Wednesday],
+        TithiGroup::Jaya => &[Vara::Thursday],
+        TithiGroup::Rikta => &[Vara::Friday],
+        TithiGroup::Purna => &[Vara::Saturday],
+    }
+}
 
 const fn vowel(i: u8) -> SbcContent {
     SbcContent::Vowel(i)
 }
 
-const fn sound(i: usize) -> SbcContent {
-    SbcContent::SoundClass(SbcSoundClass::ALL[i])
+const fn consonant(i: u8) -> SbcContent {
+    SbcContent::Consonant(i)
 }
 
 /// Izgaranın 81 hücresi; `[satır][sütun]`, ikisi de 0'dan sayar.
 pub const SARVATOBHADRA_GRID: [[SbcContent; 9]; 9] = {
-    use SbcContent::{Center, Direction, Nakshatra, Rasi, Tithi};
+    use SbcContent::{Nakshatra, Rasi, Tithi};
     [
         [
-            Direction(SbcCorner::Ishana),
+            vowel(0),
             Nakshatra(3),
             Nakshatra(4),
             Nakshatra(5),
@@ -131,87 +111,87 @@ pub const SARVATOBHADRA_GRID: [[SbcContent; 9]; 9] = {
             Nakshatra(7),
             Nakshatra(8),
             Nakshatra(9),
-            Direction(SbcCorner::Agni),
+            vowel(1),
         ],
         [
             Nakshatra(2),
-            Rasi(Sign::Aries),
-            SbcContent::Vara(Vara::Sunday),
-            Rasi(Sign::Taurus),
-            SbcContent::Vara(Vara::Monday),
-            Rasi(Sign::Gemini),
-            SbcContent::Vara(Vara::Tuesday),
-            Rasi(Sign::Cancer),
+            vowel(4),
+            consonant(0),
+            consonant(1),
+            consonant(2),
+            consonant(3),
+            consonant(4),
+            vowel(5),
             Nakshatra(10),
         ],
         [
             Nakshatra(1),
-            Tithi(TithiGroup::Purna),
-            vowel(0),
-            vowel(1),
-            vowel(2),
-            vowel(3),
-            vowel(4),
-            SbcContent::Vara(Vara::Wednesday),
+            consonant(19),
+            vowel(8),
+            Rasi(Sign::Taurus),
+            Rasi(Sign::Gemini),
+            Rasi(Sign::Cancer),
+            vowel(9),
+            consonant(5),
             Nakshatra(11),
         ],
         [
             Nakshatra(28),
-            Rasi(Sign::Pisces),
-            vowel(15),
-            sound(0),
-            sound(1),
-            sound(2),
-            vowel(5),
+            consonant(18),
+            Rasi(Sign::Aries),
+            vowel(12),
+            Tithi(TithiGroup::Nanda),
+            vowel(13),
             Rasi(Sign::Leo),
+            consonant(6),
             Nakshatra(12),
         ],
         [
             Nakshatra(27),
+            consonant(17),
+            Rasi(Sign::Pisces),
             Tithi(TithiGroup::Rikta),
-            vowel(14),
-            sound(7),
-            Center,
-            sound(3),
-            vowel(6),
-            SbcContent::Vara(Vara::Thursday),
+            Tithi(TithiGroup::Purna),
+            Tithi(TithiGroup::Bhadra),
+            Rasi(Sign::Virgo),
+            consonant(7),
             Nakshatra(13),
         ],
         [
             Nakshatra(26),
+            consonant(16),
             Rasi(Sign::Aquarius),
-            vowel(13),
-            sound(6),
-            sound(5),
-            sound(4),
-            vowel(7),
-            Rasi(Sign::Virgo),
+            vowel(15),
+            Tithi(TithiGroup::Jaya),
+            vowel(14),
+            Rasi(Sign::Libra),
+            consonant(8),
             Nakshatra(14),
         ],
         [
             Nakshatra(25),
-            Tithi(TithiGroup::Jaya),
-            vowel(12),
+            consonant(15),
             vowel(11),
+            Rasi(Sign::Capricorn),
+            Rasi(Sign::Sagittarius),
+            Rasi(Sign::Scorpio),
             vowel(10),
-            vowel(9),
-            vowel(8),
-            SbcContent::Vara(Vara::Friday),
+            consonant(9),
             Nakshatra(15),
         ],
         [
             Nakshatra(24),
-            Rasi(Sign::Capricorn),
-            Tithi(TithiGroup::Bhadra),
-            Rasi(Sign::Sagittarius),
-            Tithi(TithiGroup::Nanda),
-            Rasi(Sign::Scorpio),
-            SbcContent::Vara(Vara::Saturday),
-            Rasi(Sign::Libra),
+            vowel(7),
+            consonant(14),
+            consonant(13),
+            consonant(12),
+            consonant(11),
+            consonant(10),
+            vowel(6),
             Nakshatra(16),
         ],
         [
-            Direction(SbcCorner::Vayu),
+            vowel(3),
             Nakshatra(23),
             Nakshatra(22),
             Nakshatra(21),
@@ -219,7 +199,7 @@ pub const SARVATOBHADRA_GRID: [[SbcContent; 9]; 9] = {
             Nakshatra(19),
             Nakshatra(18),
             Nakshatra(17),
-            Direction(SbcCorner::Nairrita),
+            vowel(2),
         ],
     ]
 };
@@ -232,7 +212,25 @@ pub fn sbc_content(cell: SbcCellRef) -> Option<&'static SbcContent> {
     Some(&SARVATOBHADRA_GRID[usize::from(cell.row) - 1][usize::from(cell.col) - 1])
 }
 
-/// 28'li nakshatranın dış halkadaki hücresi; `n` 1..=28 dışındaysa `None`.
+/// Hücre bir kuşağın köşesindeyse ara yönü; değilse (orta hücre de) `None`.
+pub fn sbc_corner(cell: SbcCellRef) -> Option<SbcCorner> {
+    if !(1..=9).contains(&cell.row) || !(1..=9).contains(&cell.col) {
+        return None;
+    }
+    // Hücrenin kuşağı: kenara olan en kısa uzaklık, 1 dıştan sayar.
+    let ring = |x: u8| x.min(10 - x);
+    if ring(cell.row) != ring(cell.col) || ring(cell.row) == 5 {
+        return None;
+    }
+    Some(match (cell.row < 5, cell.col < 5) {
+        (true, true) => SbcCorner::Ishana,
+        (true, false) => SbcCorner::Agni,
+        (false, false) => SbcCorner::Nairrita,
+        (false, true) => SbcCorner::Vayu,
+    })
+}
+
+/// 28'li nakshatranın dış kuşaktaki hücresi; `n` 1..=28 dışındaysa `None`.
 pub fn sbc_cell_of_nakshatra(n: u8) -> Option<SbcCellRef> {
     if !(1..=28).contains(&n) {
         return None;
@@ -286,10 +284,10 @@ pub(crate) mod tests {
         "Revati",
     ];
 
-    /// Tablo 2'nin elle yazımı: satır 1 üstte (doğu), sütun 1 solda (kuzey).
+    /// Tablo 2'nin elle yazımı (REVIEW §2.9): satır 1 üstte (doğu), sütun 1 solda (kuzey).
     const HAND_WRITTEN: [[&str; 9]; 9] = [
         [
-            "K:Ishana",
+            "U:a",
             "Krittika",
             "Rohini",
             "Mrigashira",
@@ -297,87 +295,79 @@ pub(crate) mod tests {
             "Punarvasu",
             "Pushya",
             "Ashlesha",
-            "K:Agni",
+            "U:ā",
         ],
         [
-            "Bharani",
-            "R:Aries",
-            "V:Sunday",
-            "R:Taurus",
-            "V:Monday",
-            "R:Gemini",
-            "V:Tuesday",
-            "R:Cancer",
-            "Magha",
+            "Bharani", "U:u", "H:a", "H:va", "H:ka", "H:ha", "H:ḍa", "U:ū", "Magha",
         ],
         [
             "Ashwini",
-            "T:Purna",
-            "U:a",
-            "U:ā",
-            "U:i",
-            "U:ī",
-            "U:u",
-            "V:Wednesday",
+            "H:la",
+            "U:ḷ",
+            "R:Taurus",
+            "R:Gemini",
+            "R:Cancer",
+            "U:ḹ",
+            "H:ma",
             "Purva Phalguni",
         ],
         [
             "Revati",
-            "R:Pisces",
-            "U:aḥ",
-            "S:a",
-            "S:ka",
-            "S:ca",
-            "U:ū",
+            "H:ca",
+            "R:Aries",
+            "U:o",
+            "T:Nanda",
+            "U:au",
             "R:Leo",
+            "H:ṭa",
             "Uttara Phalguni",
         ],
         [
             "Uttara Bhadrapada",
+            "H:da",
+            "R:Pisces",
             "T:Rikta",
-            "U:aṃ",
-            "S:śa",
-            ".",
-            "S:ṭa",
-            "U:ṛ",
-            "V:Thursday",
+            "T:Purna",
+            "T:Bhadra",
+            "R:Virgo",
+            "H:pa",
             "Hasta",
         ],
         [
             "Purva Bhadrapada",
+            "H:sa",
             "R:Aquarius",
-            "U:au",
-            "S:ya",
-            "S:pa",
-            "S:ta",
-            "U:ṝ",
-            "R:Virgo",
+            "U:aḥ",
+            "T:Jaya",
+            "U:aṃ",
+            "R:Libra",
+            "H:ra",
             "Chitra",
         ],
         [
             "Shatabhisha",
-            "T:Jaya",
-            "U:o",
+            "H:ga",
             "U:ai",
+            "R:Capricorn",
+            "R:Sagittarius",
+            "R:Scorpio",
             "U:e",
-            "U:ḹ",
-            "U:ḷ",
-            "V:Friday",
+            "H:ta",
             "Swati",
         ],
         [
             "Dhanishta",
-            "R:Capricorn",
-            "T:Bhadra",
-            "R:Sagittarius",
-            "T:Nanda",
-            "R:Scorpio",
-            "V:Saturday",
-            "R:Libra",
+            "U:ṝ",
+            "H:kha",
+            "H:ja",
+            "H:bha",
+            "H:ya",
+            "H:na",
+            "U:ṛ",
             "Vishakha",
         ],
         [
-            "K:Vayu",
+            "U:ī",
             "Shravana",
             "Abhijit",
             "Uttara Ashadha",
@@ -385,24 +375,21 @@ pub(crate) mod tests {
             "Mula",
             "Jyeshtha",
             "Anuradha",
-            "K:Nairrita",
+            "U:i",
         ],
     ];
 
-    fn code(content: &SbcContent) -> String {
+    pub(crate) fn code(content: &SbcContent) -> String {
         match content {
             SbcContent::Nakshatra(n) => NAMES28[usize::from(*n) - 1].to_string(),
             SbcContent::Rasi(s) => format!("R:{s:?}"),
-            SbcContent::Vara(v) => format!("V:{v:?}"),
             SbcContent::Tithi(t) => format!("T:{t:?}"),
             SbcContent::Vowel(i) => format!("U:{}", SBC_VOWELS[usize::from(*i)]),
-            SbcContent::SoundClass(c) => format!("S:{}", c.head()),
-            SbcContent::Direction(d) => format!("K:{d:?}"),
-            SbcContent::Center => ".".to_string(),
+            SbcContent::Consonant(i) => format!("H:{}", SBC_CONSONANTS[usize::from(*i)]),
         }
     }
 
-    /// k. halkanın (1 dıştan) hücreleri, sol üst köşeden saat yönünde.
+    /// k. kuşağın (1 dıştan) hücreleri, sol üst köşeden saat yönünde.
     fn ring_cells(k: u8) -> Vec<SbcCellRef> {
         let lo = k;
         let hi = 10 - k;
@@ -425,6 +412,26 @@ pub(crate) mod tests {
         out
     }
 
+    /// k. kuşağın dört köşesi, kuzeydoğudan saat yönünde.
+    fn ring_corners(k: u8) -> [SbcCellRef; 4] {
+        let (lo, hi) = (k, 10 - k);
+        [
+            SbcCellRef { row: lo, col: lo },
+            SbcCellRef { row: lo, col: hi },
+            SbcCellRef { row: hi, col: hi },
+            SbcCellRef { row: hi, col: lo },
+        ]
+    }
+
+    /// k. kuşağın köşesiz hücreleri, kuzeydoğu köşesinden sonra saat yönünde.
+    fn ring_sides(k: u8) -> Vec<SbcCellRef> {
+        let corners = ring_corners(k);
+        ring_cells(k)
+            .into_iter()
+            .filter(|c| !corners.contains(c))
+            .collect()
+    }
+
     fn at(cell: SbcCellRef) -> &'static SbcContent {
         &SARVATOBHADRA_GRID[usize::from(cell.row) - 1][usize::from(cell.col) - 1]
     }
@@ -434,49 +441,45 @@ pub(crate) mod tests {
         let all: Vec<&SbcContent> = SARVATOBHADRA_GRID.iter().flatten().collect();
         assert_eq!(all.len(), 81);
         let count = |f: &dyn Fn(&SbcContent) -> bool| all.iter().filter(|c| f(c)).count();
-        // 28 + 12 + 7 + 5 + 16 + 8 + 4 + 1 = 81.
+        // 28 + 16 + 20 + 12 + 5 = 81.
         assert_eq!(count(&|c| matches!(c, SbcContent::Nakshatra(_))), 28);
-        assert_eq!(count(&|c| matches!(c, SbcContent::Rasi(_))), 12);
-        assert_eq!(count(&|c| matches!(c, SbcContent::Vara(_))), 7);
-        assert_eq!(count(&|c| matches!(c, SbcContent::Tithi(_))), 5);
         assert_eq!(count(&|c| matches!(c, SbcContent::Vowel(_))), 16);
-        assert_eq!(count(&|c| matches!(c, SbcContent::SoundClass(_))), 8);
-        assert_eq!(count(&|c| matches!(c, SbcContent::Direction(_))), 4);
-        assert_eq!(count(&|c| matches!(c, SbcContent::Center)), 1);
+        assert_eq!(count(&|c| matches!(c, SbcContent::Consonant(_))), 20);
+        assert_eq!(count(&|c| matches!(c, SbcContent::Rasi(_))), 12);
+        assert_eq!(count(&|c| matches!(c, SbcContent::Tithi(_))), 5);
         // Her değer tam bir kez.
         for n in 1..=28u8 {
             assert_eq!(count(&|c| *c == SbcContent::Nakshatra(n)), 1, "{n}");
         }
+        for i in 0..16u8 {
+            assert_eq!(count(&|c| *c == SbcContent::Vowel(i)), 1, "{i}");
+        }
+        for i in 0..20u8 {
+            assert_eq!(count(&|c| *c == SbcContent::Consonant(i)), 1, "{i}");
+        }
         for s in Sign::ALL {
             assert_eq!(count(&|c| *c == SbcContent::Rasi(s)), 1, "{s:?}");
-        }
-        for v in Vara::ALL {
-            assert_eq!(count(&|c| *c == SbcContent::Vara(v)), 1, "{v:?}");
         }
         for t in TithiGroup::ALL {
             assert_eq!(count(&|c| *c == SbcContent::Tithi(t)), 1, "{t:?}");
         }
-        for i in 0..16u8 {
-            assert_eq!(count(&|c| *c == SbcContent::Vowel(i)), 1, "{i}");
+        // Ünlüler ile ad harfleri kendi içlerinde yinelemesizdir; "a" ikisinde de vardır ve
+        // ayrı hücrelerde durur (ünlü köşede, ad harfi ikinci kuşağın doğu kenarında).
+        for letters in [&SBC_VOWELS[..], &SBC_CONSONANTS[..]] {
+            let mut sorted = letters.to_vec();
+            sorted.sort_unstable();
+            sorted.dedup();
+            assert_eq!(sorted.len(), letters.len());
         }
-        for s in SbcSoundClass::ALL {
-            assert_eq!(
-                count(&|c| *c == SbcContent::SoundClass(s)),
-                1,
-                "{}",
-                s.head()
-            );
-        }
-        // Ses sınıflarının harfleri: on altı ünlü + otuz üç ünsüz, yinelemesiz.
-        let letters: Vec<&str> = SbcSoundClass::ALL
+        // Beş tithi grubunun günleri yedi varayı tam bir kez verir.
+        let days: Vec<Vara> = TithiGroup::ALL
             .iter()
-            .flat_map(|c| c.letters().iter().copied())
+            .flat_map(|t| sbc_tithi_days(*t).iter().copied())
             .collect();
-        assert_eq!(letters.len(), 16 + 33);
-        let mut sorted = letters.clone();
-        sorted.sort_unstable();
-        sorted.dedup();
-        assert_eq!(sorted.len(), letters.len());
+        assert_eq!(days.len(), 7);
+        for v in Vara::ALL {
+            assert_eq!(days.iter().filter(|d| **d == v).count(), 1, "{v:?}");
+        }
     }
 
     #[test]
@@ -495,22 +498,10 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn the_outer_ring_runs_clockwise_from_krittika_and_leaves_the_corners_to_the_directions() {
-        let ring = ring_cells(1);
-        assert_eq!(ring.len(), 32);
-        // Köşeler saat yönünde: Ishana (kuzeydoğu), Agni (güneydoğu), Nairrita (güneybatı),
-        // Vayu (kuzeybatı); doğu yukarı, güney sağ.
-        let corners = [
-            (SbcCellRef { row: 1, col: 1 }, SbcCorner::Ishana),
-            (SbcCellRef { row: 1, col: 9 }, SbcCorner::Agni),
-            (SbcCellRef { row: 9, col: 9 }, SbcCorner::Nairrita),
-            (SbcCellRef { row: 9, col: 1 }, SbcCorner::Vayu),
-        ];
-        for (cell, dir) in corners {
-            assert_eq!(*at(cell), SbcContent::Direction(dir), "{cell:?}");
-        }
+    fn the_outer_ring_runs_clockwise_from_krittika_and_leaves_the_corners_to_the_vowels() {
+        assert_eq!(ring_cells(1).len(), 32);
         // Köşesiz yirmi sekiz hücre saat yönünde Krittika'dan (3) başlayıp Bharani'de (2) biter.
-        let order: Vec<u8> = ring
+        let order: Vec<u8> = ring_sides(1)
             .iter()
             .filter_map(|c| match at(*c) {
                 SbcContent::Nakshatra(n) => Some(*n),
@@ -522,59 +513,78 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn the_inner_rings_hold_the_signs_the_vowels_and_the_sound_classes_in_order() {
-        // İkinci halka: burç ile (vara, sonra tithi grubu) birbirini izler; 24 hücre.
-        let ring2 = ring_cells(2);
-        assert_eq!(ring2.len(), 24);
-        let codes: Vec<String> = ring2.iter().map(|c| code(at(*c))).collect();
-        for (i, c) in codes.iter().enumerate() {
-            if i % 2 == 0 {
-                assert!(c.starts_with("R:"), "{i}: {c}");
-            } else {
-                assert!(c.starts_with("V:") || c.starts_with("T:"), "{i}: {c}");
+    fn every_ring_corner_holds_its_vowel_and_knows_its_direction() {
+        // Kuşak kuşak dört ünlü: 0–3 birinci, 4–7 ikinci, 8–11 üçüncü, 12–15 dördüncü kuşak;
+        // her dördü Ishana, Agni, Nairrita, Vayu sırasında.
+        for k in 1..=4u8 {
+            for (i, cell) in ring_corners(k).into_iter().enumerate() {
+                let order = u8::try_from(i).expect("dört köşe");
+                assert_eq!(
+                    *at(cell),
+                    SbcContent::Vowel(4 * (k - 1) + order),
+                    "{k}. kuşak {cell:?}"
+                );
+                assert_eq!(sbc_corner(cell), Some(SbcCorner::ALL[i]), "{cell:?}");
+            }
+            // Kenar hücreleri köşe değildir.
+            for cell in ring_sides(k) {
+                assert_eq!(sbc_corner(cell), None, "{cell:?}");
             }
         }
-        let signs: Vec<String> = codes
+        assert_eq!(sbc_corner(SbcCellRef { row: 5, col: 5 }), None);
+        assert_eq!(sbc_corner(SbcCellRef { row: 0, col: 0 }), None);
+        assert_eq!(sbc_corner(SbcCellRef { row: 10, col: 10 }), None);
+    }
+
+    #[test]
+    fn the_inner_rings_hold_the_consonants_the_signs_and_the_tithi_groups_in_order() {
+        // İkinci kuşak: yirmi ad harfi, doğu kenarından (a va ka ha ḍa) saat yönünde.
+        let ring2: Vec<String> = ring_sides(2).iter().map(|c| code(at(*c))).collect();
+        let want2: Vec<String> = SBC_CONSONANTS.iter().map(|c| format!("H:{c}")).collect();
+        assert_eq!(ring2, want2);
+        // Üçüncü kuşak: on iki burç, her kenarda üç; doğu kenarı Boğa'dan başlar.
+        let ring3: Vec<String> = ring_sides(3).iter().map(|c| code(at(*c))).collect();
+        let want3: Vec<String> = Sign::ALL
             .iter()
-            .filter(|c| c.starts_with("R:"))
-            .cloned()
+            .cycle()
+            .skip(1)
+            .take(12)
+            .map(|s| format!("R:{s:?}"))
             .collect();
-        let want_signs: Vec<String> = Sign::ALL.iter().map(|s| format!("R:{s:?}")).collect();
-        assert_eq!(signs, want_signs);
-        let others: Vec<String> = codes
-            .iter()
-            .filter(|c| !c.starts_with("R:"))
-            .cloned()
-            .collect();
-        let want_others: Vec<String> = Vara::ALL
-            .iter()
-            .map(|v| format!("V:{v:?}"))
-            .chain(TithiGroup::ALL.iter().map(|t| format!("T:{t:?}")))
-            .collect();
-        assert_eq!(others, want_others);
-        // Dört hareketli burç (Koç, Yengeç, Terazi, Oğlak) ikinci halkanın köşelerindedir.
-        for cell in [(2, 2), (2, 8), (8, 8), (8, 2)] {
-            let content = at(SbcCellRef {
-                row: cell.0,
-                col: cell.1,
-            });
-            let SbcContent::Rasi(sign) = content else {
-                panic!("{cell:?}: {content:?}")
-            };
-            assert_eq!(sign.index() % 3, 0, "{sign:?}");
-        }
-        // Üçüncü halka on altı ünlü, dördüncü halka sekiz ses sınıfı, orta boş.
-        let ring3: Vec<String> = ring_cells(3).iter().map(|c| code(at(*c))).collect();
-        let want3: Vec<String> = SBC_VOWELS.iter().map(|v| format!("U:{v}")).collect();
         assert_eq!(ring3, want3);
-        let ring4: Vec<String> = ring_cells(4).iter().map(|c| code(at(*c))).collect();
-        let want4: Vec<String> = SbcSoundClass::ALL
+        // Sabit burçlar kenarların başındadır: Boğa doğuda, Aslan güneyde, Akrep batıda,
+        // Kova kuzeyde (hareketli burçlar köşede değil, kenarın ortasındadır).
+        for (i, sign) in [Sign::Taurus, Sign::Leo, Sign::Scorpio, Sign::Aquarius]
+            .into_iter()
+            .enumerate()
+        {
+            assert_eq!(ring3[3 * i], format!("R:{sign:?}"), "{sign:?}");
+        }
+        // Dördüncü kuşak: Nanda doğu, Bhadra güney, Jaya batı, Rikta kuzey; orta Purna.
+        let ring4: Vec<String> = ring_sides(4).iter().map(|c| code(at(*c))).collect();
+        let want4: Vec<String> = TithiGroup::ALL
             .iter()
-            .map(|c| format!("S:{}", c.head()))
+            .take(4)
+            .map(|t| format!("T:{t:?}"))
             .collect();
         assert_eq!(ring4, want4);
-        assert_eq!(ring_cells(5).len(), 1);
-        assert_eq!(*at(SbcCellRef { row: 5, col: 5 }), SbcContent::Center);
+        assert_eq!(
+            *at(SbcCellRef { row: 5, col: 5 }),
+            SbcContent::Tithi(TithiGroup::Purna)
+        );
+        // Günler: Nanda Pazar ile Salı, Bhadra Pazartesi ile Çarşamba, Jaya Perşembe,
+        // Rikta Cuma, Purna Cumartesi.
+        assert_eq!(
+            sbc_tithi_days(TithiGroup::Nanda),
+            [Vara::Sunday, Vara::Tuesday]
+        );
+        assert_eq!(
+            sbc_tithi_days(TithiGroup::Bhadra),
+            [Vara::Monday, Vara::Wednesday]
+        );
+        assert_eq!(sbc_tithi_days(TithiGroup::Jaya), [Vara::Thursday]);
+        assert_eq!(sbc_tithi_days(TithiGroup::Rikta), [Vara::Friday]);
+        assert_eq!(sbc_tithi_days(TithiGroup::Purna), [Vara::Saturday]);
     }
 
     #[test]
