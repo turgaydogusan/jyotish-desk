@@ -43,7 +43,6 @@ jobs:
         with:
           components: rustfmt, clippy
       - uses: Swatinem/rust-cache@v2
-      - run: bash scripts/check-vendor-swisseph.sh
       - run: cargo fmt --all --check
       - run: cargo clippy --workspace --all-targets -- -D warnings
       - run: cargo test --workspace
@@ -66,6 +65,27 @@ jobs:
       - run: cargo fmt --all --check
       - run: cargo clippy -p ephemeris -p atlas -p jyotish-core -p store --all-targets -- -D warnings
       - run: cargo test -p ephemeris -p atlas -p jyotish-core -p store
+
+  vendor-swisseph:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Check vendored Swiss Ephemeris
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [ -z "$BASE" ] || [[ "$BASE" =~ ^0+$ ]] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+            bash scripts/check-vendor-swisseph.sh
+          else
+            changed="$(git diff --name-only "$BASE" HEAD -- crates/ephemeris/vendor scripts/vendor-swisseph.sh scripts/check-vendor-swisseph.sh scripts/patches .github/workflows/ci.yml)"
+            if [ -n "$changed" ]; then
+              bash scripts/check-vendor-swisseph.sh
+            else
+              echo "vendor inputs unchanged, skipped"
+            fi
+          fi
 
   macos-x86_64:
     runs-on: macos-15
