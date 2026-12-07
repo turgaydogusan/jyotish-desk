@@ -1,3 +1,11 @@
+/* MODIFIED FILE - NOT THE ORIGINAL SWISS EPHEMERIS SOURCE.
+ * Modified for jyotish-desk on 2026-12-07, based on Swiss Ephemeris 2.10.03.
+ * Changes: the global solar and lunar eclipse searches take an upper ET bound
+ * (static sol_eclipse_when_glob and lun_eclipse_when; the public swe_* entry
+ * points keep their behaviour), and jyotish_next_eclipse is added.
+ * The exact changes are in scripts/patches/swisseph-eclipse-search.patch.
+ * Used under the GNU Affero General Public License, version 3 (see LICENSE).
+ */
 /* SWISSEPH 
 
     Ephemeris computations

@@ -1,20 +1,30 @@
 diff --git a/swecl.c b/swecl.c
-index d5f51b433e7aa4cef07c11bc840b65a4bf35c5e9..aa513b6cc0f15be1cdf5450bec6a2324156938e9 100644
+index d5f51b433e7aa4cef07c11bc840b65a4bf35c5e9..b3f5098c608eb18bdfbba6fe3f01e2f28846a549 100644
 --- a/swecl.c
 +++ b/swecl.c
-@@ -1184,4 +1184,4 @@ static int32 eclipse_how( double tjd_ut, int32 ipl, char *starname, int32 ifl,
+@@ -1 +1,9 @@
++/* MODIFIED FILE - NOT THE ORIGINAL SWISS EPHEMERIS SOURCE.
++ * Modified for jyotish-desk on 2026-12-07, based on Swiss Ephemeris 2.10.03.
++ * Changes: the global solar and lunar eclipse searches take an upper ET bound
++ * (static sol_eclipse_when_glob and lun_eclipse_when; the public swe_* entry
++ * points keep their behaviour), and jyotish_next_eclipse is added.
++ * The exact changes are in scripts/patches/swisseph-eclipse-search.patch.
++ * Used under the GNU Affero General Public License, version 3 (see LICENSE).
++ */
+ /* SWISSEPH 
+@@ -1184,4 +1192,4 @@ static int32 eclipse_how( double tjd_ut, int32 ipl, char *starname, int32 ifl,
   */
 -int32 CALL_CONV swe_sol_eclipse_when_glob(double tjd_start, int32 ifl, int32 ifltype,
 -     double *tret, int32 backward, char *serr)
 +static int32 sol_eclipse_when_glob(double tjd_start, int32 ifl, int32 ifltype,
 +     double *tret, int32 backward, double upper_et_jd, char *serr)
  {
-@@ -1275,2 +1275,4 @@ next_try:
+@@ -1275,2 +1283,4 @@ next_try:
      dtstart = 5;
 +  if (tjd - dtstart >= upper_et_jd)
 +    return BEYOND_EPH_LIMITS;
    dtdiv = 4;
-@@ -1516,2 +1518,8 @@ end_search_global:
+@@ -1516,2 +1526,8 @@ end_search_global:
 
 +int32 CALL_CONV swe_sol_eclipse_when_glob(double tjd_start, int32 ifl, int32 ifltype,
 +     double *tret, int32 backward, char *serr)
@@ -23,19 +33,19 @@ index d5f51b433e7aa4cef07c11bc840b65a4bf35c5e9..aa513b6cc0f15be1cdf5450bec6a2324
 +}
 +
  /* When is the next lunar occultation anywhere on earth?
-@@ -3379,4 +3387,4 @@ static int32 lun_eclipse_how(
+@@ -3379,4 +3395,4 @@ static int32 lun_eclipse_how(
   */
 -int32 CALL_CONV swe_lun_eclipse_when(double tjd_start, int32 ifl, int32 ifltype,
 -     double *tret, int32 backward, char *serr)
 +static int32 lun_eclipse_when(double tjd_start, int32 ifl, int32 ifltype,
 +     double *tret, int32 backward, double upper_et_jd, char *serr)
  {
-@@ -3488,2 +3496,4 @@ next_try:
+@@ -3488,2 +3504,4 @@ next_try:
      dtstart = 5;
 +  if (tjd - dtstart >= upper_et_jd)
 +    return BEYOND_EPH_LIMITS;
    dtdiv = 4;
-@@ -3608,2 +3618,19 @@ next_try:
+@@ -3608,2 +3626,19 @@ next_try:
 
 +int32 CALL_CONV swe_lun_eclipse_when(double tjd_start, int32 ifl, int32 ifltype,
 +     double *tret, int32 backward, char *serr)
