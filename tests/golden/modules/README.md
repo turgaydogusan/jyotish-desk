@@ -170,9 +170,9 @@ Sarvatobhadra chakra (yol haritası §4.15, Plan 31) da bu dizinde JSON örneği
 `mod tests`, sahte gökyüzüyle); gerçek motorla çapraz denetim
 `app/src-tauri/tests/sarvatobhadra.rs` dosyasındadır ve bu test arayüz fikstürünü de üretir
 (`app/ui/test/fixtures/sarvatobhadra.json`). Izgaranın 81 hücresi, 28'li bölümün sınırları ve
-28 × 3 vedha hedefi bellekten yazılmış tablolardır: her biri ikinci bir yazımla (kuşak kuralı,
-bakış döndürmesi) karşılaştırılır, hücre hücre `sarvatobhadra/REVIEW.md`'de listelenir ve sahip
-basılı kaynakla onaylayana dek panel "doğrulanmamış tablo" notunu taşır. Okuma kuralları,
+28 × 3 vedha hedefi basılı kaynakla denetlenmemiş tablolardır: her biri ikinci bir yazımla
+(kuşak kuralı, köşegen yürüyüşü) karşılaştırılır, hücre hücre `sarvatobhadra/REVIEW.md`'de
+listelenir ve sahip basılı kaynakla onaylayana dek panel "doğrulanmamış tablo" notunu taşır. Okuma kuralları,
 sahibin kararını bekleyen noktalar, denetim maddeleri ve gözden geçirme kaydı da oradadır.
 
 Sonraki alt projeler kendi klasörünü ve `expected` yapısını ekler.

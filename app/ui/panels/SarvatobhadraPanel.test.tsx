@@ -67,43 +67,60 @@ test("the nine natal and the nine transit grahas sit in their own cells", async 
   expect(grahasIn(15)).toEqual(["Ay", "Me"]);
   expect(grahasIn(1)).toEqual(["Jü"]);
   expect(grahasIn(3)).toEqual(["Ay"]);
-  expect(screen.getByText("Yöntem: sarvatobhadra.grid_v1")).toBeInTheDocument();
+  expect(screen.getByText("Yöntem: sarvatobhadra.grid_v2")).toBeInTheDocument();
   expect(screen.getByText(/^Doğrulanmamış tablo:/)).toBeInTheDocument();
   expect(screen.queryByText(/Doğum saati bilinmiyor/)).toBeNull();
 });
 
-test("the selected graha is the Moon and its vedha cells are marked and written out", async () => {
+test("the selected graha is the Moon and its three vedha cells are marked and written out", async () => {
   renderWithStores(<SarvatobhadraPanel panel={panel} />);
   await screen.findByText(`Geçiş anı: ${when()}`);
   expect(screen.getByLabelText("Vedha çizgisi")).toHaveValue("Moon");
-  // Geçiş Ay'ı Krittika'dadır (3) ve ileri gider: yalnızca karşı vedha, Shravana (23).
-  expect(marks()).toEqual([["23", "Front"]]);
-  expect(screen.getByText("Ay (Krittika) vedha veriyor: karşı vedha Shravana")).toBeInTheDocument();
-  // Vurulan hücrede doğum Ketu'su vardır ve adı sabitlenebilir.
+  // Geçiş Ay'ı Krittika'dadır (3): karşısı Shravana (23), sağı Bharani (2), solu
+  // Vishakha'dır (16). Sol köşegen altı iç hücreden geçer ve onlar da işaretlenir.
+  expect(marks()).toEqual([
+    ["2", "Right"],
+    ["16", "Left"],
+    ["23", "Front"],
+  ]);
+  expect(screen.getByRole("table").querySelectorAll("td[data-vedha-path]")).toHaveLength(6);
+  expect(screen.getByText("Ay (Krittika) vedha veriyor: karşı vedha Shravana; sağ vedha Bharani; sol vedha Vishakha")).toBeInTheDocument();
+  // Vurulan hücrelerde doğum Satürnü (Bharani) ile Ketu'su (Shravana) vardır ve adları
+  // sabitlenebilir.
   const struck = screen.getByText(/^Vurulan doğum grahaları:/);
+  expect(within(struck).getByRole("button", { name: "Satürn" })).toBeInTheDocument();
   expect(within(struck).getByRole("button", { name: "Ketu" })).toBeInTheDocument();
 });
 
-test("another graha changes the marks; a retrograde one strikes three cells", async () => {
+test("another graha changes the marks and its own diagonals", async () => {
   renderWithStores(<SarvatobhadraPanel panel={panel} />);
   await screen.findByText(`Geçiş anı: ${when()}`);
   fireEvent.change(screen.getByLabelText("Vedha çizgisi"), { target: { value: "Saturn" } });
-  // Geçiş Satürnü geri gider (Uttara Bhadrapada, 27): karşı, sağ ve sol vedha birlikte.
+  // Geçiş Satürnü Uttara Bhadrapada'dadır (27): karşısı Hasta (13), sağı Purva Ashadha (20),
+  // solu Ardra'dır (6); iki köşegenin yolu üçer hücredir.
   expect(marks()).toEqual([
-    ["12", "Left"],
+    ["6", "Left"],
     ["13", "Front"],
-    ["14", "Right"],
+    ["20", "Right"],
   ]);
-  expect(screen.getByText("Satürn (Uttara Bhadrapada) vedha veriyor: karşı vedha Hasta; sağ vedha Chitra; sol vedha Uttara Phalguni")).toBeInTheDocument();
-  expect(screen.getByText("Vurulan doğum grahası yok.")).toBeInTheDocument();
+  expect(screen.getByRole("table").querySelectorAll("td[data-vedha-path]")).toHaveLength(6);
+  expect(screen.getByText("Satürn (Uttara Bhadrapada) vedha veriyor: karşı vedha Hasta; sağ vedha Purva Ashadha; sol vedha Ardra")).toBeInTheDocument();
+  const struck = screen.getByText(/^Vurulan doğum grahaları:/);
+  expect(within(struck).getByRole("button", { name: "Güneş" })).toBeInTheDocument();
 });
 
-test("a node gives no vedha: the panel says so and marks nothing", async () => {
+test("a node gives vedha like the others", async () => {
   renderWithStores(<SarvatobhadraPanel panel={panel} />);
   await screen.findByText(`Geçiş anı: ${when()}`);
   fireEvent.change(screen.getByLabelText("Vedha çizgisi"), { target: { value: "Rahu" } });
-  expect(marks()).toEqual([]);
-  expect(screen.getByText("Rahu düğümdür: vedha vermez.")).toBeInTheDocument();
+  // Geçiş Rahu'su Dhanishta'dadır (24): karşısı Vishakha (16), sağı Shravana (23), solu
+  // Ashlesha'dır (9).
+  expect(marks()).toEqual([
+    ["9", "Left"],
+    ["16", "Front"],
+    ["23", "Right"],
+  ]);
+  expect(screen.getByText("Rahu (Dhanishta) vedha veriyor: karşı vedha Vishakha; sağ vedha Shravana; sol vedha Ashlesha")).toBeInTheDocument();
 });
 
 test("a new transit moment is read again while the grid stays in place", async () => {
@@ -166,7 +183,7 @@ test("the unverified-table notice and the vedha sentence follow the language; th
   const first = renderWithStores(<SarvatobhadraPanel panel={panel} />);
   await screen.findByRole("table");
   expect(screen.getByText(/^Unverified table:/)).toBeInTheDocument();
-  expect(screen.getByText("Moon (Krittika) gives vedha: front vedha Shravana")).toBeInTheDocument();
+  expect(screen.getByText("Moon (Krittika) gives vedha: front vedha Shravana; right vedha Bharani; left vedha Vishakha")).toBeInTheDocument();
   // Hücredeki harf çevrilmez (K11): ünlü dizisi üç dilde aynıdır.
   expect(screen.getByRole("table").querySelector('td[data-kind="vowel"] .sbc-text')?.textContent).toBe("a");
   first.unmount();
@@ -175,7 +192,7 @@ test("the unverified-table notice and the vedha sentence follow the language; th
   renderWithStores(<SarvatobhadraPanel panel={panel} />);
   await screen.findByRole("table");
   expect(screen.getByText(/^Table non vérifiée :/)).toBeInTheDocument();
-  expect(screen.getByText("Lune (Krittika) donne un vedha : vedha de face Shravana")).toBeInTheDocument();
+  expect(screen.getByText("Lune (Krittika) donne un vedha : vedha de face Shravana; vedha de droite Bharani; vedha de gauche Vishakha")).toBeInTheDocument();
   expect(screen.getByRole("table").querySelector('td[data-kind="vowel"] .sbc-text')?.textContent).toBe("a");
   await setLanguage("tr");
   expect(screen.getByText(/^Doğrulanmamış tablo:/)).toBeInTheDocument();

@@ -20,11 +20,11 @@ pub use collect::{
     compute_sarvatobhadra, sarvatobhadra, Sarvatobhadra, SbcPlacement, SbcPoint, SbcVedha,
 };
 pub use grid::{
-    sbc_cell_of_nakshatra, sbc_content, SbcCellRef, SbcContent, SbcCorner, SbcSoundClass,
-    SARVATOBHADRA_GRID, SBC_VOWELS,
+    sbc_cell_of_nakshatra, sbc_content, sbc_corner, sbc_tithi_days, SbcCellRef, SbcContent,
+    SbcCorner, SARVATOBHADRA_GRID, SBC_CONSONANTS, SBC_VOWELS,
 };
 pub use nakshatra28::{nakshatra28, ABHIJIT_NUMBER, NAKSHATRA28_BOUNDS};
 pub use vedha::{
-    sbc_side, vedha_of, vedha_targets, SbcSide, VedhaDirection, VedhaHit, VedhaTargets,
+    sbc_side, vedha_of, vedha_targets, SbcSide, VedhaDirection, VedhaHit, VedhaSide, VedhaTargets,
     SARVATOBHADRA_METHOD,
 };

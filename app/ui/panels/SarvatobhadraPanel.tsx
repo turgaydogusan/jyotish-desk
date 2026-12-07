@@ -24,8 +24,6 @@ import { nakshatra28Name } from "./sbcLabels";
 import { PanelError, PanelSkeleton, usePanelLoadPhase } from "./states";
 import type { PanelProps } from "./types";
 
-/** Düğümler vedha vermez (D15): seçilebilirler, panel nedenini söyler. */
-const NODES: Graha[] = ["Rahu", "Ketu"];
 const GRAHAS: Graha[] = ["Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn", "Rahu", "Ketu"];
 
 export function SarvatobhadraPanel(_: PanelProps) {
@@ -90,7 +88,6 @@ function Body({ opened }: { opened: OpenedClient }) {
 
 function VedhaNote({ selected, vedha }: { selected: GrahaId; vedha: SbcVedha | null }) {
   const { t } = useTranslation();
-  if (NODES.includes(selected)) return <p className="panel-message">{t("sarvatobhadra.nodeNoVedha", { graha: t(`grahaName.${selected}`) })}</p>;
   if (vedha === null) return null;
   const hits = vedha.hits.map((hit) => `${t(`sbc.vedha.${hit.direction}`)} ${nakshatra28Name(hit.nakshatra)}`).join("; ");
   return (

@@ -299,9 +299,11 @@ export const commands = {
 /* Constants */
 export const NAKSHATRA_LORDS = ["Ketu","Venus","Sun","Moon","Mars","Rahu","Jupiter","Saturn","Mercury","Ketu","Venus","Sun","Moon","Mars","Rahu","Jupiter","Saturn","Mercury","Ketu","Venus","Sun","Moon","Mars","Rahu","Jupiter","Saturn","Mercury"] as const;
 
-export const SARVATOBHADRA_GRID = [[{"kind":"direction","value":"Ishana"},{"kind":"nakshatra","value":3},{"kind":"nakshatra","value":4},{"kind":"nakshatra","value":5},{"kind":"nakshatra","value":6},{"kind":"nakshatra","value":7},{"kind":"nakshatra","value":8},{"kind":"nakshatra","value":9},{"kind":"direction","value":"Agni"}],[{"kind":"nakshatra","value":2},{"kind":"rasi","value":"Aries"},{"kind":"vara","value":"Sunday"},{"kind":"rasi","value":"Taurus"},{"kind":"vara","value":"Monday"},{"kind":"rasi","value":"Gemini"},{"kind":"vara","value":"Tuesday"},{"kind":"rasi","value":"Cancer"},{"kind":"nakshatra","value":10}],[{"kind":"nakshatra","value":1},{"kind":"tithi","value":"Purna"},{"kind":"vowel","value":0},{"kind":"vowel","value":1},{"kind":"vowel","value":2},{"kind":"vowel","value":3},{"kind":"vowel","value":4},{"kind":"vara","value":"Wednesday"},{"kind":"nakshatra","value":11}],[{"kind":"nakshatra","value":28},{"kind":"rasi","value":"Pisces"},{"kind":"vowel","value":15},{"kind":"soundClass","value":"AVarga"},{"kind":"soundClass","value":"KaVarga"},{"kind":"soundClass","value":"CaVarga"},{"kind":"vowel","value":5},{"kind":"rasi","value":"Leo"},{"kind":"nakshatra","value":12}],[{"kind":"nakshatra","value":27},{"kind":"tithi","value":"Rikta"},{"kind":"vowel","value":14},{"kind":"soundClass","value":"ShaVarga"},{"kind":"center"},{"kind":"soundClass","value":"TtaVarga"},{"kind":"vowel","value":6},{"kind":"vara","value":"Thursday"},{"kind":"nakshatra","value":13}],[{"kind":"nakshatra","value":26},{"kind":"rasi","value":"Aquarius"},{"kind":"vowel","value":13},{"kind":"soundClass","value":"YaVarga"},{"kind":"soundClass","value":"PaVarga"},{"kind":"soundClass","value":"TaVarga"},{"kind":"vowel","value":7},{"kind":"rasi","value":"Virgo"},{"kind":"nakshatra","value":14}],[{"kind":"nakshatra","value":25},{"kind":"tithi","value":"Jaya"},{"kind":"vowel","value":12},{"kind":"vowel","value":11},{"kind":"vowel","value":10},{"kind":"vowel","value":9},{"kind":"vowel","value":8},{"kind":"vara","value":"Friday"},{"kind":"nakshatra","value":15}],[{"kind":"nakshatra","value":24},{"kind":"rasi","value":"Capricorn"},{"kind":"tithi","value":"Bhadra"},{"kind":"rasi","value":"Sagittarius"},{"kind":"tithi","value":"Nanda"},{"kind":"rasi","value":"Scorpio"},{"kind":"vara","value":"Saturday"},{"kind":"rasi","value":"Libra"},{"kind":"nakshatra","value":16}],[{"kind":"direction","value":"Vayu"},{"kind":"nakshatra","value":23},{"kind":"nakshatra","value":22},{"kind":"nakshatra","value":21},{"kind":"nakshatra","value":20},{"kind":"nakshatra","value":19},{"kind":"nakshatra","value":18},{"kind":"nakshatra","value":17},{"kind":"direction","value":"Nairrita"}]] as const;
+export const SARVATOBHADRA_GRID = [[{"kind":"vowel","value":0},{"kind":"nakshatra","value":3},{"kind":"nakshatra","value":4},{"kind":"nakshatra","value":5},{"kind":"nakshatra","value":6},{"kind":"nakshatra","value":7},{"kind":"nakshatra","value":8},{"kind":"nakshatra","value":9},{"kind":"vowel","value":1}],[{"kind":"nakshatra","value":2},{"kind":"vowel","value":4},{"kind":"consonant","value":0},{"kind":"consonant","value":1},{"kind":"consonant","value":2},{"kind":"consonant","value":3},{"kind":"consonant","value":4},{"kind":"vowel","value":5},{"kind":"nakshatra","value":10}],[{"kind":"nakshatra","value":1},{"kind":"consonant","value":19},{"kind":"vowel","value":8},{"kind":"rasi","value":"Taurus"},{"kind":"rasi","value":"Gemini"},{"kind":"rasi","value":"Cancer"},{"kind":"vowel","value":9},{"kind":"consonant","value":5},{"kind":"nakshatra","value":11}],[{"kind":"nakshatra","value":28},{"kind":"consonant","value":18},{"kind":"rasi","value":"Aries"},{"kind":"vowel","value":12},{"kind":"tithi","value":"Nanda"},{"kind":"vowel","value":13},{"kind":"rasi","value":"Leo"},{"kind":"consonant","value":6},{"kind":"nakshatra","value":12}],[{"kind":"nakshatra","value":27},{"kind":"consonant","value":17},{"kind":"rasi","value":"Pisces"},{"kind":"tithi","value":"Rikta"},{"kind":"tithi","value":"Purna"},{"kind":"tithi","value":"Bhadra"},{"kind":"rasi","value":"Virgo"},{"kind":"consonant","value":7},{"kind":"nakshatra","value":13}],[{"kind":"nakshatra","value":26},{"kind":"consonant","value":16},{"kind":"rasi","value":"Aquarius"},{"kind":"vowel","value":15},{"kind":"tithi","value":"Jaya"},{"kind":"vowel","value":14},{"kind":"rasi","value":"Libra"},{"kind":"consonant","value":8},{"kind":"nakshatra","value":14}],[{"kind":"nakshatra","value":25},{"kind":"consonant","value":15},{"kind":"vowel","value":11},{"kind":"rasi","value":"Capricorn"},{"kind":"rasi","value":"Sagittarius"},{"kind":"rasi","value":"Scorpio"},{"kind":"vowel","value":10},{"kind":"consonant","value":9},{"kind":"nakshatra","value":15}],[{"kind":"nakshatra","value":24},{"kind":"vowel","value":7},{"kind":"consonant","value":14},{"kind":"consonant","value":13},{"kind":"consonant","value":12},{"kind":"consonant","value":11},{"kind":"consonant","value":10},{"kind":"vowel","value":6},{"kind":"nakshatra","value":16}],[{"kind":"vowel","value":3},{"kind":"nakshatra","value":23},{"kind":"nakshatra","value":22},{"kind":"nakshatra","value":21},{"kind":"nakshatra","value":20},{"kind":"nakshatra","value":19},{"kind":"nakshatra","value":18},{"kind":"nakshatra","value":17},{"kind":"vowel","value":2}]] as const;
 
-export const SBC_SOUND_CLASS_LETTERS = [["a","ā","i","ī","u","ū","ṛ","ṝ","ḷ","ḹ","e","ai","o","au","aṃ","aḥ"],["ka","kha","ga","gha","ṅa"],["ca","cha","ja","jha","ña"],["ṭa","ṭha","ḍa","ḍha","ṇa"],["ta","tha","da","dha","na"],["pa","pha","ba","bha","ma"],["ya","ra","la","va"],["śa","ṣa","sa","ha"]] as const;
+export const SBC_CONSONANTS = ["a","va","ka","ha","ḍa","ma","ṭa","pa","ra","ta","na","ya","bha","ja","kha","ga","sa","da","ca","la"] as const;
+
+export const SBC_TITHI_DAYS = [["Sunday","Tuesday"],["Monday","Wednesday"],["Thursday"],["Friday"],["Saturday"]] as const;
 
 export const SBC_VOWELS = ["a","ā","i","ī","u","ū","ṛ","ṝ","ḷ","ḹ","e","ai","o","au","aṃ","aḥ"] as const;
 
@@ -2119,7 +2121,7 @@ export type Sarvatobhadra = {
 	/**  Geçiş anı verildiyse dokuz geçiş grahası, `Graha::ALL` sırasında. */
 	transit: SbcPlacement[] | null,
 	transit_jd_ut: number | null,
-	/**  Geçiş grahalarının vedhaları; düğümler vedha vermez (D15). */
+	/**  Geçiş grahalarının vedhaları; düğümler de verir. */
 	vedha: SbcVedha[],
 	/**  Doğum saati bilinmiyor. */
 	approximate: boolean,
@@ -2167,9 +2169,9 @@ export type SbcVedha = {
 	graha: Graha,
 	/**  Grahanın durduğu 28'li nakshatra. */
 	from: number,
-	/**  Karşı, sağ, sol sırasında; yan hedefi olmayan nakshatrada kısalır. */
+	/**  Karşı, sağ, sol sırasında üçü birden. */
 	hits: VedhaHit[],
-	/**  Vurulan hücrelerdeki doğum grahaları, `Graha::ALL` sırasında. */
+	/**  Vurulan nakshatra hücrelerindeki doğum grahaları, `Graha::ALL` sırasında. */
 	natal_hit: Graha[],
 };
 
@@ -2633,6 +2635,8 @@ export type VedhaHit = {
 	direction: VedhaDirection,
 	/**  28'li numara. */
 	nakshatra: number,
+	/**  Yan vedhanın yolundaki iç hücreler; karşı vedhada boştur. */
+	path: SbcCellRef[],
 };
 
 export type ViewState = {
