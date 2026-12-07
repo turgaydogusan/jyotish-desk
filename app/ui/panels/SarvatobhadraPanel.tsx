@@ -51,15 +51,23 @@ function Body({ opened }: { opened: OpenedClient }) {
   // Gösterilen yerleşim transit deposundaki anınsa an yazılır; yeniden okuma sürerken yazılmaz.
   const when = view !== null && data.transit_jd_ut === view.snapshot.jd_ut ? formatMoment(view.utc, i18n.language, browserTimeZone()) : null;
   const vedha = data.vedha.find((v) => v.graha === selected) ?? null;
+  const noTransit = data.transit === null;
   return (
     <div className="module-panel">
-      <p className="panel-notice">{t("sarvatobhadra.unverified")}</p>
-      {data.approximate && <p className="panel-notice">{t("sarvatobhadra.timeUnknown")}</p>}
+      <p className="panel-notice" role="note">
+        {t("sarvatobhadra.unverified")}
+      </p>
+      {data.approximate && (
+        <p className="panel-notice" role="note">
+          {t("sarvatobhadra.timeUnknown")}
+        </p>
+      )}
       <TransitDate />
       <div className="module-toolbar">
         <label htmlFor={`${id}-graha`}>{t("sarvatobhadra.selected")}</label>
-        {/* Geçiş anı yokken seçici kapatılmaz, kullanılamadığı söylenir: odak sırası değişmez. */}
-        <select id={`${id}-graha`} value={selected} aria-disabled={data.transit === null} onChange={(e) => data.transit !== null && setSelected(e.target.value as GrahaId)}>
+        {/* Geçiş anı yokken seçici kapatılmaz, kullanılamadığı söylenir: odak sırası değişmez.
+            Nedeni de duyurulur, yoksa klavyeden gelen seçim sessizce eski değerine döner. */}
+        <select id={`${id}-graha`} value={selected} aria-disabled={noTransit} aria-describedby={noTransit ? `${id}-transit-state` : undefined} onChange={(e) => !noTransit && setSelected(e.target.value as GrahaId)}>
           {GRAHAS.map((graha) => (
             <option key={graha} value={graha}>
               {t(`grahaName.${graha}`)}
@@ -67,11 +75,13 @@ function Body({ opened }: { opened: OpenedClient }) {
           ))}
         </select>
       </div>
-      <p className="panel-message">{data.transit === null ? t("sarvatobhadra.noTransit") : when === null ? t("sarvatobhadra.transitBusy") : t("sarvatobhadra.transitAt", { when })}</p>
+      <p className="panel-message" id={`${id}-transit-state`}>
+        {noTransit ? t("sarvatobhadra.noTransit") : when === null ? t("sarvatobhadra.transitBusy") : t("sarvatobhadra.transitAt", { when })}
+      </p>
       <BalaScroll labelledBy={`${id}-caption`}>
-        <SbcGrid chakra={data} selected={data.transit === null ? null : selected} captionId={`${id}-caption`} />
+        <SbcGrid chakra={data} selected={noTransit ? null : selected} captionId={`${id}-caption`} />
       </BalaScroll>
-      {data.transit !== null && <VedhaNote selected={selected} vedha={vedha} />}
+      {!noTransit && <VedhaNote selected={selected} vedha={vedha} />}
       <p className="panel-message">{t("sarvatobhadra.legend")}</p>
       <p className="panel-message">{t("sarvatobhadra.method", { method: data.method })}</p>
     </div>

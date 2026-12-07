@@ -190,13 +190,29 @@ test("the grid sits in a focusable box named by its caption", async () => {
   expect(box.getAttribute("aria-labelledby")).toBe(table.querySelector("caption")?.id);
 });
 
+test("the panel's notices are announced as notes, like the ones in the sibling panels", async () => {
+  const approximate = { ...sarvatobhadraFixture().natal, approximate: true };
+  vi.mocked(api.computeSarvatobhadra).mockImplementation(async () => ok(approximate));
+  renderWithStores(<SarvatobhadraPanel panel={panel} />, { opened: unknownTimeOpened() });
+  await screen.findByRole("table");
+  expect(screen.getAllByRole("note").map((note) => note.textContent)).toEqual([expect.stringMatching(/^Doğrulanmamış tablo:/), expect.stringMatching(/^Doğum saati bilinmiyor/)]);
+});
+
 test("without a transit moment the graha selector says it cannot be used but keeps its place in the focus order", async () => {
+  const usable = renderWithStores(<SarvatobhadraPanel panel={panel} />);
+  await screen.findByText(`Geçiş anı: ${when()}`);
+  // Seçici kullanılabilirken açıklaması yoktur: ekran okuyucu gereksiz söz duymaz.
+  expect(screen.getByLabelText("Vedha çizgisi")).toHaveAccessibleDescription("");
+  usable.unmount();
+
   vi.mocked(api.transitsAt).mockImplementation(async () => ({ status: "error", error: { code: "invalid_julian_day", params: { jd: "1" } } }));
   renderWithStores(<SarvatobhadraPanel panel={panel} />);
   await screen.findByText("Geçiş anı yok: yalnızca doğum yerleşimi.");
   const select = screen.getByLabelText("Vedha çizgisi");
   expect(select).toHaveAttribute("aria-disabled", "true");
   expect(select).not.toBeDisabled();
+  // Kapatılmanın nedeni de duyurulur: `aria-disabled` tek başına sessizdir.
+  expect(select).toHaveAccessibleDescription("Geçiş anı yok: yalnızca doğum yerleşimi.");
   select.focus();
   expect(select).toHaveFocus();
   // Seçim değişse de işaret çıkmaz: vedha verecek geçiş grahası yoktur.
