@@ -16,8 +16,8 @@ use jyotish_core::{CalcSettings, Chart, Sign, JD_UT_RANGE};
 use serde::{Deserialize, Serialize};
 use specta::Type;
 use store::{
-    BirthData, ChartKind, ChartRecord, FoldChoice, HomePlace, NewChart, Store, TimeCertainty,
-    TzChoice,
+    BirthData, ChartKind, ChartRecord, FoldChoice, HomePlace, NewChart, SettingsLoad, Store,
+    TimeCertainty, TzChoice,
 };
 use tauri::State;
 
@@ -121,11 +121,6 @@ pub fn save_mundane_chart_blocking(
     store: &Mutex<Store>,
     request: SaveMundaneRequest,
 ) -> Result<ChartRecord, CommandError> {
-    let chart = NewChart {
-        label: request.label,
-        kind: ChartKind::Event,
-        birth: event_birth(request.place, request.event.jd_ut)?,
-    };
     let mut store = lock(store)?;
     let source = store.chart(request.chart_id)?;
     if source.uuid != request.chart_uuid {
@@ -134,6 +129,24 @@ pub fn save_mundane_chart_blocking(
             id: request.chart_id,
         }
         .into());
+    }
+    let (birth, _) = store::resolve_birth(&event_birth(request.place, request.event.jd_ut)?)?;
+    let chart = NewChart {
+        label: request.label.trim().to_owned(),
+        kind: ChartKind::Event,
+        birth,
+    };
+    for existing in store.charts_of(source.client_id)? {
+        if existing.kind == ChartKind::Event
+            && existing.label == chart.label
+            && existing.birth == chart.birth
+            && matches!(
+                store.calc_settings(existing.id)?,
+                SettingsLoad::Current(settings) if settings == request.settings
+            )
+        {
+            return Ok(existing);
+        }
     }
     Ok(store.add_chart_with_settings(source.client_id, &chart, &request.settings)?)
 }

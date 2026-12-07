@@ -17,8 +17,8 @@ use jyotish_desk_lib::transit_tools_commands::sankranti::sankranti_list_blocking
 use serde_json::json;
 use std::sync::Mutex;
 use store::{
-    BirthData, ChartKind, FoldChoice, HomePlace, NewChart, NewClient, Place, Store, TimeCertainty,
-    TzChoice,
+    BirthData, ChartKind, ChartRecord, FoldChoice, HomePlace, NewChart, NewClient, Place, Store,
+    TimeCertainty, TzChoice,
 };
 
 /// Bir saniye, gün.
@@ -70,6 +70,32 @@ fn new_client(place: &HomePlace) -> NewClient {
                 notes: "Not copied".into(),
             },
         },
+    }
+}
+
+fn event_store(place: &HomePlace) -> (Mutex<Store>, ChartRecord) {
+    let mut store = Store::open_in_memory().expect("store");
+    let (_, source) = store.create_client(&new_client(place)).expect("client");
+    (Mutex::new(store), source)
+}
+
+fn save_request(
+    source: &ChartRecord,
+    place: &HomePlace,
+    label: &str,
+    settings: CalcSettings,
+    jd_ut: f64,
+) -> SaveMundaneRequest {
+    SaveMundaneRequest {
+        chart_id: source.id,
+        chart_uuid: source.uuid.clone(),
+        event: MundaneEvent {
+            kind: MundaneKind::FullMoon,
+            jd_ut,
+        },
+        place: place.clone(),
+        settings,
+        label: label.into(),
     }
 }
 
@@ -371,6 +397,197 @@ fn saving_preserves_the_displayed_event_place_and_settings() {
             .len(),
         6
     );
+}
+
+#[test]
+fn repeated_event_save_reuses_the_record_and_distinguishes_changed_inputs() {
+    let chicago = home("Chicago", 41.8781, -87.6298, "America/Chicago");
+    let new_york = home("New York", 40.7128, -74.006, "America/New_York");
+    let (store, source) = event_store(&chicago);
+    let settings = CalcSettings::default();
+    let jd_ut = 2_451_545.0;
+    let initial_count = store
+        .lock()
+        .expect("store")
+        .charts_of(source.client_id)
+        .expect("charts")
+        .len();
+
+    let first = save_mundane_chart_blocking(
+        &store,
+        save_request(&source, &chicago, "  Full moon  ", settings.clone(), jd_ut),
+    )
+    .expect("first save");
+    let repeated = save_mundane_chart_blocking(
+        &store,
+        save_request(&source, &chicago, "  Full moon  ", settings.clone(), jd_ut),
+    )
+    .expect("repeated save");
+    assert_eq!(repeated, first);
+    assert_eq!(repeated.id, first.id);
+    assert_eq!(repeated.uuid, first.uuid);
+    assert_eq!(first.label, "Full moon");
+    assert_eq!(
+        store
+            .lock()
+            .expect("store")
+            .charts_of(source.client_id)
+            .expect("charts")
+            .len(),
+        initial_count + 1
+    );
+
+    let changed_label = save_mundane_chart_blocking(
+        &store,
+        save_request(&source, &chicago, "Other event", settings.clone(), jd_ut),
+    )
+    .expect("changed label");
+    assert_ne!(changed_label.id, first.id);
+
+    let changed_settings = save_mundane_chart_blocking(
+        &store,
+        save_request(
+            &source,
+            &chicago,
+            "  Full moon  ",
+            CalcSettings {
+                zodiac: ZodiacMode::TropicalRasiSiderealNakshatra,
+                ..settings.clone()
+            },
+            jd_ut,
+        ),
+    )
+    .expect("changed settings");
+    assert_ne!(changed_settings.id, first.id);
+
+    let changed_place = save_mundane_chart_blocking(
+        &store,
+        save_request(&source, &new_york, "  Full moon  ", settings.clone(), jd_ut),
+    )
+    .expect("changed place");
+    assert_ne!(changed_place.id, first.id);
+
+    let changed_jd = save_mundane_chart_blocking(
+        &store,
+        save_request(&source, &chicago, "  Full moon  ", settings, jd_ut + 1.0),
+    )
+    .expect("changed moment");
+    assert_ne!(changed_jd.id, first.id);
+    assert_eq!(
+        store
+            .lock()
+            .expect("store")
+            .charts_of(source.client_id)
+            .expect("charts")
+            .len(),
+        initial_count + 5
+    );
+}
+
+#[test]
+fn a_deleted_event_save_is_created_again() {
+    let chicago = home("Chicago", 41.8781, -87.6298, "America/Chicago");
+    let (store, source) = event_store(&chicago);
+    let request = || {
+        save_request(
+            &source,
+            &chicago,
+            "Full moon",
+            CalcSettings::default(),
+            2_451_545.0,
+        )
+    };
+
+    let deleted = save_mundane_chart_blocking(&store, request()).expect("first save");
+    store
+        .lock()
+        .expect("store")
+        .delete_chart(deleted.id)
+        .expect("delete");
+    let recreated = save_mundane_chart_blocking(&store, request()).expect("save after delete");
+
+    assert_ne!(recreated.uuid, deleted.uuid);
+    assert_eq!(
+        store
+            .lock()
+            .expect("store")
+            .charts_of(source.client_id)
+            .expect("charts")
+            .len(),
+        2
+    );
+}
+
+#[test]
+fn a_natal_chart_with_identical_birth_is_not_reused() {
+    let chicago = home("Chicago", 41.8781, -87.6298, "America/Chicago");
+    let (store, source) = event_store(&chicago);
+    let settings = CalcSettings::default();
+    let request = || {
+        save_request(
+            &source,
+            &chicago,
+            "Full moon",
+            settings.clone(),
+            2_451_545.0,
+        )
+    };
+    let event = save_mundane_chart_blocking(&store, request()).expect("event");
+    let natal = store
+        .lock()
+        .expect("store")
+        .add_chart_with_settings(
+            source.client_id,
+            &NewChart {
+                label: event.label.clone(),
+                kind: ChartKind::Natal,
+                birth: event.birth.clone(),
+            },
+            &settings,
+        )
+        .expect("natal");
+    assert_eq!(natal.birth, event.birth);
+    store
+        .lock()
+        .expect("store")
+        .delete_chart(event.id)
+        .expect("delete event");
+
+    let saved = save_mundane_chart_blocking(&store, request()).expect("new event");
+    assert_ne!(saved.id, natal.id);
+    assert_eq!(saved.kind, ChartKind::Event);
+    assert_eq!(saved.birth, natal.birth);
+}
+
+#[test]
+fn repeated_chicago_overlap_save_leaves_one_event_chart() {
+    let chicago = home("Chicago", 41.8781, -87.6298, "America/Chicago");
+    let (store, source) = event_store(&chicago);
+    let jd_ut = 2_440_587.5 + 1_730_619_000.125 / 86_400.0;
+    let request = || {
+        save_request(
+            &source,
+            &chicago,
+            "Full moon",
+            CalcSettings::default(),
+            jd_ut,
+        )
+    };
+
+    let first = save_mundane_chart_blocking(&store, request()).expect("first overlap save");
+    let second = save_mundane_chart_blocking(&store, request()).expect("second overlap save");
+    let event_count = store
+        .lock()
+        .expect("store")
+        .charts_of(source.client_id)
+        .expect("charts")
+        .into_iter()
+        .filter(|chart| chart.kind == ChartKind::Event)
+        .count();
+
+    assert_eq!(first.id, second.id);
+    assert_eq!(first.birth.fold, Some(FoldChoice::Later));
+    assert_eq!(event_count, 1);
 }
 
 #[test]
