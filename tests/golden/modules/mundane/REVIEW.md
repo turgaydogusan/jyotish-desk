@@ -33,7 +33,12 @@ ile olay durumu `app/ui/mundane/{OpenAsChart.tsx,store.ts}`, istek yönetimi
    yaz saati örtüşmesinde doğru saat dilimi farkı korunur. Yeni bir hesap beklerken
    ekranda görünen önceki harita kaydedilemez. Önizleme ve kayıt durumu kaynak UUID'sine
    bağlıdır. Kaynak haritanın sayısal kimliği ve UUID'si kayıt kilidi altında doğrulanır;
-   aynı kimliğe gelen farklı bir harita eski isteğin danışanını değiştiremez.
+   aynı kimliğe gelen farklı bir harita eski isteğin danışanını değiştiremez. Aynı olayın
+   kayıt kimliği kırpılmış etiket, kanonik doğum/yeri/anı, olay haritası türü ve güncel
+   hesap ayarlarından oluşur; ilk eşleşen olay haritası değiştirilmeden döner. Etiket,
+   ayarlar, yer veya JD değişirse ayrı harita oluşur. Silinen kayıt yeniden kaydedildiğinde
+   yeni bir harita oluşur; aynı doğum bilgisine sahip natal harita hiçbir zaman yeniden
+   kullanılmaz.
 4. **Kapsam.** Ülke ve başkent listesi, kuruluş haritası, mundane yorum kuralı ve siyasi
    veri yoktur. Yeri kullanıcı seçer; harita bir hüküm ya da öngörü değildir.
 
@@ -51,6 +56,14 @@ Otomatik denetim, sahibin varsayılan yer seçimini veya gerçek uygulama deneti
   verildiğinde sıradaki eski istek reddedilir. (`app/src-tauri/tests/mundane.rs`:
   `saving_preserves_the_displayed_event_place_and_settings`,
   `a_queued_save_cannot_write_to_a_replacement_charts_client`)
+- [x] **[otomatik]** Aynı olay kayıt isteği ilk eşleşen kaydı yeniden kullanır; değişen etiket,
+  ayar, yer veya JD ayrı kayıt oluşturur. Silme sonrası kayıt yeniden oluşturulur, aynı
+  doğum bilgisine sahip natal kayıt kullanılmaz ve yaz saati örtüşmesindeki yineleme tek
+  olay haritası bırakır. (`app/src-tauri/tests/mundane.rs`:
+  `repeated_event_save_reuses_the_record_and_distinguishes_changed_inputs`,
+  `a_deleted_event_save_is_created_again`,
+  `a_natal_chart_with_identical_birth_is_not_reused`,
+  `repeated_chicago_overlap_save_leaves_one_event_chart`)
 - [x] **[otomatik]** Olay araması yeni ayı, dolunayı ve tutulmayı; Sankranti listesi on iki
   girişi seçicide sunar. Seçilen olay açık haritanın oturum durumuna yazılır ve panel bir
   kez eklenir. (`app/ui/panels/OpenAsChartRows.test.tsx`:
@@ -94,10 +107,12 @@ Otomatik denetim, sahibin varsayılan yer seçimini veya gerçek uygulama deneti
   tablonun, kayıt durumu ve hata iletilerinin bağlamıyla duyurulduğunu denetler.
 - [ ] **[insan]** Sahibi gerçek uygulamada bir deneme danışanında olay haritasını kaydedip
   yeniden açar; doğru yer, saat ve hesap ayarlarının korunduğunu denetler.
+- [ ] **[insan]** Sahibi gerçek uygulamada aynı olayı iki kez kaydedip tek olay haritası
+  oluştuğunu denetler.
 
 ## Gözden geçirme kaydı
 
 | Tarih | Gözden geçiren | Kapsam | Sonuç |
 |---|---|---|---|
 | | Sahibi | Varsayılan yer ve doğum/özel yer seçenekleri | |
-| | Sahibi | Gerçek uygulama: okunurluk, görünüm, klavye, ekran okuyucu ve deneme kaydı | |
+| | Sahibi | Gerçek uygulama: okunurluk, görünüm, klavye, ekran okuyucu, deneme kaydı ve aynı olayı iki kez kaydedince tek harita | |

@@ -66,7 +66,8 @@ Otomatik denetim, sahibin seçimlerini veya gerçek uygulama denetimini onaylama
   `the_swiss_search_reports_exhaustion_at_the_upper_edge`;
   `crates/jyotish-core/src/eclipse/facts.rs`: `calculation_failures_propagate_even_within_the_final_400_days`)
 - [x] **[otomatik]** Doğrulanmış kaynaklardan yenileme, derlenen tutulma araması simgesini
-  ve depodaki kaynaklarla eşitliği korur. (`scripts/check-vendor-swisseph.sh`)
+  ve depodaki kaynaklarla eşitliği korur. CI işi yalnızca vendor girdileri değiştiğinde
+  çalışır. (`scripts/check-vendor-swisseph.sh`)
 - [x] **[otomatik]** Güneş tutulması tümüyle görünürken ya da ufukta kesilirken yerel en büyük evre
   bulunur. Güneş tutulma boyunca ufkun altındaysa görünürlük yoktur. Ay tutulmasında
   Ay'ın ufkun üzerinde oluşu aranır. (`crates/jyotish-core/src/eclipse/local.rs`:
@@ -114,11 +115,11 @@ Otomatik denetim, sahibin seçimlerini veya gerçek uygulama denetimini onaylama
   yalnızca uygun dört satırda gösterilir; Enter transit tarihini en büyük evre anına
   götürür, odak düğmede kalır.
   (`app/e2e/eclipse.desk.spec.ts`: `eclipses: the event search lists solar and lunar eclipses with their type, places, visibility and a row that moves the transit date`)
+- **Fable kararı:** İnceleyenin NASA karşılaştırmaları bir yıllık liste denetimini karşılar.
+  2024'teki dört tutulmanın en büyük evreleri 5 saniye içinde kaldı ve türleri eşleşti;
+  basılı bir almanakla ek karşılaştırma isteğe bağlıdır.
 - [ ] **[insan]** Sahibi, 3° dahil sidereal orbu ve Güneş için kavuşum ekseni, Ay için en yakın
   Güneş/Ay ucu seçimini onaylar veya istediği değişikliği kayda yazar.
-- [ ] **[insan]** İsteğe bağlı: sahibi bir yıllık tutulma listesini yayımlanmış bir gökbilim
-  almanağıyla karşılaştırır; saatleri aynı zaman ölçeğine çevirip tarih, tür ve küresel en
-  büyük evreyi denetler. Kaynağı ve varsa farkı kayda yazar.
 - [ ] **[insan]** Sahibi gerçek uygulamada açık/koyu temada ve dar/geniş panelde satırdaki
   tür, Güneş/Ay konumları, görünürlük ve yakınlık notunun okunurluğunu ve görünümünü inceler.
 - [ ] **[insan]** Sahibi gerçek uygulamada klavyeyle süzgeçleri, aramayı ve olay düğmelerini
@@ -131,5 +132,5 @@ Otomatik denetim, sahibin seçimlerini veya gerçek uygulama denetimini onaylama
 | Tarih | Gözden geçiren | Kapsam | Sonuç |
 |---|---|---|---|
 | | Sahibi | Yakınlık orbu ve eksen/uç seçimi | |
-| | Sahibi | Bir yıllık yayımlanmış almanak karşılaştırması (isteğe bağlı) | |
+| 2026-12-07 | Fable | Fable kararı: NASA ile 2024 tutulmalarının karşılaştırması | Karşılandı: dört olayın en büyük evresi 5 saniye içinde, türleri eşleşti; basılı almanak isteğe bağlı. |
 | | Sahibi | Gerçek uygulama: okunurluk, görünüm, klavye ve ekran okuyucu | |
