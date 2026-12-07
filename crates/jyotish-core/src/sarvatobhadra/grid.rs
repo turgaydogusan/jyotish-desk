@@ -248,14 +248,14 @@ pub fn sbc_cell_of_nakshatra(n: u8) -> Option<SbcCellRef> {
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
     use crate::muhurta::TithiGroup;
     use crate::panchang::Vara;
     use crate::zodiac::Sign;
 
     /// 28'li sırada nakshatra adları (yalnızca testlerin el listeleri için).
-    const NAMES28: [&str; 28] = [
+    pub(crate) const NAMES28: [&str; 28] = [
         "Ashwini",
         "Bharani",
         "Krittika",

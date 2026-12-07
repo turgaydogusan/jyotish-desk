@@ -179,6 +179,7 @@ pub use transit_tools::{
 // planların alfabetik gruplardaki ve dosya başındaki ekleriyle aynı satırlara dokunmaz.
 pub mod sarvatobhadra;
 pub use sarvatobhadra::{
-    nakshatra28, sbc_cell_of_nakshatra, sbc_content, SbcCellRef, SbcContent, SbcCorner,
-    SbcSoundClass, ABHIJIT_NUMBER, NAKSHATRA28_BOUNDS, SARVATOBHADRA_GRID, SBC_VOWELS,
+    nakshatra28, sbc_cell_of_nakshatra, sbc_content, sbc_side, vedha_of, vedha_targets, SbcCellRef,
+    SbcContent, SbcCorner, SbcSide, SbcSoundClass, VedhaDirection, VedhaHit, VedhaTargets,
+    ABHIJIT_NUMBER, NAKSHATRA28_BOUNDS, SARVATOBHADRA_GRID, SARVATOBHADRA_METHOD, SBC_VOWELS,
 };

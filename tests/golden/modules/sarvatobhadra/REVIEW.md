@@ -99,9 +99,76 @@ Satır satır onay kutusu: [ ] 1 · [ ] 2 · [ ] 3 · [ ] 4 · [ ] 5 · [ ] 6 ·
 - [ ] Üçüncü ve dördüncü kuşağın ünlüler ve ses sınıfları olması; orta hücrenin boş bırakılması.
 - [ ] Harflerin IAST yazımı ve üç dilde aynı yazılması.
 
-## 3. Vedha
+## 3. Vedha (yöntem `sarvatobhadra.grid_v1`)
 
-Bu bölüm Task 3'te doldurulur.
+### 3.1 Okuma kuralları
+
+1. **Nerede olur.** Vedha yalnızca dış kuşağın nakshatra hücreleri arasındadır. İçteki kuşağın
+   hücreleri (burç, vara, tithi grubu, harf) ilk sürümde vedha almaz ve vermez.
+2. **Karşı vedha.** Grahanın bakışı ızgaranın ortasından karşı kenara düşer; düştüğü hücre karşı
+   (sammukha) vedhadır. Bağıntı bakışımlıdır: on dört çift.
+3. **Yan vedha.** Karşı hücrenin iki komşusu grahanın sağ ve solundadır. Sağ ile sol, bakışın
+   yönüne göredir: bakış yönü (dc, dr) ise sağ (−dr, dc) adımıdır.
+4. **Kenarın ucu.** Komşunun yerinde köşe (ara yön) duruyorsa o yan vedha yoktur. Sekiz nakshatra
+   böyledir: Bharani (sol), Krittika (sağ), Ashlesha (sol), Magha (sağ), Vishakha (sol),
+   Anuradha (sağ), Shravana (sol), Dhanishta (sağ).
+5. **Hareket kuralı.** Her graha karşı vedhayı verir; geri giden (retro) graha ayrıca sağ ve sol
+   vedhayı verir. Retro, boylam hızının eksi olmasıdır. Durağanlık (hızın sıfıra yaklaşması) ayrı
+   bir sınıf değildir.
+6. **Güneş ile Ay.** Ayrı bir kuralları yoktur: ikisi de düz gider, ikisi de yalnızca karşı
+   vedhayı verir.
+7. **Düğümler.** Rahu ve Ketu ızgarada yerini alır ama vedha vermez: ortalama düğümün sürekli
+   geri gidişi her gün üç vedha demek olurdu.
+8. **Kim verir.** Vedhayı yalnızca geçiş grahaları verir; doğum grahaları ızgarada yerini alır,
+   vedha çizmez.
+9. **Kapsam dışı.** Vedhanın iyi-kötü sınıfı, puanı ve yorumu; vedhanın kırılması (bir başka
+   grahanın engeli kaldırması); ad harfinden ya da tithiden vedha.
+
+### 3.2 Bellekten yazılan tablo (satır satır onay)
+
+| # | Nakshatra | Kenar | Karşı | Sağ | Sol | Onay |
+|---|---|---|---|---|---|---|
+| 1 | Ashwini | kuzey | Purva Phalguni | Uttara Phalguni | Magha | [ ] |
+| 2 | Bharani | kuzey | Magha | Purva Phalguni | — | [ ] |
+| 3 | Krittika | doğu | Shravana | — | Abhijit | [ ] |
+| 4 | Rohini | doğu | Abhijit | Shravana | Uttara Ashadha | [ ] |
+| 5 | Mrigashira | doğu | Uttara Ashadha | Abhijit | Purva Ashadha | [ ] |
+| 6 | Ardra | doğu | Purva Ashadha | Uttara Ashadha | Mula | [ ] |
+| 7 | Punarvasu | doğu | Mula | Purva Ashadha | Jyeshtha | [ ] |
+| 8 | Pushya | doğu | Jyeshtha | Mula | Anuradha | [ ] |
+| 9 | Ashlesha | doğu | Anuradha | Jyeshtha | — | [ ] |
+| 10 | Magha | güney | Bharani | — | Ashwini | [ ] |
+| 11 | Purva Phalguni | güney | Ashwini | Bharani | Revati | [ ] |
+| 12 | Uttara Phalguni | güney | Revati | Ashwini | Uttara Bhadrapada | [ ] |
+| 13 | Hasta | güney | Uttara Bhadrapada | Revati | Purva Bhadrapada | [ ] |
+| 14 | Chitra | güney | Purva Bhadrapada | Uttara Bhadrapada | Shatabhisha | [ ] |
+| 15 | Swati | güney | Shatabhisha | Purva Bhadrapada | Dhanishta | [ ] |
+| 16 | Vishakha | güney | Dhanishta | Shatabhisha | — | [ ] |
+| 17 | Anuradha | batı | Ashlesha | — | Pushya | [ ] |
+| 18 | Jyeshtha | batı | Pushya | Ashlesha | Punarvasu | [ ] |
+| 19 | Mula | batı | Punarvasu | Pushya | Ardra | [ ] |
+| 20 | Purva Ashadha | batı | Ardra | Punarvasu | Mrigashira | [ ] |
+| 21 | Uttara Ashadha | batı | Mrigashira | Ardra | Rohini | [ ] |
+| 22 | Abhijit | batı | Rohini | Mrigashira | Krittika | [ ] |
+| 23 | Shravana | batı | Krittika | Rohini | — | [ ] |
+| 24 | Dhanishta | kuzey | Vishakha | — | Swati | [ ] |
+| 25 | Shatabhisha | kuzey | Swati | Vishakha | Chitra | [ ] |
+| 26 | Purva Bhadrapada | kuzey | Chitra | Swati | Hasta | [ ] |
+| 27 | Uttara Bhadrapada | kuzey | Hasta | Chitra | Uttara Phalguni | [ ] |
+| 28 | Revati | kuzey | Uttara Phalguni | Hasta | Purva Phalguni | [ ] |
+
+### 3.3 Onay bekleyen noktalar (sahibi)
+
+- [ ] Sağ ve solun bakışa göre tanımı (öteki okuma: izleyicinin sağı ve solu, yani tablonun yan
+      sütunlarının yer değiştirmesi).
+- [ ] Yalnızca retro grahanın yan vedha vermesi (öteki okuma: hızlı giden graha da verir;
+      ya da her graha her zaman üçünü birden verir).
+- [ ] Durağanlığın ayrı bir sınıf olmaması.
+- [ ] Güneş ile Ay'ın ayrı bir kuralının olmaması.
+- [ ] Düğümlerin vedha vermemesi (öteki okuma: ortalama düğüm retro sayılır ve üç vedha verir).
+- [ ] Kenarın ucundaki sekiz nakshatrada yan vedhanın düşmesi (öteki okuma: köşeden sonraki
+      nakshatraya sarması).
+- [ ] Vedhanın yalnızca geçiş grahalarından gelmesi.
 
 ## 4. Elle denetim kaydı (Plan 31 Task 8)
 
@@ -119,9 +186,16 @@ danışanları kullanılır.
   yönündedir ve köşeleri ara yönlere bırakır; iç kuşaklar burçları, ünlüleri ve ses sınıflarını
   sırayla taşır; dört hareketli burç ikinci kuşağın köşelerindedir; hücre aramaları birbirinin
   tersidir. (`grid.rs` beş test)
+- [x] **[otomatik]** Vedha: hedefler elle yazılmış 28 satırlık tabloyla aynıdır; karşı bağıntısı
+  bakışımlıdır ve on dört çift verir, hedef her zaman karşı kenardadır; sağ ile sol karşılıklıdır
+  ve yalnızca kenarların ucundaki sekiz nakshatrada düşer; düz giden graha bir, retro iki ya da
+  üç vuruş verir ve sıra karşı, sağ, soldur; aralık dışı numara kenarsız ve hedefsizdir.
+  (`vedha.rs` beş test)
 
 - [ ] **[insan]** §1.2'nin üç yayı basılı bir kaynakla karşılaştırılır.
 - [ ] **[insan]** §2.2'nin dokuz satırı basılı bir kaynakla hücre hücre karşılaştırılır.
+- [ ] **[insan]** §3.2'nin yirmi sekiz satırı basılı bir kaynakla karşılaştırılır; sağ ile solun
+  yönü (§3.3) karara bağlanır.
 - [ ] **[insan]** Denetim boyunca terminalde (Rust ve Vite çıktısı) danışan adı, doğum verisi,
   koordinat, yer ya da dosya yolu görünmez.
 
