@@ -191,6 +191,12 @@ danışanları kullanılır.
   ve yalnızca kenarların ucundaki sekiz nakshatrada düşer; düz giden graha bir, retro iki ya da
   üç vuruş verir ve sıra karşı, sağ, soldur; aralık dışı numara kenarsız ve hedefsizdir.
   (`vedha.rs` beş test)
+- [x] **[otomatik]** Toplayıcı: dokuz doğum grahası `Graha::ALL` sırasında hücrelerine oturur,
+  padası 27'li bölümdendir ve Abhijit'te boştur; geçiş anı verilmezse geçiş ve vedha boştur;
+  vedhayı yalnızca geçiş grahaları verir ve düğümler vermez; retro geçiş grahası üç hücreyi
+  vurur ve vurulan doğum grahalarını `Graha::ALL` sırasında yazar; geçiş anı haritadan önce
+  denetlenir; doğum saati bilinmiyorsa yerleşim değişmez ve rapor `approximate` taşır;
+  tropikal-rasi kipi yerleşimi değiştirmez. (`collect.rs` dört test)
 
 - [ ] **[insan]** §1.2'nin üç yayı basılı bir kaynakla karşılaştırılır.
 - [ ] **[insan]** §2.2'nin dokuz satırı basılı bir kaynakla hücre hücre karşılaştırılır.
@@ -198,6 +204,28 @@ danışanları kullanılır.
   yönü (§3.3) karara bağlanır.
 - [ ] **[insan]** Denetim boyunca terminalde (Rust ve Vite çıktısı) danışan adı, doğum verisi,
   koordinat, yer ya da dosya yolu görünmez.
+
+### 4.1 Yürütülen el denetiminin kaydı
+
+Gözden geçiren bir insan değildir: görev gözden geçirmeleri, yazan oturumdan ayrı model
+oturumlarıdır. Bu kayıt insan denetiminin yerine geçmez ve yukarıdaki **[insan]** maddeleri ile
+onay noktaları açık durur. Aşağıdaki değerler `python3` ile kuraldan, motorun çıktısına
+bakılmadan yeniden türetilmiştir; yürüten ajan gerçek uygulamayı çalıştırmamış ve sonuçları
+başka bir yazılımla ya da çevrimiçi kaynakla karşılaştırmamıştır.
+
+- **28'li bölüm.** Yaylar kesirli aritmetikle (tam sayı oranlarıyla) kuruldu; 0,25° adımla bütün
+  çemberde 27'li bölümle eşleşme ve üç kısalan yayın toplamının iki tam nakshatra etmesi ayrıca
+  denetlendi.
+- **Izgara.** 81 hücre, halka kuralından (32 + 24 + 16 + 8 + 1) bağımsız olarak kuruldu;
+  Rust'taki elle yazılmış tabloyla hücre hücre aynı çıktı.
+- **Vedha.** Hedefler, bakış yönünün (dc, dr) → (−dr, dc) dönüşüyle ızgaradan türetildi;
+  28 satırın üçü de (karşı, sağ, sol) Rust'ın tablosuyla aynı çıktı.
+- **El örnekleri.** FakeEph gökyüzünün dokuz grahasının sidereal boylamı, 28'li numarası,
+  hücresi, 27'li padası ve retro durumu; anın on gün sonrası; Rohini'de retro bir grahanın üç
+  hedefi; Anuradha'da retro Jüpiter'in vurduğu doğum grahası. Hepsi testlerdeki beklenen
+  değerlerle aynıdır.
+- **Kapsam dışı.** Grahaların astronomik doğruluğu bu kayıtta yeniden türetilmemiştir; o denetim
+  motorun çapraz testlerine ve sahibine kalmıştır.
 
 ## 5. Gözden geçirme kaydı
 

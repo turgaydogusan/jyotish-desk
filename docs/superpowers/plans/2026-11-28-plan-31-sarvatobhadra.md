@@ -426,10 +426,12 @@ pub struct Sarvatobhadra {
     pub approximate: bool,
     pub method: String,
 }
-pub fn sarvatobhadra(natal: &[(Graha, f64)], transit: Option<(f64, &[(Graha, f64, f64)])>, approximate: bool) -> Sarvatobhadra;
+pub fn sarvatobhadra(natal: &[(Graha, f64, f64)], transit: Option<(f64, &[(Graha, f64, f64)])>, approximate: bool) -> Sarvatobhadra;
 pub fn compute_sarvatobhadra<E: Ephemeris + ?Sized>(eph: &mut E, input: &ChartInput, transit_jd_ut: Option<f64>) -> Result<Sarvatobhadra, CoreError>;
 ```
 Geçiş üçlüsü (graha, sidereal boylam, hız) `compute_transits`'ten gelir.
+
+**Gerçekleşen fark (Task 4).** Plan doğum grahalarını ikili (graha, boylam) olarak veriyordu; `SbcPlacement.retrograde` doğum yerleşiminde de yazıldığı için doğum da üçlü oldu (hız `GrahaPoint.speed`'tendir). Böylece iki liste aynı biçimdedir.
 
 - [ ] **Step 1: El örneklerini python3 ile bağımsız türet**
 

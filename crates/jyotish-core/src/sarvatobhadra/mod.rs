@@ -3,6 +3,7 @@
 //!
 //! - `nakshatra28`: Abhijit'li yirmi sekiz bölüm; motorun 27'li bölümü (`zodiac::nakshatra_pada`)
 //!   olduğu gibi durur.
+//! - `collect`: haritayı hesaplayan toplayıcı ve saf rapor fonksiyonu.
 //! - `grid`: 9 × 9 ızgaranın sabit içeriği ve hücre aramaları.
 //! - `vedha`: karşılıklı kenarlardaki nakshatralar arasındaki engel ve grahanın hareket kuralı.
 //!
@@ -10,10 +11,14 @@
 //! basılı kaynak onayını bekler (Y4): `tests/golden/modules/sarvatobhadra/REVIEW.md`. Onaya dek
 //! panel "doğrulanmamış tablo" notu taşır. Sonuç saklanmaz ve `Chart`'a eklenmez (K1).
 
+pub mod collect;
 pub mod grid;
 pub mod nakshatra28;
 pub mod vedha;
 
+pub use collect::{
+    compute_sarvatobhadra, sarvatobhadra, Sarvatobhadra, SbcPlacement, SbcPoint, SbcVedha,
+};
 pub use grid::{
     sbc_cell_of_nakshatra, sbc_content, SbcCellRef, SbcContent, SbcCorner, SbcSoundClass,
     SARVATOBHADRA_GRID, SBC_VOWELS,
