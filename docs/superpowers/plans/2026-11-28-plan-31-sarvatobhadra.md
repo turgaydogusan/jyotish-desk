@@ -591,3 +591,35 @@ git commit -m "docs(review): Sarvatobhadra reading rules, tables and the owner's
 - `compute_sarvatobhadra` gerçek motorla golden anların hepsinde çalışır, bütçenin altındadır ve hataları var olan kodlara eşler.
 - Panel paletten açılır, doğum ve geçiş yerleşimini gösterir, seçili geçiş grahasının vedha hücrelerini sözle ve işaretle belirtir, "doğrulanmamış tablo" notunu taşır ve üç dilde okunur.
 - Bütün kapılar yeşildir; `tests/golden/modules/sarvatobhadra/REVIEW.md`'de sahibin **[insan]** maddeleri açık kutular olarak durur.
+
+---
+
+## v2 kararları (plan 31b)
+
+Sahibin yetki verdiği ayrı bir model oturumu, bu planın açık bıraktığı okuma seçimlerini
+çevrimiçi kaynaklardan (ders notu, kitapçık taraması, dergi yazısı, ansiklopedi maddesi)
+karara bağladı. On üç seçim korundu, on tanesi değişti. Basılı kaynak onayı sahibindedir ve
+panel "doğrulanmamış tablo" notunu taşımayı sürdürür; benimsenen iki tablo
+`tests/golden/modules/sarvatobhadra/REVIEW.md` §2.2 ile §3.2'dedir.
+
+**Izgara (D7 ile ikinci halka değişti).** İç yerleşim klasik okumaya geçti: her kuşağın dört
+köşesinde bir ünlü (a ā i ī / u ū ṛ ṝ / ḷ ḹ e ai / o au aṃ aḥ) ve köşenin ara yönü; ikinci
+kuşağın kenarlarında yirmi ad harfi (doğudan saat yönünde a va ka ha ḍa …); üçüncü kuşakta on
+iki burç, her kenarda üç, sabit burç başta; dördüncü kuşakta dört tithi grubu günleriyle
+(Nanda Pazar-Salı, Bhadra Pazartesi-Çarşamba, Jaya Perşembe, Rikta Cuma); orta hücre Purna
+(Cumartesi). Sayım 28 + 16 + 20 + 12 + 5 = 81. 28 nakshatra hücresi yerinde durdu; dört köşe
+ile iç 49 hücre değişti. Vara halkası ile ses sınıfı halkası kalktı.
+
+**Vedha (D10 daraltıldı, D13, D15, D17 değişti).** Yan vedha karşı hücrenin komşusu değil,
+grahanın kendi hücresinden başlayan 45° köşegen yürüyüşüdür: bakış (dc, dr) ise sağın adımı
+(dc − dr, dr + dc), solunki (dc + dr, dr − dc); yürüyüş dış kuşakta durur. Sağ ile sol yönü
+korudu, karşı sütunu 28 satırda aynı durdu, 56 yan hedefin hepsi değişti. Yan vedha yoldaki iç
+hücreleri de bildirir (vurulan hücre yalnızca uçtaki nakshatradır). Kenarın ucunda yan vedhanın
+düşmesi kuralı kalktı: her nakshatranın iki yanı vardır, sekizinin bir köşegeni tek adımdır.
+Her graha — düğümler dahil — karşı, sağ, sol vedhayı birden verir; `retrograde` işareti raporda
+durur ama hangi vedhanın verildiğini değiştirmez. Yöntem kimliği `sarvatobhadra.grid_v2` oldu.
+
+**Güveni düşük tek madde.** "Her graha üçünü birden verir" seçimi, hareket dizesinin tek yönlü
+okumasının (retroda sağ, hızlıda sol, orta hızda karşı) üst kümesidir; o okuma graha başına hız
+eşiği ister ve eşikler kaynaktan kaynağa değişir. Sahibin baskısı tek yönü ve eşikleri veriyorsa
+bu madde `grid_v3` olarak yeniden açılmalıdır (REVIEW §3.3).

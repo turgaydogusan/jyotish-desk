@@ -1,4 +1,4 @@
-# Sarvatobhadra chakra: okuma kuralları, bellekten yazılan tablolar ve gözden geçirme kaydı
+# Sarvatobhadra chakra: okuma kuralları, doğrulanmamış tablolar ve gözden geçirme kaydı
 
 Kaynak: yol haritası (`docs/superpowers/specs/2026-11-27-eksikler-yol-haritasi.md`) §4.15 ve
 Plan 31'in kararları. Çekirdek: `crates/jyotish-core/src/sarvatobhadra/`; komut:
@@ -10,9 +10,13 @@ adım adım yazılıdır. Değerler kuraldan elle türetilmiştir; motor çıkt�
 çıktısı buraya ve testlere kopyalanmaz (K9). Bir değer motorla uyuşmazsa önce kural yeniden
 okunur; beklenen değer motor çıktısına bakarak düzeltilmez.
 
-**Bu planın üç tablosu klasik tanımdan bellekten yazılmıştır** (Y4): 28'li bölümün yayları (§1),
-81 hücrenin yerleşimi (§2) ve vedha hedefleri (§3). Sahibi basılı bir kaynakla hücre hücre
-onaylayana dek panel **"doğrulanmamış tablo"** notu taşır. Onay kutuları her bölümün sonundadır.
+**Bu planın üç tablosu basılı kaynakla denetlenmemiştir** (Y4). 28'li bölümün yayları (§1)
+klasik tanımdan bellekten yazılmıştır. 81 hücrenin yerleşimi (§2) ile vedha hedefleri (§3)
+grid v2'de sahibin yetki verdiği model oturumunun kararıdır (Fable kararı): çevrimiçi kaynaklardan
+(ders notu, kitapçık taraması, dergi yazısı, ansiklopedi maddesi) derlenmiştir, sahibin baskısı
+görülmemiştir. Sahibi basılı bir kaynakla hücre hücre onaylayana dek panel **"doğrulanmamış
+tablo"** notu taşır. Onay kutuları her bölümün sonundadır; §4'ün dördüncü **[insan]**
+maddesi baskıya bakılınca yapılacak en kısa denetimi listeler.
 
 ## 1. Yirmi sekizli nakshatra bölümü (Abhijit)
 
@@ -54,136 +58,175 @@ onaylayana dek panel **"doğrulanmamış tablo"** notu taşır. Onay kutuları h
 
 1. **Yön.** Satır 1 üstte doğu, sütun 9 sağda güney, satır 9 altta batı, sütun 1 solda kuzeydir.
 2. **Beş kuşak.** 81 hücre iç içe dört kuşak ile ortadan oluşur: 32 + 24 + 16 + 8 + 1 = 81.
-3. **Birinci kuşak (32).** Dört köşede ara yönler (sol üst Ishana, sağ üst Agni, sağ alt
-   Nairrita, sol alt Vayu); köşesiz 28 hücrede 28'li nakshatralar, sol üstten saat yönünde
+   İçerik sayımı 28 nakshatra + 16 ünlü + 20 ad harfi + 12 burç + 5 tithi grubu = 81'dir.
+3. **Köşeler ünlüdür.** Her kuşağın dört köşesinde bir ünlü durur; köşenin ara yönü (kuzeydoğu
+   Ishana, güneydoğu Agni, güneybatı Nairrita, kuzeybatı Vayu) hücrenin ikinci bilgisidir.
+   Ünlüler kuşak kuşak ve her kuşakta Ishana'dan saat yönünde yürür: birinci kuşak a, ā, i, ī;
+   ikinci u, ū, ṛ, ṝ; üçüncü ḷ, ḹ, e, ai; dördüncü o, au, aṃ, aḥ.
+4. **Birinci kuşak (32).** Köşesiz 28 hücrede 28'li nakshatralar, sol üstten saat yönünde
    Krittika'dan başlayıp Bharani'de biter.
-4. **İkinci kuşak (24).** Burç ile ötekiler dönüşümlüdür: Koç, Pazar, Boğa, Pazartesi, İkizler,
-   Salı, Yengeç, Çarşamba, Aslan, Perşembe, Başak, Cuma, Terazi, Cumartesi, Akrep, Nanda, Yay,
-   Bhadra, Oğlak, Jaya, Kova, Rikta, Balık, Purna. Yedi vara ve beş tithi grubu kendi sıralarında
-   yürür. Dört hareketli burç (Koç, Yengeç, Terazi, Oğlak) bu kuşağın dört köşesindedir.
-5. **Üçüncü kuşak (16).** On altı ünlü, kuşağın sol üst (kuzeydoğu, Ishana yanı) hücresinden
-   saat yönünde — ikinci kuşakla aynı başlangıç köşesi: a, ā, i, ī, u, ū, ṛ, ṝ, ḷ, ḹ, e, ai, o,
-   au, aṃ, aḥ.
-6. **Dördüncü kuşak (8).** Sekiz ses sınıfı, aynı köşeden saat yönünde: a (on altı ünlü), ka, ca,
-   ṭa, ta, pa, ya, śa. Sınıfların harfleri: ka kha ga gha ṅa; ca cha ja jha ña; ṭa ṭha ḍa ḍha ṇa;
-   ta tha da dha na; pa pha ba bha ma; ya ra la va; śa ṣa sa ha.
-7. **Orta hücre boştur.** Tanrısal ad, yıldız ya da işaret yazılmaz.
-8. **Harfler üç dilde aynıdır** (K11): Latin harfli IAST yazımı; arayüz harfleri çevirmez.
-9. **Kapsam dışı.** Ad harfinden nakshatra çıkarımı (yol haritası §4.15 (d)); iyi-kötü sınıfı,
-   puan ve yorum; Devanagari yazım.
+5. **İkinci kuşak (24).** Kenarlarda yirmi ad harfi (ünsüz), doğu kenarından saat yönünde:
+   doğu a va ka ha ḍa; güney ma ṭa pa ra ta; batı na ya bha ja kha; kuzey ga sa da ca la.
+   İkinci kuşağın "a" ünsüzü ile köşelerin "a" ünlüsü ayrı hücrelerdir.
+6. **Üçüncü kuşak (16).** Kenarlarda on iki burç, her kenarda üç: doğu Boğa, İkizler, Yengeç;
+   güney Aslan, Başak, Terazi; batı Akrep, Yay, Oğlak; kuzey Kova, Balık, Koç. Sabit burçlar
+   (Boğa, Aslan, Akrep, Kova) kenarların başındadır.
+7. **Dördüncü kuşak (8).** Kenarlarda dört tithi grubu, günleriyle birlikte: doğu Nanda (Pazar,
+   Salı); güney Bhadra (Pazartesi, Çarşamba); batı Jaya (Perşembe); kuzey Rikta (Cuma).
+8. **Orta hücre Purna'dır** (Cumartesi): beşinci tithi grubu. Tanrısal ad, yıldız ya da işaret
+   yazılmaz.
+9. **Harfler üç dilde aynıdır** (K11): Latin harfli IAST yazımı; arayüz harfleri çevirmez.
+10. **Kapsam dışı.** Ad harfinden nakshatra çıkarımı (yol haritası §4.15 (d)); iyi-kötü sınıfı,
+    puan ve yorum; Devanagari yazım.
 
-### 2.2 Bellekten yazılan tablo (hücre hücre onay)
+### 2.2 Benimsenen tablo (hücre hücre onay)
 
-`K` köşe (ara yön), `R` burç, `V` vara, `T` tithi grubu, `U` ünlü, `S` ses sınıfı, `·` orta.
+`U` ünlü, `H` ad harfi (ünsüz), `R` burç, `T` tithi grubu (ayraçta günleri).
 
 | | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
 |---|---|---|---|---|---|---|---|---|---|
-| **1** | K Ishana | Krittika | Rohini | Mrigashira | Ardra | Punarvasu | Pushya | Ashlesha | K Agni |
-| **2** | Bharani | R Koç | V Pazar | R Boğa | V Pazartesi | R İkizler | V Salı | R Yengeç | Magha |
-| **3** | Ashwini | T Purna | U a | U ā | U i | U ī | U u | V Çarşamba | P. Phalguni |
-| **4** | Revati | R Balık | U aḥ | S a | S ka | S ca | U ū | R Aslan | U. Phalguni |
-| **5** | U. Bhadrapada | T Rikta | U aṃ | S śa | · | S ṭa | U ṛ | V Perşembe | Hasta |
-| **6** | P. Bhadrapada | R Kova | U au | S ya | S pa | S ta | U ṝ | R Başak | Chitra |
-| **7** | Shatabhisha | T Jaya | U o | U ai | U e | U ḹ | U ḷ | V Cuma | Swati |
-| **8** | Dhanishta | R Oğlak | T Bhadra | R Yay | T Nanda | R Akrep | V Cumartesi | R Terazi | Vishakha |
-| **9** | K Vayu | Shravana | Abhijit | U. Ashadha | P. Ashadha | Mula | Jyeshtha | Anuradha | K Nairrita |
+| **1** | U a | Krittika | Rohini | Mrigashira | Ardra | Punarvasu | Pushya | Ashlesha | U ā |
+| **2** | Bharani | U u | H a | H va | H ka | H ha | H ḍa | U ū | Magha |
+| **3** | Ashwini | H la | U ḷ | R Boğa | R İkizler | R Yengeç | U ḹ | H ma | Purva Phalguni |
+| **4** | Revati | H ca | R Koç | U o | T Nanda (Paz, Sal) | U au | R Aslan | H ṭa | Uttara Phalguni |
+| **5** | Uttara Bhadrapada | H da | R Balık | T Rikta (Cum) | T Purna (Cmt) | T Bhadra (Pzt, Çar) | R Başak | H pa | Hasta |
+| **6** | Purva Bhadrapada | H sa | R Kova | U aḥ | T Jaya (Per) | U aṃ | R Terazi | H ra | Chitra |
+| **7** | Shatabhisha | H ga | U ai | R Oğlak | R Yay | R Akrep | U e | H ta | Swati |
+| **8** | Dhanishta | U ṝ | H kha | H ja | H bha | H ya | H na | U ṛ | Vishakha |
+| **9** | U ī | Shravana | Abhijit | Uttara Ashadha | Purva Ashadha | Mula | Jyeshtha | Anuradha | U i |
 
 Satır satır onay kutusu: [ ] 1 · [ ] 2 · [ ] 3 · [ ] 4 · [ ] 5 · [ ] 6 · [ ] 7 · [ ] 8 · [ ] 9
 
 ### 2.3 Onay bekleyen noktalar (sahibi)
 
-- [ ] Yön yerleşimi: doğu yukarı, güney sağ (öteki okuma: kuzey yukarı).
-- [ ] Dış kuşağın Krittika'dan saat yönünde yürümesi (öteki okuma: Ashwini'den başlama).
-- [ ] Köşelerdeki dört ara yönün sırası (Ishana, Agni, Nairrita, Vayu).
-- [ ] İkinci kuşakta burç ile vara ve tithi grubunun dönüşümlü durması; varaların tithi
-      gruplarından önce gelmesi.
-- [ ] Üçüncü ve dördüncü kuşağın ünlüler ve ses sınıfları olması; orta hücrenin boş bırakılması.
-- [ ] İkinci, üçüncü ve dördüncü kuşağın hepsinin kendi sol üst (kuzeydoğu) hücresinden saat
-      yönünde yürümesi.
-- [ ] **[insan]** Bütünüyle öteki bir klasik iç yerleşim: ünlüler kuşakların köşelerinde,
-      ikinci kuşakta ünsüz harfler, üçüncü kuşakta on iki burç (her kenarda üç), dördüncü
-      kuşakta tithi grupları ile varalar, ortada Purna. Basılı kaynak bu yerleşimi
-      doğrularsa §2.2'nin iç hücrelerinin hemen hepsi değişir.
-- [ ] Harflerin IAST yazımı ve üç dilde aynı yazılması.
+Her kutunun yanında kararın kaynağı yazılıdır. **Fable kararı (web kaynakları, basılı kaynakla
+denetlenmedi)** olan kutular sahibin yetki verdiği model oturumunda karara bağlanmıştır; basılı
+kaynak onayı yine de beklenir.
 
-## 3. Vedha (yöntem `sarvatobhadra.grid_v1`)
+- [ ] Yön yerleşimi: doğu yukarı, güney sağ (öteki okuma: kuzey yukarı). Fable kararı (web
+      kaynakları, basılı kaynakla denetlenmedi): korunur; ders notu, kitapçık ve dergi yazısı
+      birbirini tutar, kuzeyi yukarı çizen tek anlatımda içerik aynıdır, yalnızca çizim 90°
+      dönüktür.
+- [ ] Dış kuşağın Krittika'dan saat yönünde yürümesi (öteki okuma: Ashwini'den başlama). Fable
+      kararı (web kaynakları, basılı kaynakla denetlenmedi): korunur; dört kaynak da Krittika
+      der.
+- [ ] Köşelerdeki dört ara yönün sırası (Ishana, Agni, Nairrita, Vayu). Fable kararı (web
+      kaynakları, basılı kaynakla denetlenmedi): yön sırası korunur, ama köşe hücresi boş yön
+      etiketi değil ünlü taşır; yön adı ikinci bilgidir.
+- [ ] İkinci kuşağın yirmi ad harfi olması (öteki okuma: burç ile vara ve tithi grubunun
+      dönüşümlü durması, yani v1'in yerleşimi). Fable kararı (web kaynakları, basılı kaynakla
+      denetlenmedi): değişti; ders notunun varga tablosu ile dergi yazısı "a va ka ha ḍa" ile
+      başlayan ünsüz kenarını verir ve v1'in dönüşümlü kuşağı hiçbir kaynakta yoktur.
+- [ ] Üçüncü kuşağın on iki burç, dördüncü kuşağın tithi grupları ile günleri, orta hücrenin
+      Purna olması (öteki okuma: ünlü halkası, ses sınıfı halkası ve boş orta). Fable kararı
+      (web kaynakları, basılı kaynakla denetlenmedi): değişti; klasik hücre sayımı
+      28 + 16 + 20 + 12 + 5 = 81'dir ve dört kaynak bu yerleşimi verir.
+- [ ] Her kuşağın kendi kuzeydoğu köşesinden saat yönünde yürümesi. Fable kararı (web
+      kaynakları, basılı kaynakla denetlenmedi): ilke korunur; yalnızca kuşakların içeriği
+      değişir.
+- [ ] **[insan]** Bütünüyle öteki klasik iç yerleşimin benimsenmesi (ünlüler kuşakların
+      köşelerinde, ikinci kuşakta ünsüz harfler, üçüncü kuşakta on iki burç, dördüncü kuşakta
+      tithi grupları ile varalar, ortada Purna). Fable kararı (web kaynakları, basılı kaynakla
+      denetlenmedi): **bu yerleşim benimsendi** (grid v2); §2.2'nin dört köşesi ile iç 49
+      hücresi, toplam 53 hücre değişti, 28 nakshatra hücresi yerinde durdu. Basılı kaynak
+      doğrulaması sahibindedir.
+- [ ] Harflerin IAST yazımı ve üç dilde aynı yazılması. Uygulama kararı; korunur.
+
+## 3. Vedha (yöntem `sarvatobhadra.grid_v2`)
 
 ### 3.1 Okuma kuralları
 
-1. **Nerede olur.** Vedha yalnızca dış kuşağın nakshatra hücreleri arasındadır. İçteki kuşağın
-   hücreleri (burç, vara, tithi grubu, harf) ilk sürümde vedha almaz ve vermez.
+1. **Nerede biter.** Vedha her zaman dış kuşağın bir nakshatra hücresinde biter. Yan vedhanın
+   yolu iç hücrelerden (harf, ünlü, burç, tithi grubu) geçer; bu hücreler raporda yol olarak
+   döner, vurulan hücre değildir. Ad harfi, tithi ve gün okumaları ilk sürümün kapsamı dışıdır.
 2. **Karşı vedha.** Grahanın bakışı ızgaranın ortasından karşı kenara düşer; düştüğü hücre karşı
-   (sammukha) vedhadır. Bağıntı bakışımlıdır: on dört çift.
-3. **Yan vedha.** Karşı hücrenin iki komşusu grahanın sağ ve solundadır. Sağ ile sol, bakışın
-   yönüne göredir: bakış yönü (dc, dr) ise sağ (−dr, dc) adımıdır.
-4. **Kenarın ucu.** Komşunun yerinde köşe (ara yön) duruyorsa o yan vedha yoktur. Sekiz nakshatra
-   böyledir: Bharani (sol), Krittika (sağ), Ashlesha (sol), Magha (sağ), Vishakha (sol),
-   Anuradha (sağ), Shravana (sol), Dhanishta (sağ).
-5. **Hareket kuralı.** Her graha karşı vedhayı verir; geri giden (retro) graha ayrıca sağ ve sol
-   vedhayı verir. Retro, boylam hızının eksi olmasıdır. Durağanlık (hızın sıfıra yaklaşması) ayrı
-   bir sınıf değildir.
-6. **Güneş ile Ay.** Ayrı bir kuralları yoktur: ikisi de düz gider, ikisi de yalnızca karşı
-   vedhayı verir.
-7. **Düğümler.** Rahu ve Ketu ızgarada yerini alır ama vedha vermez: ortalama düğümün sürekli
-   geri gidişi her gün üç vedha demek olurdu.
+   (sammukha) vedhadır. Bağıntı bakışımlıdır: on dört çift. Bu sütun v1 ile aynıdır.
+3. **Yan vedha.** Yan hedef, karşı hücrenin komşusu değil, grahanın kendi hücresinden başlayan
+   45° köşegen yürüyüşünün ucudur. Bakış (dc, dr) ise sağ köşegenin adımı (dc − dr, dr + dc),
+   solunki (dc + dr, dr − dc); yürüyüş dış kuşağa (satır ya da sütun 1 ya da 9) varınca durur.
+   Sağ ile sol v1'deki yönü korur.
+4. **Her nakshatranın iki yanı vardır.** Düşen yan yoktur. Kenarın ucundaki sekiz nakshatrada bir
+   köşegen tek adımdır ve hiç iç hücreden geçmez: Bharani ↔ Krittika, Ashlesha ↔ Magha,
+   Vishakha ↔ Anuradha, Shravana ↔ Dhanishta. Sağ ile sol karşılıklıdır: A'nın sağı B ise B'nin
+   solu A'dır.
+5. **Hareket kuralı.** Her graha karşı, sağ ve sol vedhayı verir. Retro (boylam hızının eksi
+   olması) hangi vedhanın verildiğini değiştirmez ama rapordaki işaret durur, okuyan kendi
+   ağırlığını koyabilsin diye. Durağanlık ayrı bir sınıf değildir.
+6. **Güneş ile Ay.** Ayrı bir kuralları yoktur: öteki grahalar gibi üç vedhayı verirler.
+7. **Düğümler.** Rahu ve Ketu de üç vedhayı verir; ortalama düğümün hızı eksi olduğu için
+   işaretleri her zaman retrodur.
 8. **Kim verir.** Vedhayı yalnızca geçiş grahaları verir; doğum grahaları ızgarada yerini alır,
    vedha çizmez.
 9. **Kapsam dışı.** Vedhanın iyi-kötü sınıfı, puanı ve yorumu; vedhanın kırılması (bir başka
-   grahanın engeli kaldırması); ad harfinden ya da tithiden vedha.
+   grahanın engeli kaldırması); ad harfinden ya da tithiden vedha; kenarın ucundaki sekiz
+   nakshatranın köşeye bitişik padasındaki grahanın köşe ünlüsünü de vurması (pada bilgisi ister).
 
-### 3.2 Bellekten yazılan tablo (satır satır onay)
+### 3.2 Benimsenen tablo (satır satır onay)
 
-| # | Nakshatra | Kenar | Karşı | Sağ | Sol | Onay |
-|---|---|---|---|---|---|---|
-| 1 | Ashwini | kuzey | Purva Phalguni | Uttara Phalguni | Magha | [ ] |
-| 2 | Bharani | kuzey | Magha | Purva Phalguni | — | [ ] |
-| 3 | Krittika | doğu | Shravana | — | Abhijit | [ ] |
-| 4 | Rohini | doğu | Abhijit | Shravana | Uttara Ashadha | [ ] |
-| 5 | Mrigashira | doğu | Uttara Ashadha | Abhijit | Purva Ashadha | [ ] |
-| 6 | Ardra | doğu | Purva Ashadha | Uttara Ashadha | Mula | [ ] |
-| 7 | Punarvasu | doğu | Mula | Purva Ashadha | Jyeshtha | [ ] |
-| 8 | Pushya | doğu | Jyeshtha | Mula | Anuradha | [ ] |
-| 9 | Ashlesha | doğu | Anuradha | Jyeshtha | — | [ ] |
-| 10 | Magha | güney | Bharani | — | Ashwini | [ ] |
-| 11 | Purva Phalguni | güney | Ashwini | Bharani | Revati | [ ] |
-| 12 | Uttara Phalguni | güney | Revati | Ashwini | Uttara Bhadrapada | [ ] |
-| 13 | Hasta | güney | Uttara Bhadrapada | Revati | Purva Bhadrapada | [ ] |
-| 14 | Chitra | güney | Purva Bhadrapada | Uttara Bhadrapada | Shatabhisha | [ ] |
-| 15 | Swati | güney | Shatabhisha | Purva Bhadrapada | Dhanishta | [ ] |
-| 16 | Vishakha | güney | Dhanishta | Shatabhisha | — | [ ] |
-| 17 | Anuradha | batı | Ashlesha | — | Pushya | [ ] |
-| 18 | Jyeshtha | batı | Pushya | Ashlesha | Punarvasu | [ ] |
-| 19 | Mula | batı | Punarvasu | Pushya | Ardra | [ ] |
-| 20 | Purva Ashadha | batı | Ardra | Punarvasu | Mrigashira | [ ] |
-| 21 | Uttara Ashadha | batı | Mrigashira | Ardra | Rohini | [ ] |
-| 22 | Abhijit | batı | Rohini | Mrigashira | Krittika | [ ] |
-| 23 | Shravana | batı | Krittika | Rohini | — | [ ] |
-| 24 | Dhanishta | kuzey | Vishakha | — | Swati | [ ] |
-| 25 | Shatabhisha | kuzey | Swati | Vishakha | Chitra | [ ] |
-| 26 | Purva Bhadrapada | kuzey | Chitra | Swati | Hasta | [ ] |
-| 27 | Uttara Bhadrapada | kuzey | Hasta | Chitra | Uttara Phalguni | [ ] |
-| 28 | Revati | kuzey | Uttara Phalguni | Hasta | Purva Phalguni | [ ] |
+"Yol" sütunları köşegenin geçtiği iç hücrelerdir, grahadan uzaklaşma sırasıyla; `U` ünlü,
+`H` ad harfi, `R` burç, `T` tithi grubu.
+
+| # | Nakshatra | Kenar | Karşı | Sağ | Sağın yolu | Sol | Solun yolu | Onay |
+|---|---|---|---|---|---|---|---|---|
+| 1 | Ashwini | kuzey | Purva Phalguni | Jyeshtha | H ca; R Balık; U aḥ; R Yay; H ya | Rohini | U u | [ ] |
+| 2 | Bharani | kuzey | Magha | Anuradha | H la; R Koç; T Rikta (Cum); T Jaya (Per); R Akrep; H na | Krittika | — | [ ] |
+| 3 | Krittika | doğu | Shravana | Bharani | — | Vishakha | H a; R Boğa; T Nanda (Paz, Sal); T Bhadra (Pzt, Çar); R Terazi; H ta | [ ] |
+| 4 | Rohini | doğu | Abhijit | Ashwini | U u | Swati | H va; R İkizler; U au; R Başak; H ra | [ ] |
+| 5 | Mrigashira | doğu | Uttara Ashadha | Revati | H a; H la | Chitra | H ka; R Yengeç; R Aslan; H pa | [ ] |
+| 6 | Ardra | doğu | Purva Ashadha | Uttara Bhadrapada | H va; U ḷ; H ca | Hasta | H ha; U ḹ; H ṭa | [ ] |
+| 7 | Punarvasu | doğu | Mula | Purva Bhadrapada | H ka; R Boğa; R Koç; H da | Uttara Phalguni | H ḍa; H ma | [ ] |
+| 8 | Pushya | doğu | Jyeshtha | Shatabhisha | H ha; R İkizler; U o; R Balık; H sa | Purva Phalguni | U ū | [ ] |
+| 9 | Ashlesha | doğu | Anuradha | Dhanishta | H ḍa; R Yengeç; T Nanda (Paz, Sal); T Rikta (Cum); R Kova; H ga | Magha | — | [ ] |
+| 10 | Magha | güney | Bharani | Ashlesha | — | Shravana | H ma; R Aslan; T Bhadra (Pzt, Çar); T Jaya (Per); R Oğlak; H kha | [ ] |
+| 11 | Purva Phalguni | güney | Ashwini | Pushya | U ū | Abhijit | H ṭa; R Başak; U aṃ; R Yay; H ja | [ ] |
+| 12 | Uttara Phalguni | güney | Revati | Punarvasu | H ma; H ḍa | Uttara Ashadha | H pa; R Terazi; R Akrep; H bha | [ ] |
+| 13 | Hasta | güney | Uttara Bhadrapada | Ardra | H ṭa; U ḹ; H ha | Purva Ashadha | H ra; U e; H ya | [ ] |
+| 14 | Chitra | güney | Purva Bhadrapada | Mrigashira | H pa; R Aslan; R Yengeç; H ka | Mula | H ta; H na | [ ] |
+| 15 | Swati | güney | Shatabhisha | Rohini | H ra; R Başak; U au; R İkizler; H va | Jyeshtha | U ṛ | [ ] |
+| 16 | Vishakha | güney | Dhanishta | Krittika | H ta; R Terazi; T Bhadra (Pzt, Çar); T Nanda (Paz, Sal); R Boğa; H a | Anuradha | — | [ ] |
+| 17 | Anuradha | batı | Ashlesha | Vishakha | — | Bharani | H na; R Akrep; T Jaya (Per); T Rikta (Cum); R Koç; H la | [ ] |
+| 18 | Jyeshtha | batı | Pushya | Swati | U ṛ | Ashwini | H ya; R Yay; U aḥ; R Balık; H ca | [ ] |
+| 19 | Mula | batı | Punarvasu | Chitra | H na; H ta | Revati | H bha; R Oğlak; R Kova; H da | [ ] |
+| 20 | Purva Ashadha | batı | Ardra | Hasta | H ya; U e; H ra | Uttara Bhadrapada | H ja; U ai; H sa | [ ] |
+| 21 | Uttara Ashadha | batı | Mrigashira | Uttara Phalguni | H bha; R Akrep; R Terazi; H pa | Purva Bhadrapada | H kha; H ga | [ ] |
+| 22 | Abhijit | batı | Rohini | Purva Phalguni | H ja; R Yay; U aṃ; R Başak; H ṭa | Shatabhisha | U ṝ | [ ] |
+| 23 | Shravana | batı | Krittika | Magha | H kha; R Oğlak; T Jaya (Per); T Bhadra (Pzt, Çar); R Aslan; H ma | Dhanishta | — | [ ] |
+| 24 | Dhanishta | kuzey | Vishakha | Shravana | — | Ashlesha | H ga; R Kova; T Rikta (Cum); T Nanda (Paz, Sal); R Yengeç; H ḍa | [ ] |
+| 25 | Shatabhisha | kuzey | Swati | Abhijit | U ṝ | Pushya | H sa; R Balık; U o; R İkizler; H ha | [ ] |
+| 26 | Purva Bhadrapada | kuzey | Chitra | Uttara Ashadha | H ga; H kha | Punarvasu | H da; R Koç; R Boğa; H ka | [ ] |
+| 27 | Uttara Bhadrapada | kuzey | Hasta | Purva Ashadha | H sa; U ai; H ja | Ardra | H ca; U ḷ; H va | [ ] |
+| 28 | Revati | kuzey | Uttara Phalguni | Mula | H da; R Kova; R Oğlak; H bha | Mrigashira | H la; H a | [ ] |
 
 ### 3.3 Onay bekleyen noktalar (sahibi)
 
 - [ ] Sağ ve solun bakışa göre tanımı (öteki okuma: izleyicinin sağı ve solu, yani tablonun yan
-      sütunlarının yer değiştirmesi).
-- [ ] **[insan]** Yan hedeflerin karşı hücrenin iki komşusu olması (öteki okuma: yan vedha
-      ızgaranın iki köşegeni boyunca yürür; o zaman Krittika'nın yanları Bharani ile Vishakha,
-      Rohini'nin yanları Ashwini ile Swati, Ashwini'nin yanları Rohini ile Jyeshtha olur).
-      Bu seçim §3.2'nin elli altı yan hedefinin kırk sekizini değiştirir ve kabul edilirse
-      yöntem kimliği `sarvatobhadra.grid_v2` olur (D17).
-- [ ] **[insan]** Vedhanın yalnızca nakshatra hücrelerine düşmesi (§3.1 #1, D10). Öteki okuma:
-      vedha çizgisi geçtiği her hücreyi vurur — harfler, ünlüler, burçlar, tithi grupları ve
-      varalar da vedha alır; ad harfi, tithi ve gün okumaları o çizgiden okunur.
-- [ ] Yalnızca retro grahanın yan vedha vermesi (öteki okuma: hızlı giden graha da verir;
-      ya da her graha her zaman üçünü birden verir).
-- [ ] Durağanlığın ayrı bir sınıf olmaması.
-- [ ] Güneş ile Ay'ın ayrı bir kuralının olmaması.
-- [ ] Düğümlerin vedha vermemesi (öteki okuma: ortalama düğüm retro sayılır ve üç vedha verir).
-- [ ] Kenarın ucundaki sekiz nakshatrada yan vedhanın düşmesi (öteki okuma: köşeden sonraki
-      nakshatraya sarması).
-- [ ] Vedhanın yalnızca geçiş grahalarından gelmesi.
+      sütunlarının yer değiştirmesi). Fable kararı (web kaynakları, basılı kaynakla
+      denetlenmedi): korunur; iki kaynak dakshina/vama'yı bakışa göre verir, biri tersini çizer
+      ve ikisi sessizdir.
+- [ ] **[insan]** Yan hedeflerin köşegen yürüyüşü olması (öteki okuma: karşı hücrenin iki
+      komşusu, yani v1'in tablosu). Fable kararı (web kaynakları, basılı kaynakla denetlenmedi):
+      **köşegen benimsendi** (D17); §3.2'nin elli altı yan hedefinin elli altısı da değişti,
+      karşı sütunu 28 satırda aynı durdu ve yöntem kimliği `sarvatobhadra.grid_v2` oldu.
+- [ ] **[insan]** Vedhanın yalnızca nakshatra hücrelerinde bitmesi (§3.1 #1, D10). Fable kararı
+      (web kaynakları, basılı kaynakla denetlenmedi): korunur, ama yan vedhanın yolundaki
+      hücreler artık raporda görünür; ad harfi ile tithi okumaları yine kapsam dışıdır.
+- [ ] Her grahanın üçünü birden vermesi (öteki okuma: hareket dizesine göre tek yön — retroda
+      sağ, hızlıda sol, orta hızda karşı). Fable kararı (web kaynakları, basılı kaynakla
+      denetlenmedi): değişti; **bu maddenin güveni düşüktür.** Tek yönlü okuma graha başına
+      hız eşiği ister, eşikler kaynaktan kaynağa değişir; üç yönlü okuma tek yönlünün üst
+      kümesidir ve hiçbir çizgiyi gizlemez. Basılı kaynak tek yönü ve eşikleri veriyorsa bu
+      ayrıca `grid_v3` olarak ele alınmalıdır.
+- [ ] Durağanlığın ayrı bir sınıf olmaması. Fable kararı (web kaynakları, basılı kaynakla
+      denetlenmedi): korunur; hiçbir kaynak onu ayırmaz.
+- [ ] Güneş ile Ay'ın ayrı bir kuralının olmaması. Fable kararı (web kaynakları, basılı kaynakla
+      denetlenmedi): korunur; üç yönlü okumada ayrı kural gerekmez.
+- [ ] Düğümlerin de vedha vermesi (öteki okuma: v1'deki gibi hiç vermemesi). Fable kararı (web
+      kaynakları, basılı kaynakla denetlenmedi): değişti; bütün kaynaklarda düğümler vedha
+      verir, "her gün üç vedha" klasik okumanın kendisidir (D15 geri alındı).
+- [ ] Kenarın ucundaki sekiz nakshatrada yan vedhanın düşmemesi. Fable kararı (web kaynakları,
+      basılı kaynakla denetlenmedi): değişti; köşegen okumada düşen de saran da yoktur, o sekiz
+      köşegen yalnızca tek adımdır.
+- [ ] Vedhanın yalnızca geçiş grahalarından gelmesi. Uygulama kararı; korunur.
 
 ## 4. Elle denetim kaydı (Plan 31 Task 8)
 
@@ -196,41 +239,41 @@ danışanları kullanılır.
 - [x] **[otomatik]** 28'li bölüm: yaylar boşluksuz ve toplamı 360°; Abhijit'in yayı Uttara
   Ashadha'nın son padası ile Shravana'nın on beşte biridir; 0,25° adımla bütün çemberde 27'li
   bölümle uyuşur; sınırlar ve çember dönüşü kesindir. (`nakshatra28.rs` dört test)
-- [x] **[otomatik]** Izgara: 81 hücrenin her biri bir kez dolar (28 + 12 + 7 + 5 + 16 + 8 + 4 + 1);
+- [x] **[otomatik]** Izgara: 81 hücrenin her biri bir kez dolar (28 + 16 + 20 + 12 + 5);
   üretilen tablo elle yazılmış ikinci yazımla hücre hücre aynıdır; dış kuşak Krittika'dan saat
-  yönündedir ve köşeleri ara yönlere bırakır; iç kuşaklar burçları, ünlüleri ve ses sınıflarını
-  sırayla taşır; dört hareketli burç ikinci kuşağın köşelerindedir; hücre aramaları birbirinin
-  tersidir. (`grid.rs` beş test)
-- [x] **[otomatik]** Vedha: hedefler elle yazılmış 28 satırlık tabloyla aynıdır; karşı bağıntısı
-  bakışımlıdır ve on dört çift verir, hedef her zaman karşı kenardadır; sağ ile sol karşılıklıdır
-  ve yalnızca kenarların ucundaki sekiz nakshatrada düşer; düz giden graha bir, retro iki ya da
-  üç vuruş verir ve sıra karşı, sağ, soldur; aralık dışı numara kenarsız ve hedefsizdir.
-  (`vedha.rs` beş test)
+  yönündedir ve köşeleri ünlülere bırakır; her kuşak köşesi ünlüsünü taşır ve ara yönünü bilir;
+  iç kuşaklar ad harflerini, burçları ve tithi gruplarını sırayla taşır; sabit burçlar
+  kenarların başındadır; hücre aramaları birbirinin tersidir. (`grid.rs` altı test)
+- [x] **[otomatik]** Vedha: hedefler ve köşegen yolları elle yazılmış 28 satırlık tabloyla
+  aynıdır; karşı bağıntısı bakışımlıdır ve on dört çift verir, hedef her zaman karşı kenardadır;
+  her nakshatranın iki yan hedefi vardır ve sağ ile sol karşılıklıdır; her graha karşı, sağ, sol
+  sırasında üç vuruş verir ve yollar yalnızca iç hücrelerden geçer; aralık dışı numara kenarsız
+  ve hedefsizdir. (`vedha.rs` beş test)
 - [x] **[otomatik]** Toplayıcı: dokuz doğum grahası `Graha::ALL` sırasında hücrelerine oturur,
   padası 27'li bölümdendir ve Abhijit'te boştur; geçiş anı verilmezse geçiş ve vedha boştur;
-  vedhayı yalnızca geçiş grahaları verir ve düğümler vermez; retro geçiş grahası üç hücreyi
-  vurur ve vurulan doğum grahalarını `Graha::ALL` sırasında yazar; geçiş anı haritadan önce
+  vedhayı yalnızca geçiş grahaları verir ve düğümler de verir; geçiş grahası iki köşegeni yürür,
+  üç hücreyi vurur ve vurulan doğum grahalarını `Graha::ALL` sırasında yazar; geçiş anı haritadan önce
   denetlenir; doğum saati bilinmiyorsa yerleşim değişmez ve rapor `approximate` taşır;
   tropikal-rasi kipi yerleşimi değiştirmez. (`collect.rs` dört test)
 - [x] **[otomatik]** Komut: `compute_sarvatobhadra` gerçek motorla golden anların hepsinde ve iki
   zodyak kipinde çalışır; yerleşim haritanın nakshatrasıyla, vedha `compute_transits`'in geçiş
   grahalarıyla uyuşur; hataları var olan kodlara eşler (`invalid_location`,
   `invalid_transit_input{field}`, `unsupported_schema_version`); ms bütçesinin altındadır.
-  (`app/src-tauri/tests/sarvatobhadra.rs`, ölçülen ortanca 906 µs, bütçe 15 ms)
+  (`app/src-tauri/tests/sarvatobhadra.rs`, ölçülen ortanca 635 µs, bütçe 15 ms)
 - [x] **[otomatik]** Izgara bileşeni: dokuz satır dokuz sütun, her hücre içeriğini sözle söyler,
-  grahalar hücrelerinde ve tam adlarıyla okunur, vedha işareti biçim ve sözdür, seçim değişince
-  ızgara yeniden kurulmaz. (`SbcGrid.test.tsx` yedi test)
+  grahalar hücrelerinde ve tam adlarıyla okunur, vedha işareti ile köşegen yolunun işareti biçim
+  ve sözdür, seçim değişince ızgara yeniden kurulmaz. (`SbcGrid.test.tsx` dokuz test)
 - [x] **[otomatik]** Panel: doğum ve geçiş yerleşimi, varsayılan seçim Ay, seçim değişince
-  işaretler değişir, düğüm vedha vermez, vurulan doğum grahaları sözle listelenir, geçiş anı
+  işaretler değişir, düğüm de vedha verir, vurulan doğum grahaları sözle listelenir, geçiş anı
   değişince rapor yeniden istenir ve ızgara yerinde durur, hata `role="alert"` ve yeniden
   denenir, geçiş anı yokken seçici `aria-disabled` taşır ama odak sırasında durur, "doğrulanmamış
-  tablo" notu üç dilde görünür ve harfler çevrilmez. (`SarvatobhadraPanel.test.tsx` on bir test;
+  tablo" notu üç dilde görünür ve harfler çevrilmez. (`SarvatobhadraPanel.test.tsx` on iki test;
   `app/e2e/sarvatobhadra.desk.spec.ts` iki akış)
-- [x] **[otomatik]** Görsel temeller: açık tema, koyu tema ve retro grahanın üç işareti
+- [x] **[otomatik]** Görsel temeller: açık tema, koyu tema ve bir grahanın iki köşegen yolu
   (`app/e2e/sarvatobhadra.visual.spec.ts`, üç PNG; yalnızca yerelde koşar).
 - [x] **[otomatik]** Bütün kapılar yeşildir: `cargo fmt`, `clippy -D warnings`,
-  `cargo test --workspace`, MSRV `cargo check`, `pnpm test` (1110 test), `pnpm build`, e2e ve
-  görsel (67 test). `cargo deny check` yalnızca tabandan gelen `serde_json` (RUSTSEC-2026-0649,
+  `cargo test --workspace`, MSRV `cargo check`, `pnpm test` (1120 test), `pnpm build`, e2e ve
+  görsel (68 test). `cargo deny check` yalnızca tabandan gelen `serde_json` (RUSTSEC-2026-0649,
   RUSTSEC-2026-0650) ve yanked `pin-project-lite` uyarılarını verir; bu plan bağımlılık
   eklemedi, `Cargo.lock` değişmedi.
 
@@ -238,6 +281,11 @@ danışanları kullanılır.
 - [ ] **[insan]** §2.2'nin dokuz satırı basılı bir kaynakla hücre hücre karşılaştırılır.
 - [ ] **[insan]** §3.2'nin yirmi sekiz satırı basılı bir kaynakla karşılaştırılır; sağ ile solun
   yönü (§3.3) karara bağlanır.
+- [ ] **[insan]** Baskıya bakılınca yapılacak en kısa denetim (dördü de §2.2 ile §3.2'yi
+  bağlar): (1) ikinci kuşağın doğu kenarı "a va ka ha ḍa" mı; (2) orta hücre Purna mı;
+  (3) Krittika'nın üç vedhası Bharani, Shravana, Vishakha mı ve hangisi dakshina; (4) hareket
+  dizesinin şerhi tek yön mü üç yön mü diyor (tek yön diyorsa §3.3'ün düşük güvenli maddesi
+  `grid_v3` olarak yeniden açılır).
 - [ ] **[insan]** Panel gerçek uygulamada bir deneme danışanıyla açılır: ızgara dar ve geniş
   panoda okunur durur, geçiş anı değişince yerleşim yerinde güncellenir, seçili grahanın vedha
   işaretleri doğru hücrelerdedir.
@@ -258,13 +306,18 @@ başka bir yazılımla ya da çevrimiçi kaynakla karşılaştırmamıştır.
   çemberde 27'li bölümle eşleşme ve üç kısalan yayın toplamının iki tam nakshatra etmesi ayrıca
   denetlendi.
 - **Izgara.** 81 hücre, halka kuralından (32 + 24 + 16 + 8 + 1) bağımsız olarak kuruldu;
-  Rust'taki elle yazılmış tabloyla hücre hücre aynı çıktı.
-- **Vedha.** Hedefler, bakış yönünün (dc, dr) → (−dr, dc) dönüşüyle ızgaradan türetildi;
-  28 satırın üçü de (karşı, sağ, sol) Rust'ın tablosuyla aynı çıktı.
+  Rust'taki elle yazılmış tabloyla hücre hücre aynı çıktı. Grid v2'de aynı türetim yenilendi:
+  §2.2'nin 81 hücresi de karar kaydının tablosuyla eşleşti, 28 nakshatra hücresi yerinde durdu,
+  4 köşe ile 49 iç hücre değişti.
+- **Vedha.** Hedefler ve yollar, bakış yönünün (dc, dr) dönüşlerinden ızgaradan türetildi;
+  28 satırın karşı, sağ, sol sütunları ile iki yol sütunu Rust'ın tablosuyla aynı çıktı. Karşı
+  sütunu v1 ile 28/28 aynıdır, 56 yan hedefin 56'sı da değişmiştir; sekiz satırın bir yolu
+  boştur (tek adımlık köşegen).
 - **El örnekleri.** FakeEph gökyüzünün dokuz grahasının sidereal boylamı, 28'li numarası,
-  hücresi, 27'li padası ve retro durumu; anın on gün sonrası; Rohini'de retro bir grahanın üç
-  hedefi; Anuradha'da retro Jüpiter'in vurduğu doğum grahası. Hepsi testlerdeki beklenen
-  değerlerle aynıdır.
+  hücresi, 27'li padası ve retro durumu; anın on gün sonrası; Anuradha'da duran Jüpiter'in üç
+  hedefi ile sağ köşegeninin beş iç hücresi; Rohini'deki Jüpiter'in iki köşegeninin vardığı
+  Ashwini ile Swati ve oradaki doğum grahaları; düz giden Satürn'ün de üç vedha vermesi;
+  düğümlerin üç vedhası. Hepsi testlerdeki beklenen değerlerle aynıdır.
 - **Kapsam dışı.** Grahaların astronomik doğruluğu bu kayıtta yeniden türetilmemiştir; o denetim
   motorun çapraz testlerine ve sahibine kalmıştır.
 
@@ -272,5 +325,5 @@ başka bir yazılımla ya da çevrimiçi kaynakla karşılaştırmamıştır.
 
 | Tarih | Gözden geçiren | Kapsam | Sonuç |
 |---|---|---|---|
-| | | Bellekten yazılan üç tablonun basılı kaynakla karşılaştırılması (§1.2, §2.2, §3) | |
+| | | Üç tablonun basılı kaynakla karşılaştırılması (§1.2, §2.2, §3.2) | |
 | | | Sahibinin okuma seçimleri onayı (§1.3, §2.3, §3) | |
