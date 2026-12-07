@@ -174,3 +174,13 @@ pub use transit_tools::{
     EphemerisTable, Sankranti, SankrantiList, EPHEMERIS_MAX_ROWS, EPHEMERIS_MAX_STEP_DAYS,
     EPHEMERIS_METHOD, NAKSHATRA_LORDS, SANKRANTI_MAX_RANGE_DAYS, SANKRANTI_METHOD,
 };
+
+// Sarvatobhadra chakra (yol haritası Plan 31). Ayrı blok, dosyanın sonunda: eşzamanlı
+// planların alfabetik gruplardaki ve dosya başındaki ekleriyle aynı satırlara dokunmaz.
+pub mod sarvatobhadra;
+pub use sarvatobhadra::{
+    compute_sarvatobhadra, nakshatra28, sarvatobhadra, sbc_cell_of_nakshatra, sbc_content,
+    sbc_side, vedha_of, vedha_targets, Sarvatobhadra, SbcCellRef, SbcContent, SbcCorner,
+    SbcPlacement, SbcSide, SbcSoundClass, SbcVedha, VedhaDirection, VedhaHit, VedhaTargets,
+    ABHIJIT_NUMBER, NAKSHATRA28_BOUNDS, SARVATOBHADRA_GRID, SARVATOBHADRA_METHOD, SBC_VOWELS,
+};

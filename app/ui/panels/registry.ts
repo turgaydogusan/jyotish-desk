@@ -26,6 +26,7 @@ import { PanchangPanel } from "./PanchangPanel";
 import { EventSearchPanel } from "./EventSearchPanel";
 import { PrashnaFactsPanel } from "./PrashnaFactsPanel";
 import { SankrantiPanel } from "./SankrantiPanel";
+import { SarvatobhadraPanel } from "./SarvatobhadraPanel";
 import { ShadbalaPanel } from "./ShadbalaPanel";
 import { SudarshanaPanel } from "./SudarshanaPanel";
 import type { PanelDefinition } from "./types";
@@ -84,6 +85,8 @@ export const PANEL_REGISTRY: Record<KnownPanelKind, PanelDefinition> = {
   // Doğum anı ekleri (Plan 23).
   navatara: { titleKey: "panel.navatara", component: NavataraPanel },
   vimshopaka: { titleKey: "panel.vimshopaka", component: VimshopakaPanel },
+  // Sarvatobhadra (yol haritası Plan 31).
+  sarvatobhadra: { titleKey: "panel.sarvatobhadra", component: SarvatobhadraPanel },
 };
 
 const UNKNOWN: PanelDefinition = { titleKey: "panel.unknown", component: UnavailablePanel };

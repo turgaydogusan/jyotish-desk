@@ -157,6 +157,13 @@ export const commands = {
 	 */
 	computeVimshopaka: (input: ChartInput, options?: InvokeOptions) => typedError<VimshopakaReport, CommandError>(__TAURI_INVOKE("compute_vimshopaka", { input }, options)),
 	/**
+	 *  Sarvatobhadra chakra: dokuz doğum grahasının 81 hücrelik ızgaradaki yeri (28'li nakshatra
+	 *  bölümü, Abhijit dahil). `transit_jd_ut` verilirse (transit anı: `TransitView.snapshot.jd_ut`)
+	 *  o andaki dokuz grahanın yeri ve verdikleri vedhalar da döner; arayüz an hesabı yapmaz.
+	 *  Lagna gerekmez; doğum saati bilinmiyorsa sonuç `approximate` işaretlidir.
+	 */
+	computeSarvatobhadra: (input: ChartInput, transitJdUt: number | null, options?: InvokeOptions) => typedError<Sarvatobhadra, CommandError>(__TAURI_INVOKE("compute_sarvatobhadra", { input, transitJdUt }, options)),
+	/**
 	 *  Gün panchangı: `at` anını içeren gün (gün doğumundan sonraki gün doğumuna) için beş uzvun
 	 *  gün içindeki değerleri, günün dilimleri, işaretler ve (doğum Ay'ı verilirse) tara ve chandra
 	 *  bala. `at` transit anıdır ("şimdi" Rust'ta okunur). Yer kişisel veridir: loglanmaz.
@@ -291,6 +298,12 @@ export const commands = {
 
 /* Constants */
 export const NAKSHATRA_LORDS = ["Ketu","Venus","Sun","Moon","Mars","Rahu","Jupiter","Saturn","Mercury","Ketu","Venus","Sun","Moon","Mars","Rahu","Jupiter","Saturn","Mercury","Ketu","Venus","Sun","Moon","Mars","Rahu","Jupiter","Saturn","Mercury"] as const;
+
+export const SARVATOBHADRA_GRID = [[{"kind":"direction","value":"Ishana"},{"kind":"nakshatra","value":3},{"kind":"nakshatra","value":4},{"kind":"nakshatra","value":5},{"kind":"nakshatra","value":6},{"kind":"nakshatra","value":7},{"kind":"nakshatra","value":8},{"kind":"nakshatra","value":9},{"kind":"direction","value":"Agni"}],[{"kind":"nakshatra","value":2},{"kind":"rasi","value":"Aries"},{"kind":"vara","value":"Sunday"},{"kind":"rasi","value":"Taurus"},{"kind":"vara","value":"Monday"},{"kind":"rasi","value":"Gemini"},{"kind":"vara","value":"Tuesday"},{"kind":"rasi","value":"Cancer"},{"kind":"nakshatra","value":10}],[{"kind":"nakshatra","value":1},{"kind":"tithi","value":"Purna"},{"kind":"vowel","value":0},{"kind":"vowel","value":1},{"kind":"vowel","value":2},{"kind":"vowel","value":3},{"kind":"vowel","value":4},{"kind":"vara","value":"Wednesday"},{"kind":"nakshatra","value":11}],[{"kind":"nakshatra","value":28},{"kind":"rasi","value":"Pisces"},{"kind":"vowel","value":15},{"kind":"soundClass","value":"AVarga"},{"kind":"soundClass","value":"KaVarga"},{"kind":"soundClass","value":"CaVarga"},{"kind":"vowel","value":5},{"kind":"rasi","value":"Leo"},{"kind":"nakshatra","value":12}],[{"kind":"nakshatra","value":27},{"kind":"tithi","value":"Rikta"},{"kind":"vowel","value":14},{"kind":"soundClass","value":"ShaVarga"},{"kind":"center"},{"kind":"soundClass","value":"TtaVarga"},{"kind":"vowel","value":6},{"kind":"vara","value":"Thursday"},{"kind":"nakshatra","value":13}],[{"kind":"nakshatra","value":26},{"kind":"rasi","value":"Aquarius"},{"kind":"vowel","value":13},{"kind":"soundClass","value":"YaVarga"},{"kind":"soundClass","value":"PaVarga"},{"kind":"soundClass","value":"TaVarga"},{"kind":"vowel","value":7},{"kind":"rasi","value":"Virgo"},{"kind":"nakshatra","value":14}],[{"kind":"nakshatra","value":25},{"kind":"tithi","value":"Jaya"},{"kind":"vowel","value":12},{"kind":"vowel","value":11},{"kind":"vowel","value":10},{"kind":"vowel","value":9},{"kind":"vowel","value":8},{"kind":"vara","value":"Friday"},{"kind":"nakshatra","value":15}],[{"kind":"nakshatra","value":24},{"kind":"rasi","value":"Capricorn"},{"kind":"tithi","value":"Bhadra"},{"kind":"rasi","value":"Sagittarius"},{"kind":"tithi","value":"Nanda"},{"kind":"rasi","value":"Scorpio"},{"kind":"vara","value":"Saturday"},{"kind":"rasi","value":"Libra"},{"kind":"nakshatra","value":16}],[{"kind":"direction","value":"Vayu"},{"kind":"nakshatra","value":23},{"kind":"nakshatra","value":22},{"kind":"nakshatra","value":21},{"kind":"nakshatra","value":20},{"kind":"nakshatra","value":19},{"kind":"nakshatra","value":18},{"kind":"nakshatra","value":17},{"kind":"direction","value":"Nairrita"}]] as const;
+
+export const SBC_SOUND_CLASS_LETTERS = [["a","ā","i","ī","u","ū","ṛ","ṝ","ḷ","ḹ","e","ai","o","au","aṃ","aḥ"],["ka","kha","ga","gha","ṅa"],["ca","cha","ja","jha","ña"],["ṭa","ṭha","ḍa","ḍha","ṇa"],["ta","tha","da","dha","na"],["pa","pha","ba","bha","ma"],["ya","ra","la","va"],["śa","ṣa","sa","ha"]] as const;
+
+export const SBC_VOWELS = ["a","ā","i","ī","u","ū","ṛ","ṝ","ḷ","ḹ","e","ai","o","au","aṃ","aḥ"] as const;
 
 /* Types */
 /**
@@ -2099,6 +2112,20 @@ export type SankrantiView = {
 	offset_secs: number,
 };
 
+/**  Sarvatobhadra raporu. */
+export type Sarvatobhadra = {
+	/**  Dokuz doğum grahası, `Graha::ALL` sırasında. */
+	natal: SbcPlacement[],
+	/**  Geçiş anı verildiyse dokuz geçiş grahası, `Graha::ALL` sırasında. */
+	transit: SbcPlacement[] | null,
+	transit_jd_ut: number | null,
+	/**  Geçiş grahalarının vedhaları; düğümler vedha vermez (D15). */
+	vedha: SbcVedha[],
+	/**  Doğum saati bilinmiyor. */
+	approximate: boolean,
+	method: string,
+};
+
 /**  "Aramayı sakla"nın girdisi. */
 export type SaveSearchRequest = {
 	name: string,
@@ -2116,6 +2143,34 @@ export type SavedSearch = {
 	name: string,
 	query: ChartQuery,
 	updated_at: string,
+};
+
+/**  Izgara hücresinin yeri; satır ve sütun 1'den başlar. */
+export type SbcCellRef = {
+	row: number,
+	col: number,
+};
+
+/**  Bir grahanın ızgaradaki yeri. */
+export type SbcPlacement = {
+	graha: Graha,
+	/**  28'li numara, 1..=28. */
+	nakshatra: number,
+	cell: SbcCellRef,
+	/**  27'li bölümün padası; Abhijit'te yoktur (D3). */
+	pada: number | null,
+	retrograde: boolean,
+};
+
+/**  Bir geçiş grahasının verdiği vedhalar. */
+export type SbcVedha = {
+	graha: Graha,
+	/**  Grahanın durduğu 28'li nakshatra. */
+	from: number,
+	/**  Karşı, sağ, sol sırasında; yan hedefi olmayan nakshatrada kısalır. */
+	hits: VedhaHit[],
+	/**  Vurulan hücrelerdeki doğum grahaları, `Graha::ALL` sırasında. */
+	natal_hit: Graha[],
 };
 
 /**  Kapsamdaki harita türü. */
@@ -2568,6 +2623,16 @@ export type VarshaReport = {
 export type VarshaView = {
 	report: VarshaReport,
 	offset_secs: number,
+};
+
+/**  Vedhanın yönü. */
+export type VedhaDirection = "Front" | "Right" | "Left";
+
+/**  Bir grahanın verdiği tek vedha. */
+export type VedhaHit = {
+	direction: VedhaDirection,
+	/**  28'li numara. */
+	nakshatra: number,
 };
 
 export type ViewState = {

@@ -33,6 +33,7 @@ export const PANEL_KINDS = [
   "ephemeris",
   "navatara",
   "vimshopaka",
+  "sarvatobhadra",
 ] as const;
 export type KnownPanelKind = (typeof PANEL_KINDS)[number];
 
@@ -78,6 +79,8 @@ export const MODULE_PANELS = [
   // Doğum anı ekleri (Plan 23).
   { kind: "navatara", w: 7, h: 16 },
   { kind: "vimshopaka", w: 7, h: 12 },
+  // Sarvatobhadra (yol haritası Plan 31).
+  { kind: "sarvatobhadra", w: 9, h: 22 },
 ] as const satisfies readonly { kind: KnownPanelKind; w: number; h: number }[];
 export type ModulePanelKind = (typeof MODULE_PANELS)[number]["kind"];
 
