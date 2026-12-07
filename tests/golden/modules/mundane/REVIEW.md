@@ -17,6 +17,7 @@ ile olay durumu `app/ui/mundane/{OpenAsChart.tsx,store.ts}`, istek yönetimi
 1. **Olayın seçimi.** “Harita olarak aç” seçicisi Sankranti listesinden Güneş girişlerini,
    Olay aramasından yeni ayı, dolunayı ve Güneş/Ay tutulmasını alır. Seçilen satırın anı
    yeniden aranmaz; tutulmada bu an küresel en büyük evredir, yerel en büyük evre değildir.
+   Tutulmanın seçicideki tarih ve dakikası satırla aynıdır; ikisi de arama yerinin saatini gösterir.
    Seçim oturumluktur ve açık haritanın UUID'sine bağlıdır; aynı sayısal kimlikle açılan
    başka bir haritaya geçmez. Olay seçilmezse Rust, seçilen yerin takvim yılına ait Mesha
    Sankrantisi'ni (Güneş'in sidereal Koç'a girişi) bulur; bu an tropikal-rasi kipinde
@@ -57,6 +58,9 @@ Otomatik denetim, sahibin varsayılan yer seçimini veya gerçek uygulama deneti
   `the Sankranti list offers its twelve ingresses as charts`,
   `%s does not offer a previous chart's rows after source ID reuse`;
   `app/ui/mundane/OpenAsChart.test.tsx`: `the chosen event is written to the store of the open chart and the panel is added once`)
+- [x] **[otomatik]** Tutulmanın kesirli yerel ortalama saatle bulunan dakikası seçicide
+  satırla aynı yazılır; yerel görünürlük bilinmese de gösterilir.
+  (`app/ui/panels/EventSearchEclipses.test.tsx`: `the row, transit button and chart chooser use the exact global minute (%s)`)
 - [x] **[otomatik]** Bulunulan yer varsayılandır; yer yokken hesap istenmez, yeni istek
   beklerken önceki harita kalır ve eski yanıt düşer. Panel metinleri üç dilde vardır.
   (`app/ui/panels/MundanePanel.test.tsx`: `the place choice and the chart style are panel settings; the home place is the default`,

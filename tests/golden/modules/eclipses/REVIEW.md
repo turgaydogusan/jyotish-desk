@@ -20,6 +20,9 @@ denetimi `app/src-tauri/tests/eclipses.rs`, arayüz ve tarayıcı denetimleri a�
    yerel öğle anından 12 saat çıkarılır (`day_start_jd`). Bu sınır günün ilk geçerli anı olmayabilir;
    sınıra yakın bir tutulma, yerel tarihine göre beklenenin aksine listeye girebilir ya da
    listeden düşebilir. `eclipse.swe_v1`, tutulmayı yerden bağımsız en büyük evre anıyla listeler.
+   Satır, transit düğmesinin erişilebilir adı ve harita seçicisi bu anın aynı duvar dakikasını
+   gösterir. Saat dilimi ya da kesirli yerel ortalama saat o anda uygulanır; görünürlük
+   bilinmese de küresel en büyük evrenin dakikası gösterilir.
    Güneş tutulması tam, halka biçimli, halka-tam veya parçalı; Ay tutulması tam, parçalı
    veya yarı gölge olabilir.
    İki tür de isteğe bağlıdır, graha seçimi istemez ve önceki varsayılan seçimi değiştirmez.
@@ -62,6 +65,8 @@ Otomatik denetim, sahibin seçimlerini veya gerçek uygulama denetimini onaylama
   hatasından ayırır. (`crates/ephemeris/tests/eclipses.rs`: `direct_eclipse_*`,
   `the_swiss_search_reports_exhaustion_at_the_upper_edge`;
   `crates/jyotish-core/src/eclipse/facts.rs`: `calculation_failures_propagate_even_within_the_final_400_days`)
+- [x] **[otomatik]** Doğrulanmış kaynaklardan yenileme, derlenen tutulma araması simgesini
+  ve depodaki kaynaklarla eşitliği korur. (`scripts/check-vendor-swisseph.sh`)
 - [x] **[otomatik]** Güneş tutulması tümüyle görünürken ya da ufukta kesilirken yerel en büyük evre
   bulunur. Güneş tutulma boyunca ufkun altındaysa görünürlük yoktur. Ay tutulmasında
   Ay'ın ufkun üzerinde oluşu aranır. (`crates/jyotish-core/src/eclipse/local.rs`:
@@ -70,7 +75,7 @@ Otomatik denetim, sahibin seçimlerini veya gerçek uygulama denetimini onaylama
   `a_solar_eclipse_below_the_horizon_or_off_the_path_is_not_seen`,
   `a_lunar_eclipse_is_seen_while_the_moon_is_up`)
 - [x] **[otomatik]** 5 Ocak 1935 parçalı güneş tutulmasının temasları bilinmese de türü,
-  en büyük evresi ve çevresindeki diğer olay satırları listelenir. Yerel bakış yapılmaz.
+  en büyük evresi, duvar dakikası ve çevresindeki diğer olay satırları listelenir. Yerel bakış yapılmaz.
   (`crates/ephemeris/tests/eclipses.rs`: `a_grazing_solar_eclipse_has_a_maximum_without_contacts`;
   `crates/jyotish-core/src/eclipse/local.rs`: `missing_contacts_leave_local_visibility_unknown_without_sampling`;
   `app/src-tauri/tests/eclipses.rs`: `a_grazing_solar_eclipse_does_not_drop_the_other_event_rows`)
@@ -94,14 +99,15 @@ Otomatik denetim, sahibin seçimlerini veya gerçek uygulama denetimini onaylama
   görünürlüğü, açık harita yokken boş temas listesi ve Dallas örneğinin doğum yakınlığı sınanır.
   (`app/src-tauri/tests/eclipses.rs`: `eclipse_rows_run_on_the_engine_thread_with_their_facts`)
 - [x] **[otomatik]** Yerel en büyük evrede saat dilimi geçişi ve takvim günü, gerçek Ay
-  tutulmasında kesirli yerel ortalama saat sınanır. (`app/src-tauri/src/eclipse_view.rs`:
+  tutulmasının iki en büyük evresinde de kesirli yerel ortalama saat sınanır. (`app/src-tauri/src/eclipse_view.rs`:
   `the_local_maximum_uses_its_own_offset_and_actual_local_date`; `app/src-tauri/tests/eclipses.rs`:
-  `lunar_local_maximum_preserves_fractional_lmt_at_a_wall_minute_boundary`)
+  `lunar_maxima_preserve_fractional_lmt_at_a_wall_minute_boundary`)
 - [x] **[otomatik]** Satır türü, Güneş/Ay konumları, görünürlük, yerel en büyük evre ve doğum
   grahaları gösterilir; tutulma metinleri üç dilde vardır.
   (`app/ui/panels/EventSearchEclipses.test.tsx`: `an eclipse row names the type, places the Sun and the Moon and says whether it is seen`,
   `a visible solar eclipse gives the local maximum and the magnitude; natal grahas near it are listed`,
   `unknown local visibility keeps the eclipse type and is not reported as hidden`,
+  `the row, transit button and chart chooser use the exact global minute (%s)`,
   `the local maximum uses its own wall minute and date at %s`,
   `the eclipse texts exist in the three languages`)
 - [x] **[otomatik]** Taklit IPC ile tarayıcıda Güneş/Ay tutulması süzgeçleri seçilir ve olgular

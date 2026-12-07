@@ -1062,6 +1062,8 @@ export type EclipseType = "Total" |
  */
 export type EclipseView = {
 	facts: EclipseFacts,
+	/**  Küresel en büyük evrenin arama yerindeki tarih ve saati, `YYYY-MM-DD HH:MM`. */
+	global_wall_minute: string,
 	/**  Aramanın yerinden görünüm; temas anları bilinmiyorsa `None`. */
 	local: EclipseLocal | null,
 	/**  Yerel en büyük evre bilinmiyorsa ya da tutulma görünmezse `None`. */

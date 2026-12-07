@@ -154,6 +154,32 @@ test("unknown local visibility keeps the eclipse type and is not reported as hid
 });
 
 test.each([
+  ["visible", "Seçilen yerden görünür: yerel en büyük evre 04:40, büyüklük 0,09"],
+  ["unknown", "Yerel görünürlük belirlenemedi"],
+] as const)("the row, transit button and chart chooser use the exact global minute (%s)", async (visibility, sight) => {
+  const view = eclipseFixture().year;
+  const september = view.eclipses[2];
+  const row = view.events.find(({ event }) => event.kind === "LunarEclipse" && event.jd_ut === september.facts.max_jd_ut)!;
+  // 28,9269° doğuda kesirli yerel ortalama saat: yuvarlanmış ofset 04:39 gösterir.
+  const minute = "2024-09-18 04:40";
+  const eclipse = {
+    ...september,
+    global_wall_minute: minute,
+    local: visibility === "visible" ? september.local : null,
+    local_max: visibility === "visible" ? { wall_minute: minute, different_date: false } : null,
+  };
+  await search(
+    { ...view, events: [{ ...row, offset_secs: 6_942 }], eclipses: [eclipse] },
+    { kinds: ["LunarEclipse"], grahas: [] },
+  );
+  const button = within(screen.getByRole("rowheader")).getByRole("button");
+  expect.soft(button).toHaveTextContent(minute);
+  expect.soft(button).toHaveAccessibleName(`${minute}: transit tarihini bu ana götür`);
+  expect.soft(screen.getByRole("combobox", { name: "Harita olarak aç" })).toHaveDisplayValue(`${minute} · Ay tutulması (parçalı)`);
+  expect(eclipseRows()[0].facts).toEqual([sight]);
+});
+
+test.each([
   ["2024-04-07T03:10:00Z", "2024-04-06 23:10", false, "23:10"],
   ["2024-04-07T04:10:00Z", "2024-04-07 00:10", true, "2024-04-07 00:10"],
 ])("the local maximum uses its own wall minute and date at %s", async (instant, wall_minute, different_date, shown) => {
@@ -165,9 +191,11 @@ test.each([
   row.event.jd_ut = jd("2024-04-07T02:50:00Z");
   row.offset_secs = -10_800;
   eclipse.facts.max_jd_ut = row.event.jd_ut;
+  eclipse.global_wall_minute = "2024-04-06 23:50";
   eclipse.local = { visible: true, max_jd_ut: jd(instant), magnitude: 0.5 };
   eclipse.local_max = { wall_minute, different_date };
   await search({ ...view, events: [row], eclipses: [eclipse] }, { kinds: ["SolarEclipse"], grahas: [] });
+  expect(within(screen.getByRole("rowheader")).getByRole("button")).toHaveTextContent("2024-04-06 23:50");
   expect(eclipseRows()[0].facts).toEqual([`Seçilen yerden görünür: yerel en büyük evre ${shown}, büyüklük 0,50`]);
 });
 

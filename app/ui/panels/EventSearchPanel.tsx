@@ -264,12 +264,14 @@ function Results({ search, stale, statusId, chartUuid }: { search: EventSearch; 
     return [e.sign === null ? null : t(`sign.${signIndex(e.sign)}`), e.nakshatra === null ? null : nakshatraName(e.nakshatra), lord(row)].filter((x) => x !== null).join(" · ");
   };
   const day = (jd: number | null, offset: number) => formatJdDate(jd, offset);
+  const wallMinute = ({ event, offset_secs }: SkyEventView, eclipse = eclipseOf(view, event)) =>
+    eclipse?.global_wall_minute ?? `${day(event.jd_ut, offset_secs)} ${formatJdClock(event.jd_ut, offset_secs, event.jd_ut)}`;
   // Haritası açılabilen satırlar: an ve olay adıyla.
   const mundane: MundaneOption[] = shown.flatMap((row) => {
     const kind = MUNDANE_KINDS[row.event.kind];
     const jd = row.event.jd_ut;
     if (kind === undefined || jd === null) return [];
-    return [{ event: { kind, jd_ut: jd }, label: `${day(jd, row.offset_secs)} ${formatJdClock(jd, row.offset_secs, jd)} · ${label(row)}` }];
+    return [{ event: { kind, jd_ut: jd }, label: `${wallMinute(row)} · ${label(row)}` }];
   });
   // Kesilen liste son olayın anına dek taranmıştır: an, o olayın kendi ofsetiyle yazılır.
   const until = formatJdMinute(view.scanned_to_jd_ut, view.events.at(-1)?.offset_secs ?? view.to_offset_secs);
@@ -306,8 +308,8 @@ function Results({ search, stale, statusId, chartUuid }: { search: EventSearch; 
             <tbody>
               {shown.map((row, n) => {
                 const jd = row.event.jd_ut;
-                const when = `${day(jd, row.offset_secs)} ${formatJdClock(jd, row.offset_secs, jd)}`;
                 const eclipse = eclipseOf(view, row.event);
+                const when = wallMinute(row, eclipse);
                 return (
                   <tr key={`${n}:${jd}`} data-event={row.event.kind}>
                     <th scope="row">

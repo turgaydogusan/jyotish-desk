@@ -82,13 +82,17 @@ fn a_grazing_solar_eclipse_does_not_drop_the_other_event_rows() {
     let _guard = ENGINE_TEST.lock().unwrap_or_else(|e| e.into_inner());
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
     let engine = Engine::spawn(root.join("../../data/ephe")).expect("spawn engine");
+    let utc = MuhurtaPlace {
+        tz: TzChoice::Fixed(0),
+        ..istanbul()
+    };
     let view = event_search_blocking(
         &engine,
         &SearchRegistry::default(),
         spec(
             "1935-01-01",
             "1935-01-31",
-            istanbul(),
+            utc,
             &[
                 SkyEventKind::SolarEclipse,
                 SkyEventKind::NewMoon,
@@ -116,10 +120,14 @@ fn a_grazing_solar_eclipse_does_not_drop_the_other_event_rows() {
     assert_eq!((e.facts.begin_jd_ut, e.facts.end_jd_ut), (None, None));
     assert_eq!(e.local, None);
     assert_eq!(e.local_max, None);
+    assert_eq!(
+        serde_json::to_value(e).unwrap().get("global_wall_minute"),
+        Some(&json!("1935-01-05 05:35"))
+    );
 }
 
 #[test]
-fn lunar_local_maximum_preserves_fractional_lmt_at_a_wall_minute_boundary() {
+fn lunar_maxima_preserve_fractional_lmt_at_a_wall_minute_boundary() {
     let _guard = ENGINE_TEST.lock().unwrap_or_else(|e| e.into_inner());
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
     let engine = Engine::spawn(root.join("../../data/ephe")).expect("spawn engine");
@@ -149,8 +157,13 @@ fn lunar_local_maximum_preserves_fractional_lmt_at_a_wall_minute_boundary() {
         Some(eclipse.facts.max_jd_ut)
     );
     assert_eq!(view.events[0].offset_secs, 6_942);
+    assert_eq!(view.events[0].event, eclipse.facts.event());
     // Kesirli ofsetle 04:40:00.037; saniyeye yuvarlanmış ofsetle 04:39:59.581.
     let value = serde_json::to_value(eclipse).unwrap();
+    assert_eq!(
+        value.get("global_wall_minute"),
+        Some(&json!("2024-09-18 04:40"))
+    );
     assert_eq!(
         value.get("local_max"),
         Some(&json!({

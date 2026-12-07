@@ -5,7 +5,10 @@ SWE_TAG="v2.10.03"
 # Etiket hareketli olabilir; kaynak bu commit'e sabitlenir (git ls-remote ile çözüldü).
 SWE_COMMIT="175e1fcb3108bcd5c0d146c803f51dcf23508012"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-SRC="$(mktemp -d)/swisseph"
+TMP="$(mktemp -d)"
+trap 'rm -rf "$TMP"' EXIT
+SRC="$TMP/swisseph"
+VENDOR="$TMP/vendor"
 DEST="$ROOT/crates/ephemeris/vendor/swisseph"
 EPHE="$ROOT/data/ephe"
 
@@ -15,12 +18,14 @@ if [ "$(git -C "$SRC" rev-parse HEAD)" != "$SWE_COMMIT" ]; then
   exit 1
 fi
 
-rm -rf "$DEST"
-mkdir -p "$DEST" "$EPHE"
-cp "$SRC"/*.c "$SRC"/*.h "$DEST"/
+# Yama doğrulanmış kaynakta tutmazsa mevcut kaynak ve veri dosyalarına dokunulmaz.
+git -C "$SRC" apply --index --whitespace=error "$ROOT/scripts/patches/swisseph-eclipse-search.patch"
+mkdir "$VENDOR"
+cp "$SRC"/*.c "$SRC"/*.h "$VENDOR"/
 # Etiketteki, kütüphanede kullanılmayan bağımsız örnek/araç programları (build.rs derlemez); swetest.c fixture üretimi için kalır.
-rm -f "$DEST"/swemini.c "$DEST"/swevents.c "$DEST"/swephgen4.c "$DEST"/sweasp.c "$DEST"/sweclips.c "$DEST"/sweephe4.c
-cp "$SRC"/LICENSE "$DEST"/LICENSE
+rm -f "$VENDOR"/swemini.c "$VENDOR"/swevents.c "$VENDOR"/swephgen4.c "$VENDOR"/sweasp.c "$VENDOR"/sweclips.c "$VENDOR"/sweephe4.c
+cp "$SRC"/LICENSE "$VENDOR"/LICENSE
+echo "$SWE_TAG" > "$VENDOR"/VERSION
 
 # Veri dosyaları v2.10.03 tag'inde yok (astro.com/ftp/.../ephe da 404); resmi repodan sabit commit SHA ile alınır.
 EPHE_SHA="e308765d10b9463ab0ed53b102ad454820ee0b43"
@@ -33,8 +38,6 @@ EPHE_HASHES=(
 sha256() {
   if command -v shasum >/dev/null 2>&1; then shasum -a 256 "$1" | awk '{print $1}'; else sha256sum "$1" | awk '{print $1}'; fi
 }
-TMP="$(mktemp -d)"
-trap 'rm -rf "$TMP"' EXIT
 for i in "${!EPHE_FILES[@]}"; do
   f="${EPHE_FILES[$i]}"
   curl -fsSL -o "$TMP/$f" "https://raw.githubusercontent.com/aloistr/swisseph/$EPHE_SHA/ephe/$f"
@@ -44,8 +47,10 @@ for i in "${!EPHE_FILES[@]}"; do
     exit 1
   fi
 done
+mkdir -p "$(dirname "$DEST")" "$EPHE"
+rm -rf "$DEST"
+mv "$VENDOR" "$DEST"
 for f in "${EPHE_FILES[@]}"; do
   mv "$TMP/$f" "$EPHE/$f"
 done
-echo "$SWE_TAG" > "$DEST"/VERSION
 ls -la "$DEST" "$EPHE"

@@ -4,9 +4,9 @@
 //! Sonuç saklanmaz (K1).
 //!
 //! Gizlilik: yer ve doğum boylamları yalnızca bellekte kullanılır; sonuca yer ve boylam değil,
-//! görünürlük, yerel en büyük evrenin saati ve ayrılık yazılır. Hata yalnızca alan adı taşır.
+//! görünürlük, en büyük evrelerin saatleri ve ayrılık yazılır. Hata yalnızca alan adı taşır.
 
-use atlas::moment::local_datetime_at;
+use atlas::{moment::local_datetime_at, Date, DateTime};
 use ephemeris::SwissEph;
 use jyotish_core::{
     eclipse_local, eclipses_between, natal_contacts, CalcSettings, CoreError, EclipseFacts,
@@ -31,6 +31,8 @@ pub struct EclipseLocalMaximum {
 #[derive(Debug, Clone, PartialEq, Serialize, Type)]
 pub struct EclipseView {
     pub facts: EclipseFacts,
+    /// Küresel en büyük evrenin arama yerindeki tarih ve saati, `YYYY-MM-DD HH:MM`.
+    pub global_wall_minute: String,
     /// Aramanın yerinden görünüm; temas anları bilinmiyorsa `None`.
     pub local: Option<EclipseLocal>,
     /// Yerel en büyük evre bilinmiyorsa ya da tutulma görünmezse `None`.
@@ -39,21 +41,25 @@ pub struct EclipseView {
     pub contacts: Vec<NatalContact>,
 }
 
+fn wall_time_at(place: &MuhurtaPlace, jd_ut: f64) -> Result<DateTime, CoreError> {
+    let utc = exact_timestamp_of(jd_ut).ok_or(CoreError::NonFiniteResult("eclipse"))?;
+    local_datetime_at(&tz_spec(&place.tz), place.lon, utc)
+        .map_err(|_| CoreError::InvalidSearchInput("place"))
+}
+
+fn wall_minute(time: DateTime) -> String {
+    time.strftime("%Y-%m-%d %H:%M").to_string()
+}
+
 fn local_maximum_at(
     place: &MuhurtaPlace,
-    global_jd: f64,
+    global_date: Date,
     local_jd: f64,
 ) -> Result<EclipseLocalMaximum, CoreError> {
-    let tz = tz_spec(&place.tz);
-    let wall_time = |jd| {
-        let utc = exact_timestamp_of(jd).ok_or(CoreError::NonFiniteResult("eclipse"))?;
-        local_datetime_at(&tz, place.lon, utc).map_err(|_| CoreError::InvalidSearchInput("place"))
-    };
-    let global = wall_time(global_jd)?;
-    let local = wall_time(local_jd)?;
+    let local = wall_time_at(place, local_jd)?;
     Ok(EclipseLocalMaximum {
-        wall_minute: local.strftime("%Y-%m-%d %H:%M").to_string(),
-        different_date: local.date() != global.date(),
+        wall_minute: wall_minute(local),
+        different_date: local.date() != global_date,
     })
 }
 
@@ -77,14 +83,16 @@ pub fn eclipse_views(
     eclipses_between(se, settings, chunk.0, chunk.1, &wanted)?
         .into_iter()
         .map(|facts| {
+            let global = wall_time_at(place, facts.max_jd_ut)?;
             let local = eclipse_local(se, &facts, place.lat, place.lon)?;
             let local_max = local
                 .and_then(|view| view.max_jd_ut)
-                .map(|jd| local_maximum_at(place, facts.max_jd_ut, jd))
+                .map(|jd| local_maximum_at(place, global.date(), jd))
                 .transpose()?;
             let contacts = natal.map_or_else(Vec::new, |n| natal_contacts(&facts, n));
             Ok(EclipseView {
                 facts,
+                global_wall_minute: wall_minute(global),
                 local,
                 local_max,
                 contacts,
@@ -122,6 +130,7 @@ mod tests {
                 moon: place,
                 low_precision: false,
             },
+            global_wall_minute: String::new(),
             local: Some(EclipseLocal {
                 visible: false,
                 max_jd_ut: None,
@@ -153,11 +162,13 @@ mod tests {
         let jd =
             |hour, minute| ephemeris::julday_gregorian(2024, 4, 7, hour + (minute + 0.5) / 60.0);
         // 03:00 UTC'de UTC−3'ten UTC−4'e dönülür. Küresel an 6 Nisan 23:50'dir.
+        let global = wall_time_at(&place, jd(2.0, 50.0)).unwrap();
+        assert_eq!(wall_minute(global), "2024-04-06 23:50");
         for (hour, minute, different_date) in [
             (3.0, "2024-04-06 23:10", false),
             (4.0, "2024-04-07 00:10", true),
         ] {
-            let got = local_maximum_at(&place, jd(2.0, 50.0), jd(hour, 10.0)).unwrap();
+            let got = local_maximum_at(&place, global.date(), jd(hour, 10.0)).unwrap();
             assert_eq!(got.wall_minute, minute);
             assert_eq!(got.different_date, different_date);
         }
