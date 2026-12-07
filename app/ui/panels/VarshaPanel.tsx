@@ -161,7 +161,7 @@ function Report({ panel, opened, view, choice, placeName }: { panel: Panel; open
           <SaveAsEvent opened={opened} age={report.age} home={choice === "home"} />
         </>
       )}
-      {report.tajika !== null && <TajikaSections tajika={report.tajika} />}
+      {report.tajika != null && <TajikaSections tajika={report.tajika} />}
       {!report.time_known && (
         <p className="panel-notice" role="note">
           {t("tajika.timeUnknown")}
