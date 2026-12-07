@@ -281,7 +281,7 @@ export const en: Messages = {
     vedha: { Front: "front vedha", Right: "right vedha", Left: "left vedha" },
   },
   sarvatobhadra: {
-    unverified: "The grid and the vedha rule are written from memory: an unverified table until a printed source confirms it.",
+    unverified: "Unverified table: the grid and the vedha rule are written from memory, with no printed source confirming them yet.",
     timeUnknown: "Birth time unknown: the Moon is taken at noon 12:00; if it changes nakshatra that day its cell changes.",
     selected: "Vedha line",
     transitAt: "Transit moment: {{when}}",

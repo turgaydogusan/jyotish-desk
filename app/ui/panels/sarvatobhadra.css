@@ -4,6 +4,8 @@
   border-collapse: collapse;
   table-layout: fixed;
   width: 100%;
+  /* Dar panoda hücreler ezilmez: kutu yatay kaydırılır. */
+  min-width: 620px;
 }
 
 .sbc-grid caption {
@@ -14,7 +16,7 @@
 }
 
 .sbc-grid .sbc-head {
-  width: 14px;
+  width: 16px;
   padding: 1px;
   color: var(--text-2);
   font-weight: var(--fw-regular);

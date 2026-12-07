@@ -341,7 +341,7 @@ Yol haritası §4.15 (a) ve (d), görev taslağının (2). maddesi; D4–D9, D28
 
 `tests/golden/modules/sarvatobhadra/REVIEW.md` yazılır: okuma kuralları (1. 28'li bölüm, 2. ızgara, 3. vedha — vedha bölümü Task 3'te doldurulur), Tablo 1 ve Tablo 2 hücre hücre, sahibin açık kutuları, elle denetim kaydının iskeleti.
 
-- [ ] **Step 3: Kapılar ve commit**
+- [x] **Step 3: Kapılar ve commit**
 
 ```bash
 cargo fmt --all -- --check && cargo clippy --workspace --all-targets -- -D warnings
@@ -522,8 +522,8 @@ Yol haritası görev taslağının (7). maddesi; D8, D22–D25.
 - Create: `app/e2e/sarvatobhadra.visual.spec.ts` ve üç PNG temeli
 - Modify: `app/ui/i18n/{tr,en,fr}.ts`, `app/ui/panels/SarvatobhadraPanel.tsx` (+test), `app/ui/panels/SbcGrid.tsx` (+test), `app/ui/panels/sarvatobhadra.css`
 
-- [ ] **Step 1: Dil ve erişilebilirlik testlerini yaz ve kırmızı koştur** — (1) üç dilde `sarvatobhadra.unverified` başlığı "Doğrulanmamış tablo" / "Unverified table" / "Table non vérifiée" ile başlar; (2) harfler üç dilde aynıdır (ünlü dizisi ve sınıf başlığı değişmez), yalnızca etiketler çevrilir; (3) ızgara kabı klavye odağı alır ve `aria-labelledby` taşır; (4) vedha işareti sözle de okunur; (5) kullanılamayan seçenek `aria-disabled` taşır ve odakta durur.
-- [ ] **Step 2: Görsel temeller**
+- [x] **Step 1: Dil ve erişilebilirlik testlerini yaz ve kırmızı koştur** — (1) üç dilde `sarvatobhadra.unverified` başlığı "Doğrulanmamış tablo" / "Unverified table" / "Table non vérifiée" ile başlar; (2) harfler üç dilde aynıdır (ünlü dizisi ve sınıf başlığı değişmez), yalnızca etiketler çevrilir; (3) ızgara kabı klavye odağı alır ve `aria-labelledby` taşır; (4) vedha işareti sözle de okunur; (5) kullanılamayan seçenek `aria-disabled` taşır ve odakta durur.
+- [x] **Step 2: Görsel temeller**
 
 ```bash
 cd app && pnpm exec playwright test --config playwright.port.config.ts --project=visual \
@@ -537,6 +537,12 @@ cd .. && lsof -i :14331
 ```bash
 git commit -m "feat(ui): three languages, accessibility and visual baselines for the Sarvatobhadra grid" -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
 ```
+
+**Gerçekleşen farklar:**
+- Üç temel görüntü: açık tema, koyu tema ve geri giden grahanın üç işareti. İlk üretimde ızgara ezilmişti: `table-layout: fixed` tablosunda başlık satırının boş köşe hücresi genişliğin çoğunu alıyordu. Köşe hücresine `sbc-head` sınıfı verildi ve tabloya `min-width: 620px` eklendi (dar panoda kutu yatay kaydırılır); temeller ondan sonra üretilip gözle incelendi.
+- "Kullanılamayan seçenek" geçiş anı olmayan durumdur: graha seçicisi `aria-disabled` taşır ama `disabled` değildir, odak sırasında durur ve seçim değişse de işaret çıkmaz.
+- Izgara kabının adı tablonun başlığıdır: `SbcGrid` artık isteğe bağlı `captionId` alıyor, böylece ad iki kez yazılmıyor.
+- "Doğrulanmamış tablo" notu öteki panellerdeki gibi bu sözle başlıyor; `sarvatobhadra.unverified` üç dilde buna göre yazıldı.
 
 ---
 

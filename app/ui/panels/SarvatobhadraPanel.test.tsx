@@ -6,6 +6,7 @@ vi.mock("../api", () => ({ api: { computeSarvatobhadra: vi.fn(), transitsAt: vi.
 import { api, type Result } from "../api";
 import type { Sarvatobhadra } from "../bindings";
 import type { Panel } from "../layout/model";
+import { setLanguage } from "../i18n";
 import { fixture, unknownTimeOpened } from "../test/fixture";
 import { renderWithStores } from "../test/render";
 import { sarvatobhadraFixture } from "../test/sarvatobhadraFixture";
@@ -67,7 +68,7 @@ test("the nine natal and the nine transit grahas sit in their own cells", async 
   expect(grahasIn(1)).toEqual(["Jü"]);
   expect(grahasIn(3)).toEqual(["Ay"]);
   expect(screen.getByText("Yöntem: sarvatobhadra.grid_v1")).toBeInTheDocument();
-  expect(screen.getByText(/doğrulanmamış tablo/)).toBeInTheDocument();
+  expect(screen.getByText(/^Doğrulanmamış tablo:/)).toBeInTheDocument();
   expect(screen.queryByText(/Doğum saati bilinmiyor/)).toBeNull();
 });
 
@@ -158,4 +159,47 @@ test("unknown birth time carries a notice; a report error is retried", async () 
   fireEvent.click(within(alert).getByRole("button", { name: "Yeniden dene" }));
   await screen.findByRole("table");
   expect(screen.queryByRole("alert")).toBeNull();
+});
+
+test("the unverified-table notice and the vedha sentence follow the language; the letters do not", async () => {
+  await setLanguage("en");
+  const first = renderWithStores(<SarvatobhadraPanel panel={panel} />);
+  await screen.findByRole("table");
+  expect(screen.getByText(/^Unverified table:/)).toBeInTheDocument();
+  expect(screen.getByText("Moon (Krittika) gives vedha: front vedha Shravana")).toBeInTheDocument();
+  // Hücredeki harf çevrilmez (K11): ünlü dizisi üç dilde aynıdır.
+  expect(screen.getByRole("table").querySelector('td[data-kind="vowel"] .sbc-text')?.textContent).toBe("a");
+  first.unmount();
+
+  await setLanguage("fr");
+  renderWithStores(<SarvatobhadraPanel panel={panel} />);
+  await screen.findByRole("table");
+  expect(screen.getByText(/^Table non vérifiée :/)).toBeInTheDocument();
+  expect(screen.getByText("Lune (Krittika) donne un vedha : vedha de face Shravana")).toBeInTheDocument();
+  expect(screen.getByRole("table").querySelector('td[data-kind="vowel"] .sbc-text')?.textContent).toBe("a");
+  await setLanguage("tr");
+  expect(screen.getByText(/^Doğrulanmamış tablo:/)).toBeInTheDocument();
+});
+
+test("the grid sits in a focusable box named by its caption", async () => {
+  renderWithStores(<SarvatobhadraPanel panel={panel} />);
+  const table = await screen.findByRole("table");
+  const box = screen.getByRole("group", { name: /^Sarvatobhadra ızgarası:/ });
+  expect(box).toHaveAttribute("tabindex", "0");
+  // Kabın adı tablonun başlığıdır: ad iki kez yazılmaz.
+  expect(box.getAttribute("aria-labelledby")).toBe(table.querySelector("caption")?.id);
+});
+
+test("without a transit moment the graha selector says it cannot be used but keeps its place in the focus order", async () => {
+  vi.mocked(api.transitsAt).mockImplementation(async () => ({ status: "error", error: { code: "invalid_julian_day", params: { jd: "1" } } }));
+  renderWithStores(<SarvatobhadraPanel panel={panel} />);
+  await screen.findByText("Geçiş anı yok: yalnızca doğum yerleşimi.");
+  const select = screen.getByLabelText("Vedha çizgisi");
+  expect(select).toHaveAttribute("aria-disabled", "true");
+  expect(select).not.toBeDisabled();
+  select.focus();
+  expect(select).toHaveFocus();
+  // Seçim değişse de işaret çıkmaz: vedha verecek geçiş grahası yoktur.
+  fireEvent.change(select, { target: { value: "Saturn" } });
+  expect(marks()).toEqual([]);
 });

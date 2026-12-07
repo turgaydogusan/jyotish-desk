@@ -26,7 +26,7 @@ test("sarvatobhadra: a palette panel that places the natal and transit grahas in
   const table = panel.getByRole("table");
   await expect(table.locator("tbody tr")).toHaveCount(9);
   await expect(table.locator("tbody tr").first().locator("td")).toHaveCount(9);
-  await expect(panel.getByText(/doğrulanmamış tablo/)).toBeVisible();
+  await expect(panel.getByText(/^Doğrulanmamış tablo:/)).toBeVisible();
   await expect(panel.getByText("Yöntem: sarvatobhadra.grid_v1")).toBeVisible();
 
   // Doğum Ay'ı Swati'de (28'li sırada 15), geçiş Ay'ı Krittika'dadır (3).

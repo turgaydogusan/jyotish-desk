@@ -280,7 +280,7 @@ export const tr = {
     vedha: { Front: "karşı vedha", Right: "sağ vedha", Left: "sol vedha" },
   },
   sarvatobhadra: {
-    unverified: "Izgara ve vedha kuralı bellekten yazılmıştır: basılı kaynakla doğrulanmamış tablodur.",
+    unverified: "Doğrulanmamış tablo: ızgara ve vedha kuralı bellekten yazılmıştır, basılı kaynak onaylamadı.",
     timeUnknown: "Doğum saati bilinmiyor: Ay öğlen 12:00 konumundadır; Ay o gün nakshatra değiştiriyorsa hücresi değişir.",
     selected: "Vedha çizgisi",
     transitAt: "Geçiş anı: {{when}}",

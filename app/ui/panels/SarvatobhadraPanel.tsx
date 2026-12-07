@@ -58,7 +58,8 @@ function Body({ opened }: { opened: OpenedClient }) {
       <TransitDate />
       <div className="module-toolbar">
         <label htmlFor={`${id}-graha`}>{t("sarvatobhadra.selected")}</label>
-        <select id={`${id}-graha`} value={selected} onChange={(e) => setSelected(e.target.value as GrahaId)}>
+        {/* Geçiş anı yokken seçici kapatılmaz, kullanılamadığı söylenir: odak sırası değişmez. */}
+        <select id={`${id}-graha`} value={selected} aria-disabled={data.transit === null} onChange={(e) => data.transit !== null && setSelected(e.target.value as GrahaId)}>
           {GRAHAS.map((graha) => (
             <option key={graha} value={graha}>
               {t(`grahaName.${graha}`)}
@@ -66,11 +67,9 @@ function Body({ opened }: { opened: OpenedClient }) {
           ))}
         </select>
       </div>
-      <p className="panel-message" id={`${id}-grid`}>
-        {data.transit === null ? t("sarvatobhadra.noTransit") : when === null ? t("sarvatobhadra.transitBusy") : t("sarvatobhadra.transitAt", { when })}
-      </p>
-      <BalaScroll labelledBy={`${id}-grid`}>
-        <SbcGrid chakra={data} selected={data.transit === null ? null : selected} />
+      <p className="panel-message">{data.transit === null ? t("sarvatobhadra.noTransit") : when === null ? t("sarvatobhadra.transitBusy") : t("sarvatobhadra.transitAt", { when })}</p>
+      <BalaScroll labelledBy={`${id}-caption`}>
+        <SbcGrid chakra={data} selected={data.transit === null ? null : selected} captionId={`${id}-caption`} />
       </BalaScroll>
       {data.transit !== null && <VedhaNote selected={selected} vedha={vedha} />}
       <p className="panel-message">{t("sarvatobhadra.legend")}</p>

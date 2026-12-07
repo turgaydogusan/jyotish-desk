@@ -281,7 +281,7 @@ export const fr: Messages = {
     vedha: { Front: "vedha de face", Right: "vedha de droite", Left: "vedha de gauche" },
   },
   sarvatobhadra: {
-    unverified: "La grille et la règle du vedha sont écrites de mémoire : table non vérifiée tant qu’une source imprimée ne la confirme pas.",
+    unverified: "Table non vérifiée : la grille et la règle du vedha sont écrites de mémoire, sans source imprimée pour les confirmer.",
     timeUnknown: "Heure de naissance inconnue : la Lune est prise à midi 12:00 ; si elle change de nakshatra ce jour-là, sa case change.",
     selected: "Ligne de vedha",
     transitAt: "Instant du transit : {{when}}",

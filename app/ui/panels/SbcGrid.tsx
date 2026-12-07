@@ -20,20 +20,24 @@ export interface SbcGridProps {
   chakra: Sarvatobhadra;
   /** Vedha çizgisi çizilen geçiş grahası; `null` ise hiçbir hücre işaretlenmez. */
   selected: GrahaId | null;
+  /** Başlığın kimliği: kaydırılan kabın adı başlıktır (`aria-labelledby`). */
+  captionId?: string;
 }
 
-export function SbcGrid({ chakra, selected }: SbcGridProps) {
+export function SbcGrid({ chakra, selected, captionId }: SbcGridProps) {
   const { t } = useTranslation();
-  const id = useId();
+  const own = useId();
+  const id = captionId ?? `${own}-caption`;
   const vedha = chakra.vedha.find((v) => v.graha === selected) ?? null;
   const transit = chakra.transit ?? [];
   const markOf = (nakshatra: number): VedhaDirection | null => vedha?.hits.find((h) => h.nakshatra === nakshatra)?.direction ?? null;
   return (
     <table className="sbc-grid">
-      <caption id={`${id}-caption`}>{t("sbc.caption")}</caption>
+      <caption id={id}>{t("sbc.caption")}</caption>
       <thead>
         <tr>
-          <td />
+          {/* Köşe hücresi: başlık sütunu dar durur, dokuz sütun eşit bölünür. */}
+          <td className="sbc-head" />
           {SARVATOBHADRA_GRID[0].map((_, col) => (
             <th key={col} scope="col" className="sbc-head">
               <span aria-hidden="true">{col + 1}</span>
