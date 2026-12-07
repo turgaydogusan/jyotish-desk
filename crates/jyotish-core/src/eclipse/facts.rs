@@ -25,8 +25,9 @@ const RANGE_EDGE_DAYS: f64 = 400.0;
 /// sonra sürer (bir motor aynı tutulmayı yeniden verse de döngü ilerler).
 const MIN_GAP_DAYS: f64 = 20.0;
 
-/// Aralığın başına düşen tutulmayı kaçırmamak için aramanın öne alındığı süre: bir saniye.
-const SEARCH_LEAD_DAYS: f64 = 1.0 / 86_400.0;
+/// Swiss Ephemeris ileri aramada başlangıçtan sonraki ilk 0,0001 günü atlar.
+/// Aralığın alt sınırını dahil etmek için arama bu eşikten daha erken başlar.
+const SEARCH_LEAD_DAYS: f64 = 0.0002;
 
 /// Tutulan cisim.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
@@ -142,8 +143,6 @@ pub fn eclipses_between<E: Ephemeris + ?Sized>(
     }
     let mut out = Vec::new();
     for kind in EclipseKind::ALL.into_iter().filter(|k| kinds.contains(k)) {
-        // Motor "bu andan sonraki" tutulmayı verir; aralığın başı dahildir, bu yüzden arama bir
-        // saniye önceden başlar (daha erken bulunan tutulma aşağıda elenir).
         let mut after = from_jd_ut - SEARCH_LEAD_DAYS;
         while after < to_jd_ut {
             let found = match eph.next_eclipse(after, kind.engine()) {
@@ -161,7 +160,7 @@ pub fn eclipses_between<E: Ephemeris + ?Sized>(
             if max >= to_jd_ut {
                 break;
             }
-            // Aramanın başından önceki bir tutulma listeye girmez; döngü yine ilerler.
+            // Aralığın başından önceki bir tutulma listeye girmez; döngü yine ilerler.
             if max >= from_jd_ut {
                 let (sun, sun_low) = place(eph, settings, Body::Sun, max)?;
                 let (moon, moon_low) = place(eph, settings, Body::Moon, max)?;
@@ -282,6 +281,22 @@ mod tests {
         assert!(between(&mut eph, JD, JD + 365.0, &[]).is_empty());
         // Tutulması olmayan gökte liste boştur.
         assert!(between(&mut FakeEph::default(), JD, JD + 365.0, &EclipseKind::ALL).is_empty());
+    }
+
+    #[test]
+    fn the_lower_bound_is_included_despite_the_engine_search_skip() {
+        use ephemeris::EclipseKind::{Lunar, Solar};
+        let mut eph = FakeEph {
+            eclipses: vec![
+                fake_eclipse(Solar, EngineType::Total, JD, 0.1),
+                fake_eclipse(Lunar, EngineType::Partial, JD - 0.00005, 0.1),
+            ],
+            eclipse_skip_days: 0.0001,
+            ..FakeEph::default()
+        };
+        let found = between(&mut eph, JD, JD + 1.0, &EclipseKind::ALL);
+        let maxima: Vec<_> = found.iter().map(|e| (e.kind, e.max_jd_ut)).collect();
+        assert_eq!(maxima, [(EclipseKind::Solar, JD)]);
     }
 
     #[test]

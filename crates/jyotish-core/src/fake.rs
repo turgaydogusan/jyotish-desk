@@ -41,9 +41,11 @@ pub(crate) struct FakeEph {
     pub epoch: f64,
     /// Son `sun_rise_set` çağrısında istenen disk tanımı.
     pub last_sun_disc: Option<SunDisc>,
-    /// Sahte tutulmalar; `next_eclipse` en büyük evresi verilen andan sonra olan ilkini döner,
+    /// Sahte tutulmalar; `next_eclipse` arama eşiğinden sonrakilerin ilkini döner,
     /// liste bitince `None`. Konumlarla tutarlı olmaları gerekmez.
     pub eclipses: Vec<Eclipse>,
+    /// Arama eşiğine eklenen süre; varsayılan 0, Swiss Ephemeris için 0,0001 gün.
+    pub eclipse_skip_days: f64,
     /// Tutulan cisim yalnızca bu aralıkta (uçlar dahil) ufkun üstündedir; varsayılan: her an.
     pub eclipse_body_up: (f64, f64),
     /// `eclipse_sight` çağrılarının sayısı (bütçe testleri).
@@ -78,6 +80,7 @@ impl Default for FakeEph {
             epoch: 2_451_545.0,
             last_sun_disc: None,
             eclipses: Vec::new(),
+            eclipse_skip_days: 0.0,
             eclipse_body_up: (f64::NEG_INFINITY, f64::INFINITY),
             sight_calls: 0,
         }
@@ -200,10 +203,11 @@ impl Ephemeris for FakeEph {
         after_jd_ut: f64,
         kind: EclipseKind,
     ) -> Result<Option<Eclipse>, EphError> {
+        let threshold = after_jd_ut + self.eclipse_skip_days;
         Ok(self
             .eclipses
             .iter()
-            .filter(|e| e.kind == kind && e.max_jd_ut > after_jd_ut)
+            .filter(|e| e.kind == kind && e.max_jd_ut > threshold)
             .min_by(|a, b| a.max_jd_ut.total_cmp(&b.max_jd_ut))
             .copied())
     }
