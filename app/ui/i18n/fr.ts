@@ -276,7 +276,7 @@ export const fr: Messages = {
       direction: "Angle {{name}}",
       center: "Cellule centrale, vide",
     },
-    natalIn: "{{graha}} natal",
+    natalIn: "{{graha}} (natal)",
     transitIn: "{{graha}} en transit",
     vedha: { Front: "vedha de face", Right: "vedha de droite", Left: "vedha de gauche" },
   },

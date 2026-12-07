@@ -168,6 +168,19 @@ test("the labels follow the language but the letters do not", async () => {
   await setLanguage("tr");
 });
 
+test("the French natal wording does not inflect, so feminine graha names agree", async () => {
+  const chakra = sarvatobhadraFixture().with_transit;
+  render(chakra);
+  const moon = chakra.natal.find((p) => p.graha === "Moon");
+  if (moon === undefined) throw new Error("natal Moon");
+  await setLanguage("fr");
+  const cell = cellAt(moon.cell.row, moon.cell.col);
+  // "Lune natal" uyuşmaz: ad dişildir. Ek, adın cinsinden bağımsız durur.
+  expect(within(cell).getByRole("button", { name: "Lune (natal)" })).toBeInTheDocument();
+  expect(cell.getAttribute("aria-label")).toContain("Lune (natal)");
+  await setLanguage("tr");
+});
+
 function name(graha: string): string {
   return { Sun: "Güneş", Moon: "Ay", Mars: "Mars", Mercury: "Merkür", Jupiter: "Jüpiter", Venus: "Venüs", Saturn: "Satürn", Rahu: "Rahu", Ketu: "Ketu" }[graha] ?? graha;
 }
