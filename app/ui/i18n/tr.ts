@@ -255,7 +255,7 @@ export const tr = {
     drishti: "Drishti",
     note: "Bhavalar eşittir: bhava ortası lagnadan 30°'lik adımlarla sayılır ve ev sistemi ayarından bağımsızdır. Bhavadhipati, lordun Shadbala toplamıdır.",
   },
-  // Sarvatobhadra ızgarası (Plan 31). Harfler (ünlüler ve ses sınıfları) IAST yazımındadır ve
+  // Sarvatobhadra ızgarası (Plan 31). Harfler (ünlüler ve ad harfleri) IAST yazımındadır ve
   // üç dilde aynıdır (K11): çevrilmez.
   sbc: {
     caption: "Sarvatobhadra ızgarası: dokuz satır, dokuz sütun; satır 1 doğu, sütun 9 güney",
@@ -265,32 +265,31 @@ export const tr = {
     rowSide: "Satır {{n}}, {{side}}",
     side: { east: "doğu", south: "güney", west: "batı", north: "kuzey" },
     direction: { Ishana: "İşana", Agni: "Agni", Nairrita: "Nairrita", Vayu: "Vayu" },
+    dayShort: { Sunday: "Paz", Monday: "Pzt", Tuesday: "Sal", Wednesday: "Çar", Thursday: "Per", Friday: "Cum", Saturday: "Cmt" },
     cell: {
       nakshatra: "Nakshatra {{name}}",
       rasi: "Burç {{sign}}",
-      vara: "Vara {{day}}",
-      tithi: "{{group}} tithi grubu",
+      tithi: "{{group}} tithi grubu: {{days}}",
       vowel: "Ünlü {{letter}}",
-      soundClass: "{{head}} dizisi: {{letters}}",
-      direction: "{{name}} köşesi",
-      center: "Orta hücre, boş",
+      consonant: "Ad harfi {{letter}}",
+      atCorner: "{{cell}}, {{name}} köşesi",
     },
     natalIn: "Doğum {{graha}}",
     transitIn: "Geçiş {{graha}}",
     vedha: { Front: "karşı vedha", Right: "sağ vedha", Left: "sol vedha" },
+    vedhaPath: { Front: "karşı vedha yolu", Right: "sağ vedha yolu", Left: "sol vedha yolu" },
   },
   sarvatobhadra: {
-    unverified: "Doğrulanmamış tablo: ızgara ve vedha kuralı bellekten yazılmıştır, basılı kaynak onaylamadı.",
+    unverified: "Doğrulanmamış tablo: ızgara ve vedha kuralı çevrimiçi kaynaklardan derlenmiştir, basılı kaynak onaylamadı.",
     timeUnknown: "Doğum saati bilinmiyor: Ay öğlen 12:00 konumundadır; Ay o gün nakshatra değiştiriyorsa hücresi değişir.",
     selected: "Vedha çizgisi",
     transitAt: "Geçiş anı: {{when}}",
     transitBusy: "Geçiş yerleşimi okunuyor",
     noTransit: "Geçiş anı yok: yalnızca doğum yerleşimi.",
-    nodeNoVedha: "{{graha}} düğümdür: vedha vermez.",
     hits: "{{graha}} ({{from}}) vedha veriyor: {{hits}}",
     natalHit: "Vurulan doğum grahaları:",
     noNatalHit: "Vurulan doğum grahası yok.",
-    legend: "İşaretler: ● karşı vedha, ▶ sağ vedha, ◀ sol vedha. Geri giden graha üç yöne de verir; ileri giden yalnızca karşıya.",
+    legend: "İşaretler: ● karşı vedha, ▶ sağ vedha, ◀ sol vedha; › ve ‹ yan vedhanın yolundaki hücrelerdir. Her graha üç yönü de verir; düğümler de verir.",
     method: "Yöntem: {{method}}",
   },
   navatara: {

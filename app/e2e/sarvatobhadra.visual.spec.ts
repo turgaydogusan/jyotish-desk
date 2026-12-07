@@ -23,24 +23,28 @@ async function openGrid(page: Page) {
   return { panel, table };
 }
 
-// Dokuz doğum ve dokuz geçiş grahasıyla ızgara, Ay'ın karşı vedhası işaretli; açık ve koyu tema.
+// Dokuz doğum ve dokuz geçiş grahasıyla ızgara, Ay'ın üç vedhası ve yan köşegenin yolu
+// işaretli; açık ve koyu tema.
 for (const theme of ["light", "dark"] as const) {
   test(`sarvatobhadra grid ${theme}`, async ({ page }) => {
     await mockIpc(page, { session: true });
     await page.addInitScript((t) => localStorage.setItem("jyotish-desk.theme.v1", t), theme);
     const { table } = await openGrid(page);
-    await expect(table.locator("td[data-vedha]")).toHaveCount(1);
+    await expect(table.locator("td[data-vedha]")).toHaveCount(3);
+    await expect(table.locator("td[data-vedha-path]")).toHaveCount(6);
     await table.scrollIntoViewIfNeeded();
     await expect(table).toHaveScreenshot(`sbc-grid-${theme}.png`);
   });
 }
 
-// Geri giden graha: üç yönün işareti bir arada (biçimle ayrışır, renkle değil; C9).
-test("sarvatobhadra grid with the three vedha marks of a retrograde graha", async ({ page }) => {
+// Başka bir grahanın köşegenleri: iki yanın yolu da üçer hücredir (biçimle ayrışır, renkle
+// değil; C9).
+test("sarvatobhadra grid with the two diagonal paths of another graha", async ({ page }) => {
   await mockIpc(page, { session: true });
   const { panel, table } = await openGrid(page);
   await panel.getByLabel("Vedha çizgisi").selectOption("Saturn");
   await expect(table.locator("td[data-vedha]")).toHaveCount(3);
+  await expect(table.locator("td[data-vedha-path]")).toHaveCount(6);
   await table.scrollIntoViewIfNeeded();
-  await expect(table).toHaveScreenshot("sbc-grid-retrograde.png");
+  await expect(table).toHaveScreenshot("sbc-grid-diagonals.png");
 });

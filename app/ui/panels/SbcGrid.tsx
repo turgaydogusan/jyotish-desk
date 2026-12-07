@@ -7,10 +7,13 @@ import { SARVATOBHADRA_GRID, type Sarvatobhadra, type SbcPlacement, type VedhaDi
 import type { GrahaId } from "../chart/types";
 import { PinButton } from "./PinButton";
 import "./sarvatobhadra.css";
-import { cellLabel, cellText, type SbcCell } from "./sbcLabels";
+import { cellDetail, cellLabel, cellText, cornerOf, type SbcCell, type SbcCorner } from "./sbcLabels";
 
 /** Vedha yönünün simgesi: biçimle ayrışır, renge bakmaz (C9). */
 const VEDHA_MARKS = { Front: "●", Right: "▶", Left: "◀" } as const satisfies Record<VedhaDirection, string>;
+
+/** Yan vedhanın yolundaki hücrenin simgesi: uçtaki hedeften inceliğiyle ayrılır. */
+const VEDHA_PATH_MARKS = { Front: "·", Right: "›", Left: "‹" } as const satisfies Record<VedhaDirection, string>;
 
 /** Satır ve sütunların kenarları: satır 1 doğu, sütun 9 güney, satır 9 batı, sütun 1 kuzey. */
 const SIDE_OF_ROW = { 1: "east", 9: "west" } as const;
@@ -31,6 +34,8 @@ export function SbcGrid({ chakra, selected, captionId }: SbcGridProps) {
   const vedha = chakra.vedha.find((v) => v.graha === selected) ?? null;
   const transit = chakra.transit ?? [];
   const markOf = (nakshatra: number): VedhaDirection | null => vedha?.hits.find((h) => h.nakshatra === nakshatra)?.direction ?? null;
+  // Yan vedha köşegen boyunca yürür: yolundaki iç hücreler de vurulur (REVIEW §3.1 #3).
+  const pathOf = (row: number, col: number): VedhaDirection | null => vedha?.hits.find((h) => h.path.some((c) => c.row === row && c.col === col))?.direction ?? null;
   return (
     <table className="sbc-grid">
       <caption id={id}>{t("sbc.caption")}</caption>
@@ -54,7 +59,15 @@ export function SbcGrid({ chakra, selected, captionId }: SbcGridProps) {
               <span className="visually-hidden">{rowLabel(row + 1, t)}</span>
             </th>
             {cells.map((cell, col) => (
-              <GridCell key={col} cell={cell} mark={cell.kind === "nakshatra" ? markOf(cell.value) : null} natal={placedIn(chakra.natal, cell)} transit={placedIn(transit, cell)} />
+              <GridCell
+                key={col}
+                cell={cell}
+                corner={cornerOf(row + 1, col + 1)}
+                mark={cell.kind === "nakshatra" ? markOf(cell.value) : null}
+                path={pathOf(row + 1, col + 1)}
+                natal={placedIn(chakra.natal, cell)}
+                transit={placedIn(transit, cell)}
+              />
             ))}
           </tr>
         ))}
@@ -63,19 +76,36 @@ export function SbcGrid({ chakra, selected, captionId }: SbcGridProps) {
   );
 }
 
-function GridCell({ cell, mark, natal, transit }: { cell: SbcCell; mark: VedhaDirection | null; natal: SbcPlacement[]; transit: SbcPlacement[] }) {
+function GridCell({ cell, corner, mark, path, natal, transit }: { cell: SbcCell; corner: SbcCorner | null; mark: VedhaDirection | null; path: VedhaDirection | null; natal: SbcPlacement[]; transit: SbcPlacement[] }) {
   const { t } = useTranslation();
-  const label = [cellLabel(cell, t), ...natal.map((p) => t("sbc.natalIn", { graha: t(`grahaName.${p.graha}`) })), ...transit.map((p) => t("sbc.transitIn", { graha: t(`grahaName.${p.graha}`) })), mark && t(`sbc.vedha.${mark}`)]
+  const label = [
+    cellLabel(cell, corner, t),
+    ...natal.map((p) => t("sbc.natalIn", { graha: t(`grahaName.${p.graha}`) })),
+    ...transit.map((p) => t("sbc.transitIn", { graha: t(`grahaName.${p.graha}`) })),
+    mark && t(`sbc.vedha.${mark}`),
+    path && t(`sbc.vedhaPath.${path}`),
+  ]
     .filter((part) => part !== null && part !== "")
     .join(". ");
+  const detail = cellDetail(cell, corner, t);
   return (
-    <td className="sbc-cell" data-kind={cell.kind} data-nakshatra={cell.kind === "nakshatra" ? cell.value : undefined} data-vedha={mark ?? undefined} aria-label={label}>
+    <td className="sbc-cell" data-kind={cell.kind} data-nakshatra={cell.kind === "nakshatra" ? cell.value : undefined} data-vedha={mark ?? undefined} data-vedha-path={path ?? undefined} aria-label={label}>
       <span className="sbc-text" aria-hidden="true">
         {cellText(cell, t)}
       </span>
+      {detail !== "" && (
+        <span className="sbc-detail" aria-hidden="true">
+          {detail}
+        </span>
+      )}
       {mark !== null && (
         <span className="sbc-mark" aria-hidden="true">
           {VEDHA_MARKS[mark]}
+        </span>
+      )}
+      {mark === null && path !== null && (
+        <span className="sbc-mark sbc-mark-path" aria-hidden="true">
+          {VEDHA_PATH_MARKS[path]}
         </span>
       )}
       {(natal.length > 0 || transit.length > 0) && (

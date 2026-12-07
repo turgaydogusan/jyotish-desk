@@ -256,7 +256,7 @@ export const fr: Messages = {
     drishti: "Drishti",
     note: "Les bhavas sont égaux : chaque milieu est compté depuis le lagna par pas de 30° et ne dépend pas du système de maisons choisi. Bhavadhipati est le total Shadbala du maître.",
   },
-  // Grille Sarvatobhadra (Plan 31). Les lettres (voyelles et classes de sons) sont en IAST et
+  // Grille Sarvatobhadra (Plan 31). Les lettres (voyelles et lettres de nom) sont en IAST et
   // identiques dans les trois langues (K11) : elles ne sont pas traduites.
   sbc: {
     caption: "Grille Sarvatobhadra : neuf lignes, neuf colonnes ; ligne 1 est, colonne 9 sud",
@@ -266,32 +266,31 @@ export const fr: Messages = {
     rowSide: "Ligne {{n}}, {{side}}",
     side: { east: "est", south: "sud", west: "ouest", north: "nord" },
     direction: { Ishana: "Ishana", Agni: "Agni", Nairrita: "Nairrita", Vayu: "Vayu" },
+    dayShort: { Sunday: "dim", Monday: "lun", Tuesday: "mar", Wednesday: "mer", Thursday: "jeu", Friday: "ven", Saturday: "sam" },
     cell: {
       nakshatra: "Nakshatra {{name}}",
       rasi: "Signe {{sign}}",
-      vara: "Vara {{day}}",
-      tithi: "Groupe de tithi {{group}}",
+      tithi: "Groupe de tithi {{group}} : {{days}}",
       vowel: "Voyelle {{letter}}",
-      soundClass: "Série {{head}} : {{letters}}",
-      direction: "Angle {{name}}",
-      center: "Cellule centrale, vide",
+      consonant: "Lettre de nom {{letter}}",
+      atCorner: "{{cell}}, coin {{name}}",
     },
     natalIn: "{{graha}} (natal)",
     transitIn: "{{graha}} en transit",
     vedha: { Front: "vedha de face", Right: "vedha de droite", Left: "vedha de gauche" },
+    vedhaPath: { Front: "trajet du vedha de face", Right: "trajet du vedha de droite", Left: "trajet du vedha de gauche" },
   },
   sarvatobhadra: {
-    unverified: "Table non vérifiée : la grille et la règle du vedha sont écrites de mémoire, sans source imprimée pour les confirmer.",
+    unverified: "Table non vérifiée : la grille et la règle du vedha viennent de sources en ligne, sans source imprimée pour les confirmer.",
     timeUnknown: "Heure de naissance inconnue : la Lune est prise à midi 12:00 ; si elle change de nakshatra ce jour-là, sa case change.",
     selected: "Ligne de vedha",
     transitAt: "Instant du transit : {{when}}",
     transitBusy: "Lecture de la position en transit",
     noTransit: "Pas d’instant de transit : positions natales seules.",
-    nodeNoVedha: "{{graha}} est un nœud : il ne donne pas de vedha.",
     hits: "{{graha}} ({{from}}) donne un vedha : {{hits}}",
     natalHit: "Grahas natals touchés :",
     noNatalHit: "Aucun graha natal touché.",
-    legend: "Marques : ● vedha de face, ▶ vedha de droite, ◀ vedha de gauche. Un graha rétrograde donne les trois directions ; un graha direct seulement celle de face.",
+    legend: "Marques : ● vedha de face, ▶ vedha de droite, ◀ vedha de gauche ; › et ‹ marquent les cases traversées par un vedha latéral. Chaque graha donne les trois directions, les nœuds aussi.",
     method: "Méthode : {{method}}",
   },
   navatara: {

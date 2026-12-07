@@ -31,14 +31,16 @@
   overflow-wrap: anywhere;
 }
 
-.sbc-cell[data-kind="center"] {
-  border-style: dashed;
-}
-
 /* Vurulan hücre: kalın kenar ve köşedeki işaret. */
 .sbc-cell[data-vedha] {
   border-color: var(--ink);
   border-width: 2px;
+}
+
+/* Yan vedhanın yolundaki hücre: kesik kenar; uçtaki hedeften biçimle ayrılır (C9). */
+.sbc-cell[data-vedha-path]:not([data-vedha]) {
+  border-color: var(--ink);
+  border-style: dashed;
 }
 
 .sbc-text {
@@ -46,9 +48,20 @@
   line-height: 1.15;
 }
 
+.sbc-detail {
+  display: block;
+  line-height: 1.15;
+  color: var(--text-2);
+  font-size: var(--fs-table);
+}
+
 .sbc-mark {
   float: inline-end;
   color: var(--ink);
+}
+
+.sbc-mark-path {
+  color: var(--text-2);
 }
 
 .sbc-grahas {

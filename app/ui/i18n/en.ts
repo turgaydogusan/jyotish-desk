@@ -256,7 +256,7 @@ export const en: Messages = {
     drishti: "Drishti",
     note: "The bhavas are equal: each midpoint is counted from the lagna in steps of 30° and does not depend on the house system setting. Bhavadhipati is the Shadbala total of the lord.",
   },
-  // Sarvatobhadra grid (Plan 31). The letters (vowels and sound classes) are IAST and the same
+  // Sarvatobhadra grid (Plan 31). The letters (vowels and name letters) are IAST and the same
   // in all three languages (K11): they are not translated.
   sbc: {
     caption: "Sarvatobhadra grid: nine rows, nine columns; row 1 east, column 9 south",
@@ -266,32 +266,31 @@ export const en: Messages = {
     rowSide: "Row {{n}}, {{side}}",
     side: { east: "east", south: "south", west: "west", north: "north" },
     direction: { Ishana: "Ishana", Agni: "Agni", Nairrita: "Nairrita", Vayu: "Vayu" },
+    dayShort: { Sunday: "Sun", Monday: "Mon", Tuesday: "Tue", Wednesday: "Wed", Thursday: "Thu", Friday: "Fri", Saturday: "Sat" },
     cell: {
       nakshatra: "Nakshatra {{name}}",
       rasi: "Sign {{sign}}",
-      vara: "Vara {{day}}",
-      tithi: "{{group}} tithi group",
+      tithi: "{{group}} tithi group: {{days}}",
       vowel: "Vowel {{letter}}",
-      soundClass: "{{head}} series: {{letters}}",
-      direction: "{{name}} corner",
-      center: "Centre cell, empty",
+      consonant: "Name letter {{letter}}",
+      atCorner: "{{cell}}, {{name}} corner",
     },
     natalIn: "Natal {{graha}}",
     transitIn: "Transit {{graha}}",
     vedha: { Front: "front vedha", Right: "right vedha", Left: "left vedha" },
+    vedhaPath: { Front: "front vedha path", Right: "right vedha path", Left: "left vedha path" },
   },
   sarvatobhadra: {
-    unverified: "Unverified table: the grid and the vedha rule are written from memory, with no printed source confirming them yet.",
+    unverified: "Unverified table: the grid and the vedha rule come from online sources, with no printed source confirming them yet.",
     timeUnknown: "Birth time unknown: the Moon is taken at noon 12:00; if it changes nakshatra that day its cell changes.",
     selected: "Vedha line",
     transitAt: "Transit moment: {{when}}",
     transitBusy: "Reading the transit placement",
     noTransit: "No transit moment: natal placement only.",
-    nodeNoVedha: "{{graha}} is a node: it gives no vedha.",
     hits: "{{graha}} ({{from}}) gives vedha: {{hits}}",
     natalHit: "Natal grahas struck:",
     noNatalHit: "No natal graha is struck.",
-    legend: "Marks: ● front vedha, ▶ right vedha, ◀ left vedha. A retrograde graha gives all three directions; a direct one only the front.",
+    legend: "Marks: ● front vedha, ▶ right vedha, ◀ left vedha; › and ‹ are the cells a side vedha passes through. Every graha gives all three directions, the nodes too.",
     method: "Method: {{method}}",
   },
   navatara: {

@@ -23,6 +23,11 @@ function text(cell: HTMLElement): string {
   return cell.querySelector(".sbc-text")?.textContent ?? "";
 }
 
+/** Hücrenin ikinci satırı: tithi hücresinde günler, köşede yön adı. */
+function detail(cell: HTMLElement): string {
+  return cell.querySelector(".sbc-detail")?.textContent ?? "";
+}
+
 function cellAt(row: number, col: number): HTMLElement {
   const cell = gridRows()[row - 1]?.[col - 1];
   if (cell === undefined) throw new Error(`cell ${row},${col}`);
@@ -64,25 +69,27 @@ test("the grid draws nine rows of nine cells with a caption and numbered headers
   expect(rowHeaders[8]).toHaveAccessibleName("Satır 9, batı");
 });
 
-test("every cell says its content in words: nakshatra, sign, vara, tithi group, letters, corner, centre", () => {
+test("every cell says its content in words: nakshatra, name letter, sign, tithi group with its days, vowel at a corner", () => {
   render(sarvatobhadraFixture().natal);
-  // Köşeler ve dış çerçeve (Tablo 2).
-  expect(cellAt(1, 1)).toHaveAccessibleName("İşana köşesi");
-  expect(cellAt(1, 9)).toHaveAccessibleName("Agni köşesi");
-  expect(cellAt(9, 1)).toHaveAccessibleName("Vayu köşesi");
-  expect(cellAt(9, 9)).toHaveAccessibleName("Nairrita köşesi");
+  // Kuşakların köşelerinde ünlü durur; yön adı hücrenin ikinci bilgisidir (REVIEW §2.9).
+  expect(cellAt(1, 1)).toHaveAccessibleName("Ünlü a, İşana köşesi");
+  expect(cellAt(1, 9)).toHaveAccessibleName("Ünlü ā, Agni köşesi");
+  expect(cellAt(9, 9)).toHaveAccessibleName("Ünlü i, Nairrita köşesi");
+  expect(cellAt(9, 1)).toHaveAccessibleName("Ünlü ī, Vayu köşesi");
+  expect(cellAt(3, 3)).toHaveAccessibleName("Ünlü ḷ, İşana köşesi");
+  // Dış çerçeve ve iç kuşaklar.
   expect(cellAt(1, 2)).toHaveAccessibleName(/^Nakshatra Krittika/);
   expect(cellAt(9, 3)).toHaveAccessibleName(/^Nakshatra Abhijit/);
-  // İçteki kuşaklar.
-  expect(cellAt(2, 2)).toHaveAccessibleName("Burç Koç");
-  expect(cellAt(2, 3)).toHaveAccessibleName("Vara Pazar");
-  expect(cellAt(3, 2)).toHaveAccessibleName("Purna tithi grubu");
-  expect(cellAt(3, 3)).toHaveAccessibleName("Ünlü a");
-  expect(cellAt(4, 5)).toHaveAccessibleName("ka dizisi: ka kha ga gha ṅa");
-  expect(cellAt(5, 5)).toHaveAccessibleName("Orta hücre, boş");
-  // Görünen söz kısa biçimdir; harf çevrilmez.
-  expect(text(cellAt(3, 3))).toBe("a");
-  expect(text(cellAt(2, 2))).toBe("Koç");
+  expect(cellAt(2, 3)).toHaveAccessibleName("Ad harfi a");
+  expect(cellAt(8, 3)).toHaveAccessibleName("Ad harfi kha");
+  expect(cellAt(3, 4)).toHaveAccessibleName("Burç Boğ");
+  expect(cellAt(4, 5)).toHaveAccessibleName("Nanda tithi grubu: Pazar, Salı");
+  expect(cellAt(5, 5)).toHaveAccessibleName("Purna tithi grubu: Cumartesi");
+  // Görünen söz kısa biçimdir; harf çevrilmez, günler kısaltılır.
+  expect(text(cellAt(2, 3))).toBe("a");
+  expect(text(cellAt(3, 4))).toBe("Boğ");
+  expect([text(cellAt(4, 5)), detail(cellAt(4, 5))]).toEqual(["Nanda", "Paz, Sal"]);
+  expect([text(cellAt(1, 1)), detail(cellAt(1, 1))]).toEqual(["a", "İşana"]);
 });
 
 test("the grahas stand in the cells of their nakshatras and are read with their full names", () => {
@@ -102,12 +109,12 @@ test("the grahas stand in the cells of their nakshatras and are read with their 
 
 test("the selected graha marks its three vedha cells with a direction and a word", () => {
   const chakra = sarvatobhadraFixture().with_transit;
-  // Üç vuruşlu (retro) bir geçiş grahası seçilir.
-  const three = chakra.vedha.find((v) => v.hits.length === 3);
-  expect(three).toBeDefined();
-  render(chakra, three?.graha ?? null);
-  expect(marks()).toEqual(expectedMarks(three?.hits ?? []));
-  for (const hit of three?.hits ?? []) {
+  const moon = chakra.vedha.find((v) => v.graha === "Moon");
+  if (moon === undefined) throw new Error("Moon vedha");
+  expect(moon.hits).toHaveLength(3);
+  render(chakra, "Moon");
+  expect(marks()).toEqual(expectedMarks(moon.hits));
+  for (const hit of moon.hits) {
     const cell = gridRows()
       .flat()
       .find((c) => c.dataset.nakshatra === String(hit.nakshatra));
@@ -115,19 +122,34 @@ test("the selected graha marks its three vedha cells with a direction and a word
   }
 });
 
-test("a graha at the end of a side marks only two cells, and no selection marks none", () => {
+test("the cells the side vedha passes through are marked as its path", () => {
   const chakra = sarvatobhadraFixture().with_transit;
-  const two = chakra.vedha.find((v) => v.hits.length === 2);
-  if (two !== undefined) {
-    render(chakra, two.graha);
-    expect(marks()).toEqual(expectedMarks(two.hits));
+  const moon = chakra.vedha.find((v) => v.graha === "Moon");
+  if (moon === undefined) throw new Error("Moon vedha");
+  render(chakra, "Moon");
+  const path = moon.hits.flatMap((hit) => hit.path.map((cell) => ({ cell, direction: hit.direction })));
+  // Geçiş Ay'ı Krittika'dadır: sol köşegeni altı iç hücreden geçer, sağ köşegeni tek adımdır.
+  expect(path).toHaveLength(6);
+  for (const { cell, direction } of path) {
+    expect(cellAt(cell.row, cell.col).dataset.vedhaPath).toBe(direction);
+    expect(cellAt(cell.row, cell.col).getAttribute("aria-label")).toContain("sol vedha yolu");
   }
-  // Seçim yoksa hiçbir hücre işaretlenmez; düğümler vedha vermez.
+  expect(gridRows().flat().filter((c) => c.dataset.vedhaPath !== undefined)).toHaveLength(6);
+  // Yolun hücreleri nakshatra değildir: uçtaki nakshatra ayrı işaretlenir.
+  expect(gridRows().flat().filter((c) => c.dataset.vedhaPath !== undefined && c.dataset.nakshatra !== undefined)).toHaveLength(0);
+});
+
+test("no selection marks nothing, and a node marks its own three cells", () => {
+  const chakra = sarvatobhadraFixture().with_transit;
   const { unmount } = render(chakra, null);
   expect(marks()).toHaveLength(0);
+  expect(gridRows().flat().filter((c) => c.dataset.vedhaPath !== undefined)).toHaveLength(0);
   unmount();
+  // Düğümler de vedha verir (REVIEW §3.1 #7).
+  const rahu = chakra.vedha.find((v) => v.graha === "Rahu");
+  if (rahu === undefined) throw new Error("Rahu vedha");
   render(chakra, "Rahu");
-  expect(marks()).toHaveLength(0);
+  expect(marks()).toEqual(expectedMarks(rahu.hits));
 });
 
 test("changing the selection moves the marks and keeps the same cells", () => {
@@ -156,15 +178,16 @@ test("changing the selection moves the marks and keeps the same cells", () => {
 test("the labels follow the language but the letters do not", async () => {
   const chakra = sarvatobhadraFixture().natal;
   render(chakra);
-  expect(cellAt(3, 3)).toHaveAccessibleName("Ünlü a");
-  const sign = text(cellAt(2, 2));
+  expect(cellAt(2, 3)).toHaveAccessibleName("Ad harfi a");
+  const sign = text(cellAt(3, 4));
   await setLanguage("fr");
   expect(screen.getByRole("table", { name: /^Grille Sarvatobhadra/ })).toBeInTheDocument();
-  expect(cellAt(3, 3)).toHaveAccessibleName("Voyelle a");
-  expect(cellAt(4, 5)).toHaveAccessibleName("Série ka : ka kha ga gha ṅa");
+  expect(cellAt(2, 3)).toHaveAccessibleName("Lettre de nom a");
+  expect(cellAt(1, 1)).toHaveAccessibleName("Voyelle a, coin Ishana");
+  expect(cellAt(4, 5)).toHaveAccessibleName("Groupe de tithi Nanda : dimanche, mardi");
   // Harf değişmez; burcun kısaltması dile uyar.
-  expect(text(cellAt(3, 3))).toBe("a");
-  expect(text(cellAt(2, 2))).not.toBe(sign);
+  expect(text(cellAt(2, 3))).toBe("a");
+  expect(text(cellAt(3, 4))).not.toBe(sign);
   await setLanguage("tr");
 });
 
