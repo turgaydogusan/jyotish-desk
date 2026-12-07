@@ -160,14 +160,14 @@ fn mesha_sankranti(
     now: Timestamp,
 ) -> Result<f64, CommandError> {
     let date: atlas::Date = today(place, now)
-        .map_err(|_| invalid("place"))?
+        .map_err(|_| invalid("moment"))?
         .parse()
         .map_err(|_| invalid("moment"))?;
     let year = i32::from(date.year());
     let start = |y: i32| {
         day_start_jd(&format!("{y:04}-01-01"), place, "moment").map_err(|_| invalid("moment"))
     };
-    let (from, to) = (start(year)?, start(year + 1)?);
+    let (from, to) = (checked_jd(start(year)?)?, checked_jd(start(year + 1)?)?);
     let settings = settings.clone();
     let moments = engine.call(move |se: &mut SwissEph| {
         jyotish_core::sankranti_moments(se, &settings, from, to)

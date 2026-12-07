@@ -118,6 +118,20 @@ fn mundane_charts_open_at_the_event_moment() {
     let settings = CalcSettings::default();
     let delhi = home("Delhi", 28.6139, 77.2090, "Asia/Kolkata");
     let dallas = home("Dallas", 32.7767, -96.7970, "America/Chicago");
+    let mut unsupported = delhi.clone();
+    unsupported.tz = TzChoice::Fixed(3_600);
+    let error = mundane_chart_blocking(
+        &engine,
+        None,
+        at(&unsupported),
+        settings.clone(),
+        Timestamp::MAX,
+    )
+    .expect_err("unsupported year");
+    assert_eq!(error.code, "invalid_transit_input");
+    assert_eq!(error.params.len(), 1);
+    assert_eq!(error.params["field"], "moment");
+
     let chart = |event: Option<MundaneEvent>, place: &HomePlace, settings: &CalcSettings| {
         mundane_chart_blocking(&engine, event, at(place), settings.clone(), now())
             .expect("mundane chart")
