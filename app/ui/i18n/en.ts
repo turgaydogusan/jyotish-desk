@@ -1215,7 +1215,7 @@ export const en: Messages = {
     },
   },
   tajika: {
-    unverified: "Unverified table: the hadda table, the panchavargiya points, the Tajika aspects, the trirashi lords, the choice of the year lord and the saham formulas await comparison with a printed source.",
+    unverified: "Unverified table: the hadda table, the panchavargiya points, the Tajika drekkana lords, the Tajika aspects, the trirashi lords, the day or night reading, the choice of the year lord and the saham formulas await comparison with a printed source.",
     timeUnknown: "The year lord and the sahams need the lagna too: not computed.",
     day: "Day year: the Sun is above the horizon at the return.",
     night: "Night year: the Sun is below the horizon at the return.",

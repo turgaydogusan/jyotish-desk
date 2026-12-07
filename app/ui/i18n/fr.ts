@@ -1215,7 +1215,7 @@ export const fr: Messages = {
     },
   },
   tajika: {
-    unverified: "Table non vérifiée : la table des hadda, les points du panchavargiya, les aspects Tajika, les maîtres trirashi, le choix du maître de l’année et les formules des sahams attendent la comparaison avec une source imprimée.",
+    unverified: "Table non vérifiée : la table des hadda, les points du panchavargiya, les maîtres des drekkana Tajika, les aspects Tajika, les maîtres trirashi, la lecture du jour ou de la nuit, le choix du maître de l’année et les formules des sahams attendent la comparaison avec une source imprimée.",
     timeUnknown: "Le maître de l’année et les sahams demandent aussi le lagna : non déterminés.",
     day: "Année de jour : le Soleil est au-dessus de l’horizon au moment du retour.",
     night: "Année de nuit : le Soleil est sous l’horizon au moment du retour.",

@@ -146,6 +146,12 @@ test("the texts exist in three languages; classical names are not translated", (
     expect(lang.tajika.lagna).toBe("lagna");
   }
   expect([tr.tajika.unverified, en.tajika.unverified, fr.tajika.unverified].map((s) => s.split(":")[0].trim())).toEqual(["Doğrulanmamış tablo", "Unverified table", "Table non vérifiée"]);
+  expect(tr.tajika.unverified).toContain("Tajika drekkana lordları");
+  expect(tr.tajika.unverified).toContain("gündüz-gece okuması");
+  expect(en.tajika.unverified).toContain("Tajika drekkana lords");
+  expect(en.tajika.unverified).toContain("day or night reading");
+  expect(fr.tajika.unverified).toContain("maîtres des drekkana Tajika");
+  expect(fr.tajika.unverified).toContain("lecture du jour ou de la nuit");
   // Fransızca metinler tipografik kesme işareti kullanır (C12).
   expect(JSON.stringify(fr.tajika)).not.toContain("'");
 });

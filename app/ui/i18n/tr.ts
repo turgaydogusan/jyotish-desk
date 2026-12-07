@@ -1214,7 +1214,7 @@ export const tr = {
     },
   },
   tajika: {
-    unverified: "Doğrulanmamış tablo: hadda tablosu, panchavargiya puanları, Tajika bakışları, üçlülük lordları, yıl lordu seçimi ve saham formülleri basılı kaynakla karşılaştırılmayı bekliyor.",
+    unverified: "Doğrulanmamış tablo: hadda tablosu, panchavargiya puanları, Tajika drekkana lordları, Tajika bakışları, üçlülük lordları, gündüz-gece okuması, yıl lordu seçimi ve saham formülleri basılı kaynakla karşılaştırılmayı bekliyor.",
     timeUnknown: "Yıl lordu ve sahamlar da lagna ister: hesaplanmadı.",
     day: "Gündüz yılı: dönüş anında Güneş ufkun üstünde.",
     night: "Gece yılı: dönüş anında Güneş ufkun altında.",
