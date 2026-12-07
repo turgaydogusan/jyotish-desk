@@ -613,8 +613,9 @@ ile iç 49 hücre değişti. Vara halkası ile ses sınıfı halkası kalktı.
 **Vedha (D10 daraltıldı, D13, D15, D17 değişti).** Yan vedha karşı hücrenin komşusu değil,
 grahanın kendi hücresinden başlayan 45° köşegen yürüyüşüdür: bakış (dc, dr) ise sağın adımı
 (dc − dr, dr + dc), solunki (dc + dr, dr − dc); yürüyüş dış kuşakta durur. Sağ ile sol yönü
-korudu, karşı sütunu 28 satırda aynı durdu, 56 yan hedefin hepsi değişti. Yan vedha yoldaki iç
-hücreleri de bildirir (vurulan hücre yalnızca uçtaki nakshatradır). Kenarın ucunda yan vedhanın
+korudu, karşı sütunu 28 satırda aynı durdu, 56 yan hedefin hepsi değişti. Yan vedha geçtiği her
+iç hücreyi ve uçtaki nakshatrayı vurur; karşı vedha yalnızca karşıdaki nakshatrayı vurur; yol
+hücreleri raporda görünür. Kenarın ucunda yan vedhanın
 düşmesi kuralı kalktı: her nakshatranın iki yanı vardır, sekizinin bir köşegeni tek adımdır.
 Her graha — düğümler dahil — karşı, sağ, sol vedhayı birden verir; `retrograde` işareti raporda
 durur ama hangi vedhanın verildiğini değiştirmez. Yöntem kimliği `sarvatobhadra.grid_v2` oldu.

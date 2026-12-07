@@ -136,9 +136,11 @@ kaynak onayı yine de beklenir.
 
 ### 3.1 Okuma kuralları
 
-1. **Nerede biter.** Vedha her zaman dış kuşağın bir nakshatra hücresinde biter. Yan vedhanın
-   yolu iç hücrelerden (harf, ünlü, burç, tithi grubu) geçer; bu hücreler raporda yol olarak
-   döner, vurulan hücre değildir. Ad harfi, tithi ve gün okumaları ilk sürümün kapsamı dışıdır.
+1. **Nerede biter ve ne vurulur.** Karşı vedha yalnızca karşıdaki nakshatra hücresini vurur. Yan
+   vedha köşegen boyunca geçtiği her iç hücreyi (harf, ünlü, burç, tithi grubu) ve uçtaki
+   nakshatra hücresini vurur; çekirdek yol listesini `VedhaHit.path` olarak döner. Doğum
+   grahaları yalnızca nakshatra hücrelerinde durduğu için `natal_hit` uç nakshatralardan
+   hesaplanır. Ad harfi, tithi ve gün okumaları ilk sürümün kapsamı dışıdır.
 2. **Karşı vedha.** Grahanın bakışı ızgaranın ortasından karşı kenara düşer; düştüğü hücre karşı
    (sammukha) vedhadır. Bağıntı bakışımlıdır: on dört çift. Bu sütun v1 ile aynıdır.
 3. **Yan vedha.** Yan hedef, karşı hücrenin komşusu değil, grahanın kendi hücresinden başlayan
@@ -201,15 +203,18 @@ kaynak onayı yine de beklenir.
 
 - [ ] Sağ ve solun bakışa göre tanımı (öteki okuma: izleyicinin sağı ve solu, yani tablonun yan
       sütunlarının yer değiştirmesi). Fable kararı (web kaynakları, basılı kaynakla
-      denetlenmedi): korunur; iki kaynak dakshina/vama'yı bakışa göre verir, biri tersini çizer
-      ve ikisi sessizdir.
+      denetlenmedi): korunur; dergi yazısı (K4) dakshina/vama'yı hedefleriyle bakışa göre verir,
+      kuzeyi yukarı çizen anlatım aynı yönü başka sözle söyler; sağ/sol adını hedefleriyle yazan
+      tek kaynak olduğu için güven orta–yüksek.
 - [ ] **[insan]** Yan hedeflerin köşegen yürüyüşü olması (öteki okuma: karşı hücrenin iki
       komşusu, yani v1'in tablosu). Fable kararı (web kaynakları, basılı kaynakla denetlenmedi):
       **köşegen benimsendi** (D17); §3.2'nin elli altı yan hedefinin elli altısı da değişti,
       karşı sütunu 28 satırda aynı durdu ve yöntem kimliği `sarvatobhadra.grid_v2` oldu.
 - [ ] **[insan]** Vedhanın yalnızca nakshatra hücrelerinde bitmesi (§3.1 #1, D10). Fable kararı
-      (web kaynakları, basılı kaynakla denetlenmedi): korunur, ama yan vedhanın yolundaki
-      hücreler artık raporda görünür; ad harfi ile tithi okumaları yine kapsam dışıdır.
+      (web kaynakları, basılı kaynakla denetlenmedi): **değişti**; yan vedha geçtiği her iç
+      hücreyi ve uçtaki nakshatrayı vurur, karşı vedha yalnızca karşıdaki nakshatrayı vurur. Yol
+      hücreleri raporda görünür; `natal_hit` uç nakshatralardan gelir; ad harfi ile tithi
+      okumaları yine kapsam dışıdır.
 - [ ] Her grahanın üçünü birden vermesi (öteki okuma: hareket dizesine göre tek yön — retroda
       sağ, hızlıda sol, orta hızda karşı). Fable kararı (web kaynakları, basılı kaynakla
       denetlenmedi): değişti; **bu maddenin güveni düşüktür.** Tek yönlü okuma graha başına
