@@ -11,11 +11,19 @@ import { resetMundaneEvent, useMundaneEvent } from "./store";
 
 const ECLIPSE: MundaneEvent = { kind: "SolarEclipse", jd_ut: 2460409.262 };
 const FULL: MundaneEvent = { kind: "FullMoon", jd_ut: 2460424.5 };
+const NEW: MundaneEvent = { kind: "NewMoon", jd_ut: 2460438.1 };
+const INGRESS: MundaneEvent = { kind: "Sankranti", jd_ut: 2460450.25 };
 const SOURCE_UUID = "00000000-0000-4000-8000-000000000001";
 const OTHER_UUID = "00000000-0000-4000-8000-000000000002";
 const OPTIONS: MundaneOption[] = [
   { event: ECLIPSE, label: "2024-04-08 21:17 · Güneş tutulması (tam)" },
   { event: FULL, label: "2024-04-24 02:48 · Dolunay" },
+  { event: NEW, label: "2024-05-08 14:24 · Yeniay" },
+];
+const DIFFERENT_OPTIONS: MundaneOption[] = [
+  { event: INGRESS, label: "2024-05-20 18:00 · Giriş" },
+  { event: FULL, label: "2024-04-24 02:48 · Dolunay" },
+  { event: ECLIPSE, label: "2024-04-08 21:17 · Güneş tutulması (tam)" },
 ];
 
 /** Deponun ve düzenin durumu: seçili olay ve etkin düzendeki panel türleri. */
@@ -33,16 +41,31 @@ const probe = (chartUuid = SOURCE_UUID) => screen.getByTestId(`probe-${chartUuid
 const event = (chartUuid = SOURCE_UUID) => JSON.parse(probe(chartUuid).getAttribute("data-event")!) as MundaneEvent | null;
 const panels = () => probe().getAttribute("data-panels");
 
-function renderChooser(options: MundaneOption[], panelsInLayout: Panel[] = [{ id: "es", kind: "event_search", x: 0, y: 0, w: 7, h: 18, settings: {} }]) {
-  const layout = { schema_version: 1, active_layout_id: "user:t", layouts: [{ id: "user:t", name: "T", builtin: false, panels: panelsInLayout }] };
-  return renderWithStores(
+function Chooser({ options }: { options: MundaneOption[] }) {
+  return (
     <>
       <OpenAsChart chartUuid={SOURCE_UUID} options={options} />
       <Probe chartUuid={SOURCE_UUID} />
       <Probe chartUuid={OTHER_UUID} />
-    </>,
-    { layout },
+    </>
   );
+}
+
+function RerenderingChooser({ initialOptions, nextOptions }: { initialOptions: MundaneOption[]; nextOptions: MundaneOption[] }) {
+  const [options, setOptions] = useState(initialOptions);
+  return (
+    <>
+      <Chooser options={options} />
+      <button type="button" onClick={() => setOptions(nextOptions)}>
+        rerender
+      </button>
+    </>
+  );
+}
+
+function renderChooser(options: MundaneOption[], panelsInLayout: Panel[] = [{ id: "es", kind: "event_search", x: 0, y: 0, w: 7, h: 18, settings: {} }]) {
+  const layout = { schema_version: 1, active_layout_id: "user:t", layouts: [{ id: "user:t", name: "T", builtin: false, panels: panelsInLayout }] };
+  return renderWithStores(<Chooser options={options} />, { layout });
 }
 
 beforeEach(() => resetMundaneEvent());
@@ -106,6 +129,27 @@ test("when the list shrinks the selection stays inside it", () => {
   expect(screen.getByRole("combobox", { name: "Harita olarak aç" })).toHaveDisplayValue(OPTIONS[0].label);
   fireEvent.click(screen.getByRole("button", { name: "Aç" }));
   expect(event()).toEqual(ECLIPSE);
+});
+
+test("a changed option list resets the selection before opening", () => {
+  renderWithStores(<RerenderingChooser initialOptions={OPTIONS} nextOptions={DIFFERENT_OPTIONS} />);
+  fireEvent.change(screen.getByRole("combobox", { name: "Harita olarak aç" }), { target: { value: "2" } });
+
+  fireEvent.click(screen.getByRole("button", { name: "rerender" }));
+
+  expect(screen.getByRole("combobox", { name: "Harita olarak aç" })).toHaveDisplayValue(DIFFERENT_OPTIONS[0].label);
+  fireEvent.click(screen.getByRole("button", { name: "Aç" }));
+  expect(event()).toEqual(INGRESS);
+});
+
+test("the selected index remains when the semantic option list is unchanged", () => {
+  const sameOptions = OPTIONS.map((option) => ({ event: { ...option.event }, label: option.label }));
+  renderWithStores(<RerenderingChooser initialOptions={OPTIONS} nextOptions={sameOptions} />);
+  fireEvent.change(screen.getByRole("combobox", { name: "Harita olarak aç" }), { target: { value: "2" } });
+
+  fireEvent.click(screen.getByRole("button", { name: "rerender" }));
+
+  expect(screen.getByRole("combobox", { name: "Harita olarak aç" })).toHaveDisplayValue(OPTIONS[2].label);
 });
 
 test("the store ignores an event without a moment and forgets on reset", () => {

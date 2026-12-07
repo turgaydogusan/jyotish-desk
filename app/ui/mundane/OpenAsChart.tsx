@@ -22,7 +22,13 @@ export function OpenAsChart({ chartUuid, options }: { chartUuid: string; options
   const { active, togglePanel } = useLayoutStore();
   const { setEvent } = useMundaneEvent(chartUuid);
   const id = useId();
-  const [index, setIndex] = useState(0);
+  const first = options[0]?.event;
+  const listKey = JSON.stringify([options.length, first?.kind ?? null, first?.jd_ut ?? null]);
+  const [selection, setSelection] = useState(() => ({ listKey, index: 0 }));
+  const index = selection.listKey === listKey ? selection.index : 0;
+  useEffect(() => {
+    setSelection((current) => (current.listKey === listKey ? current : { listKey, index: 0 }));
+  }, [listKey]);
   // Açma isteği: panel çizildikten sonra odak ona taşınır.
   const [pending, setPending] = useState(false);
   useEffect(() => {
@@ -43,7 +49,7 @@ export function OpenAsChart({ chartUuid, options }: { chartUuid: string; options
   return (
     <div className="module-toolbar mundane-open">
       <label htmlFor={`${id}-event`}>{t("mundane.open.label")}</label>
-      <select id={`${id}-event`} value={at} onChange={(e) => setIndex(Number(e.target.value))}>
+      <select id={`${id}-event`} value={at} onChange={(e) => setSelection({ listKey, index: Number(e.target.value) })}>
         {options.map((o, n) => (
           <option key={`${n}:${o.event.jd_ut}`} value={n}>
             {o.label}
