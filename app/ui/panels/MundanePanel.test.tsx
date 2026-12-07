@@ -65,7 +65,8 @@ beforeEach(() => {
   records = [source];
   let nextId = 100;
   vi.mocked(api.saveMundaneChart).mockImplementation(async ({ label }) => {
-    const data = { ...source, id: nextId++, kind: "Event" as const, label };
+    const id = nextId++;
+    const data = { ...source, id, uuid: `00000000-0000-4000-8000-${String(id).padStart(12, "0")}`, kind: "Event" as const, label };
     records.push(data);
     return { status: "ok", data };
   });
@@ -352,6 +353,40 @@ test("only successful current chart lists can release a saved snapshot", async (
   await act(async () => refreshSession());
   expect(save).toHaveAttribute("aria-disabled", "true");
   expect(api.saveMundaneChart).toHaveBeenCalledTimes(1);
+});
+
+test("a reused chart ID protects its new snapshot but not the deleted one", async () => {
+  const prefs = { ...fixture().prefs.prefs, home_place: MX.place_eclipse };
+  renderPanel({ place: "chart" }, prefs);
+  fireEvent.click(await screen.findByRole("button", { name: saveName }));
+  await settle();
+  const first = records[1];
+  expect(screen.getByRole("button", { name: saveName })).toHaveAttribute("aria-disabled", "true");
+
+  // The next refresh sees the replacement at the same row ID, never the gap after deletion.
+  await api.deleteChart(first.id);
+  vi.mocked(api.saveMundaneChart).mockImplementationOnce(async ({ label }) => {
+    const data = { ...first, uuid: "00000000-0000-4000-8000-000000000200", label };
+    records.push(data);
+    return { status: "ok", data };
+  });
+  const location = screen.getByRole("combobox", { name: "Yer" });
+  fireEvent.change(location, { target: { value: "home" } });
+  const replacementSave = await screen.findByRole("button", { name: saveName });
+  fireEvent.click(replacementSave);
+  await settle();
+  expect(records[1].id).toBe(first.id);
+  expect(records[1].uuid).not.toBe(first.uuid);
+  expect(replacementSave).toHaveAttribute("aria-disabled", "true");
+  fireEvent.click(replacementSave);
+  expect(api.saveMundaneChart).toHaveBeenCalledTimes(2);
+
+  fireEvent.change(location, { target: { value: "chart" } });
+  const deletedSave = await screen.findByRole("button", { name: saveName });
+  expect(deletedSave).not.toHaveAttribute("aria-disabled");
+  fireEvent.click(deletedSave);
+  await settle();
+  expect(api.saveMundaneChart).toHaveBeenCalledTimes(3);
 });
 
 test("the place choice and the chart style are panel settings; the home place is the default", async () => {

@@ -99,7 +99,7 @@ function Body({ panel, opened }: { panel: Panel; opened: OpenedClient }) {
   );
 }
 
-type SaveState = { status: "saving" } | { status: "saved"; chartId: number; clientId: number; label: string } | { status: "error"; error: CommandError };
+type SaveState = { status: "saving" } | { status: "saved"; chartUuid: string; clientId: number; label: string } | { status: "error"; error: CommandError };
 
 function SaveAsEvent({ request }: { request: SaveMundaneRequest | null }) {
   const { t, i18n } = useTranslation();
@@ -118,12 +118,12 @@ function SaveAsEvent({ request }: { request: SaveMundaneRequest | null }) {
     for (const clientId of clients) {
       void api.listCharts(clientId).then((r) => {
         if (!live || r.status !== "ok") return;
-        const ids = new Set(r.data.map((chart) => chart.id));
+        const uuids = new Set(r.data.map((chart) => chart.uuid));
         const before = latest.current;
         const next = new Map(before);
         for (const [key, state] of checked) {
           // A list can only invalidate the exact success that existed when it was requested.
-          if (state.status === "saved" && state.clientId === clientId && !ids.has(state.chartId) && before.get(key) === state) next.delete(key);
+          if (state.status === "saved" && state.clientId === clientId && !uuids.has(state.chartUuid) && before.get(key) === state) next.delete(key);
         }
         if (next.size === before.size) return;
         latest.current = next;
@@ -151,7 +151,7 @@ function SaveAsEvent({ request }: { request: SaveMundaneRequest | null }) {
     if (r.status === "error") {
       report({ status: "error", error: r.error });
     } else {
-      report({ status: "saved", chartId: r.data.id, clientId: r.data.client_id, label: r.data.label });
+      report({ status: "saved", chartUuid: r.data.uuid, clientId: r.data.client_id, label: r.data.label });
       touch();
     }
   };
