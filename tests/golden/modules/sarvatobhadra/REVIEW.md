@@ -61,10 +61,11 @@ onaylayana dek panel **"doğrulanmamış tablo"** notu taşır. Onay kutuları h
    Salı, Yengeç, Çarşamba, Aslan, Perşembe, Başak, Cuma, Terazi, Cumartesi, Akrep, Nanda, Yay,
    Bhadra, Oğlak, Jaya, Kova, Rikta, Balık, Purna. Yedi vara ve beş tithi grubu kendi sıralarında
    yürür. Dört hareketli burç (Koç, Yengeç, Terazi, Oğlak) bu kuşağın dört köşesindedir.
-5. **Üçüncü kuşak (16).** On altı ünlü, saat yönünde: a, ā, i, ī, u, ū, ṛ, ṝ, ḷ, ḹ, e, ai, o, au,
-   aṃ, aḥ.
-6. **Dördüncü kuşak (8).** Sekiz ses sınıfı, saat yönünde: a (on altı ünlü), ka, ca, ṭa, ta, pa,
-   ya, śa. Sınıfların harfleri: ka kha ga gha ṅa; ca cha ja jha ña; ṭa ṭha ḍa ḍha ṇa;
+5. **Üçüncü kuşak (16).** On altı ünlü, kuşağın sol üst (kuzeydoğu, Ishana yanı) hücresinden
+   saat yönünde — ikinci kuşakla aynı başlangıç köşesi: a, ā, i, ī, u, ū, ṛ, ṝ, ḷ, ḹ, e, ai, o,
+   au, aṃ, aḥ.
+6. **Dördüncü kuşak (8).** Sekiz ses sınıfı, aynı köşeden saat yönünde: a (on altı ünlü), ka, ca,
+   ṭa, ta, pa, ya, śa. Sınıfların harfleri: ka kha ga gha ṅa; ca cha ja jha ña; ṭa ṭha ḍa ḍha ṇa;
    ta tha da dha na; pa pha ba bha ma; ya ra la va; śa ṣa sa ha.
 7. **Orta hücre boştur.** Tanrısal ad, yıldız ya da işaret yazılmaz.
 8. **Harfler üç dilde aynıdır** (K11): Latin harfli IAST yazımı; arayüz harfleri çevirmez.
@@ -97,6 +98,12 @@ Satır satır onay kutusu: [ ] 1 · [ ] 2 · [ ] 3 · [ ] 4 · [ ] 5 · [ ] 6 ·
 - [ ] İkinci kuşakta burç ile vara ve tithi grubunun dönüşümlü durması; varaların tithi
       gruplarından önce gelmesi.
 - [ ] Üçüncü ve dördüncü kuşağın ünlüler ve ses sınıfları olması; orta hücrenin boş bırakılması.
+- [ ] İkinci, üçüncü ve dördüncü kuşağın hepsinin kendi sol üst (kuzeydoğu) hücresinden saat
+      yönünde yürümesi.
+- [ ] **[insan]** Bütünüyle öteki bir klasik iç yerleşim: ünlüler kuşakların köşelerinde,
+      ikinci kuşakta ünsüz harfler, üçüncü kuşakta on iki burç (her kenarda üç), dördüncü
+      kuşakta tithi grupları ile varalar, ortada Purna. Basılı kaynak bu yerleşimi
+      doğrularsa §2.2'nin iç hücrelerinin hemen hepsi değişir.
 - [ ] Harflerin IAST yazımı ve üç dilde aynı yazılması.
 
 ## 3. Vedha (yöntem `sarvatobhadra.grid_v1`)
@@ -161,6 +168,14 @@ Satır satır onay kutusu: [ ] 1 · [ ] 2 · [ ] 3 · [ ] 4 · [ ] 5 · [ ] 6 ·
 
 - [ ] Sağ ve solun bakışa göre tanımı (öteki okuma: izleyicinin sağı ve solu, yani tablonun yan
       sütunlarının yer değiştirmesi).
+- [ ] **[insan]** Yan hedeflerin karşı hücrenin iki komşusu olması (öteki okuma: yan vedha
+      ızgaranın iki köşegeni boyunca yürür; o zaman Krittika'nın yanları Bharani ile Vishakha,
+      Rohini'nin yanları Ashwini ile Swati, Ashwini'nin yanları Rohini ile Jyeshtha olur).
+      Bu seçim §3.2'nin elli altı yan hedefinin kırk sekizini değiştirir ve kabul edilirse
+      yöntem kimliği `sarvatobhadra.grid_v2` olur (D17).
+- [ ] **[insan]** Vedhanın yalnızca nakshatra hücrelerine düşmesi (§3.1 #1, D10). Öteki okuma:
+      vedha çizgisi geçtiği her hücreyi vurur — harfler, ünlüler, burçlar, tithi grupları ve
+      varalar da vedha alır; ad harfi, tithi ve gün okumaları o çizgiden okunur.
 - [ ] Yalnızca retro grahanın yan vedha vermesi (öteki okuma: hızlı giden graha da verir;
       ya da her graha her zaman üçünü birden verir).
 - [ ] Durağanlığın ayrı bir sınıf olmaması.
