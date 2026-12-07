@@ -1232,7 +1232,7 @@ export const fr: Messages = {
     office: { MunthaLord: "maître du muntha", NatalLagnaLord: "maître du lagna natal", AnnualLagnaLord: "maître du lagna de l’année", TrirashiLord: "maître trirashi", DayNightLord: "maître du jour ou de la nuit" },
     part: "{{points}} · {{lord}}, {{standing}}",
     standing: { Own: "sa propre division", Friend: "ami", Neutral: "neutre", Enemy: "ennemi" },
-    aspectValue: "signe {{house}} · {{kind}}",
+    aspectValue: "{{house}}ᵉ depuis le lagna · {{kind}}",
     aspect: { OpenFriend: "aspect amical ouvert", SecretFriend: "aspect amical secret", SecretEnemy: "aspect hostile secret", OpenEnemy: "aspect hostile ouvert", none: "pas d’aspect" },
     sahams: "Sahams",
     sahamCol: { saham: "Saham", sign: "Signe", degree: "Degré", lord: "Maître", house: "Maison", formula: "Formule", shift: "Règle des 30°" },

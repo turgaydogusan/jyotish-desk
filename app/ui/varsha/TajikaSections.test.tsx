@@ -152,6 +152,9 @@ test("the texts exist in three languages; classical names are not translated", (
   expect(en.tajika.unverified).toContain("day or night reading");
   expect(fr.tajika.unverified).toContain("maîtres des drekkana Tajika");
   expect(fr.tajika.unverified).toContain("lecture du jour ou de la nuit");
+  expect(tr.tajika.aspectValue).toBe("{{house}}. burç · {{kind}}");
+  expect(en.tajika.aspectValue).toBe("{{house}} from the lagna · {{kind}}");
+  expect(fr.tajika.aspectValue).toBe("{{house}}ᵉ depuis le lagna · {{kind}}");
   // Fransızca metinler tipografik kesme işareti kullanır (C12).
   expect(JSON.stringify(fr.tajika)).not.toContain("'");
 });
