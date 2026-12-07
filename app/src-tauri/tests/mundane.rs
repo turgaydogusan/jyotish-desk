@@ -52,6 +52,26 @@ fn now() -> Timestamp {
     Timestamp::from_second(1_795_478_400).expect("timestamp")
 }
 
+fn new_client(place: &HomePlace) -> NewClient {
+    NewClient {
+        name: "Example".into(),
+        gender: None,
+        chart: NewChart {
+            label: "Natal".into(),
+            kind: ChartKind::Natal,
+            birth: BirthData {
+                date: "2000-01-01".into(),
+                time: None,
+                time_certainty: TimeCertainty::Unknown,
+                place: place.place.clone(),
+                tz: place.tz.clone(),
+                fold: None,
+                notes: "Not copied".into(),
+            },
+        },
+    }
+}
+
 fn sun_and_moon(view: &MundaneView) -> (f64, f64) {
     let lon = |g: Graha| {
         view.chart
@@ -88,7 +108,7 @@ fn mundane_charts_open_at_the_event_moment() {
         .find(|r| r.sankranti.sign == Sign::Aries)
         .expect("the year has a Mesha Sankranti");
     assert_eq!(default.event.jd_ut, mesha.sankranti.jd_ut);
-    assert_eq!(default.offset_secs, 19_800);
+    assert_eq!(default.local_minute, "2026-04-14 09:32");
     assert_eq!(default.chart.jd_ut, default.event.jd_ut);
     assert_eq!(
         (default.chart.geo_lat, default.chart.geo_lon),
@@ -153,7 +173,7 @@ fn mundane_charts_open_at_the_event_moment() {
     assert_eq!(view.event, eclipse);
     assert_eq!(view.chart.jd_ut, eclipse.jd_ut);
     // CDT: UTC−5.
-    assert_eq!(view.offset_secs, -18_000);
+    assert_eq!(view.local_minute, "2024-04-08 13:17");
     // Tutulma anında Güneş ile Ay kavuşmuştur (uzanım < 1°) ve ikisi de Balık'tadır.
     let (sun, moon) = sun_and_moon(&view);
     assert!(angular_distance(sun, moon) < 1.0, "{sun} {moon}");
@@ -207,6 +227,42 @@ fn mundane_charts_open_at_the_event_moment() {
         };
         assert_eq!(field(Some(event), at(&delhi)), "moment");
     }
+
+    // At 11:59:59.125 UT, a +0.75 s LMT offset stays before noon. Rounding the
+    // offset to +1 s would show 12:00 even though the saved time is 11:59:59.875.
+    let lmt = HomePlace {
+        place: Place {
+            lon: 0.003125,
+            ..delhi.place.clone()
+        },
+        tz: TzChoice::Lmt,
+    };
+    let event = MundaneEvent {
+        kind: MundaneKind::FullMoon,
+        jd_ut: 2_451_545.0 - 0.875 * SECOND,
+    };
+    let preview = chart(Some(event), &lmt, &settings);
+    let mut store = Store::open_in_memory().expect("store");
+    let (_, source) = store.create_client(&new_client(&delhi)).expect("client");
+    let saved = save_mundane_chart_blocking(
+        &Mutex::new(store),
+        SaveMundaneRequest {
+            chart_id: source.id,
+            event,
+            place: lmt,
+            settings,
+            label: "Full moon".into(),
+        },
+    )
+    .expect("event chart");
+    assert_eq!(saved.resolved.jd_ut, event.jd_ut);
+    let minute = format!(
+        "{} {}",
+        saved.birth.date,
+        &saved.birth.time.as_deref().expect("time")[..5]
+    );
+    assert_eq!(minute, "2000-01-01 11:59");
+    assert_eq!(preview.local_minute, minute);
 }
 
 #[test]
@@ -215,25 +271,7 @@ fn saving_preserves_the_displayed_event_place_and_settings() {
     let delhi = home("Delhi", 28.6139, 77.209, "Asia/Kolkata");
     let dallas = home("Dallas", 32.7767, -96.797, "America/Chicago");
     let new_york = home("New York", 40.7128, -74.006, "America/New_York");
-    let (client, source) = store
-        .create_client(&NewClient {
-            name: "Example".into(),
-            gender: None,
-            chart: NewChart {
-                label: "Natal".into(),
-                kind: ChartKind::Natal,
-                birth: BirthData {
-                    date: "2000-01-01".into(),
-                    time: None,
-                    time_certainty: TimeCertainty::Unknown,
-                    place: delhi.place.clone(),
-                    tz: delhi.tz.clone(),
-                    fold: None,
-                    notes: "Not copied".into(),
-                },
-            },
-        })
-        .expect("client");
+    let (client, source) = store.create_client(&new_client(&delhi)).expect("client");
     let mut prefs = store.app_prefs().expect("preferences");
     prefs.home_place = Some(dallas.clone());
     store.set_app_prefs(&prefs).expect("home place");

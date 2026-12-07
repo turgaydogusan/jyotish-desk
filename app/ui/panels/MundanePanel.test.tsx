@@ -228,6 +228,60 @@ test("the old chart cannot be saved while a new place is computing, and its stat
   expect(screen.queryByText(/Olay haritası kaydedildi/)).toBeNull();
 });
 
+test("the exact local minute appears in both the LMT chart heading and its saved label", async () => {
+  const place = { place: { ...MX.place.place, lon: 0.003125 }, tz: "Lmt" as const };
+  const view = {
+    ...MX.default,
+    event: { ...MX.default.event, jd_ut: 2_451_545 - 0.875 / 86_400 },
+    local_minute: "2000-01-01 11:59",
+  };
+  vi.mocked(api.mundaneChart).mockResolvedValue(ok(view));
+  renderPanel({ place: "custom", custom: place });
+  const save = await screen.findByRole("button", { name: saveName });
+  expect(heading()).toContain("2000-01-01 11:59");
+  fireEvent.click(save);
+  await settle();
+  expect(api.saveMundaneChart).toHaveBeenCalledWith(expect.objectContaining({ label: "Sankranti · 2000-01-01 11:59" }));
+});
+
+test("a save for one place neither blocks another place nor replaces its confirmation", async () => {
+  let resolve!: (r: Result<ReturnType<typeof fixture>["opened"]["chart_record"]>) => void;
+  vi.mocked(api.saveMundaneChart).mockImplementationOnce(() => new Promise((r) => (resolve = r)));
+  renderPanel({ place: "chart" }, { ...fixture().prefs.prefs, home_place: MX.place_eclipse });
+  fireEvent.click(await screen.findByRole("button", { name: saveName }));
+  fireEvent.change(screen.getByRole("combobox", { name: "Yer" }), { target: { value: "home" } });
+  const save = await screen.findByRole("button", { name: saveName });
+  expect(save).not.toHaveAttribute("aria-disabled");
+  expect(screen.getByRole("status")).toBeEmptyDOMElement();
+  fireEvent.click(save);
+  await settle();
+  expect(api.saveMundaneChart).toHaveBeenNthCalledWith(2, expect.objectContaining({ place: MX.place_eclipse }));
+  expect(screen.getByRole("status")).toHaveTextContent(savedLabel);
+  await act(async () => resolve({ status: "ok", data: { ...fixture().opened.chart_record, label: "Previous place" } }));
+  expect(screen.getByRole("status")).toHaveTextContent(savedLabel);
+  expect(save).toHaveAttribute("aria-disabled", "true");
+  expect(revision).toBe(2);
+});
+
+test("returning through a missing place keeps the original save pending and prevents a duplicate", async () => {
+  let resolve!: (r: Result<ReturnType<typeof fixture>["opened"]["chart_record"]>) => void;
+  vi.mocked(api.saveMundaneChart).mockImplementationOnce(() => new Promise((r) => (resolve = r)));
+  renderPanel();
+  fireEvent.click(await screen.findByRole("button", { name: saveName }));
+  const place = screen.getByRole("combobox", { name: "Yer" });
+  fireEvent.change(place, { target: { value: "home" } });
+  expect(screen.getByText(tr.muhurta.place.missingHome)).toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: saveName })).toBeNull();
+  fireEvent.change(place, { target: { value: "chart" } });
+  const save = await screen.findByRole("button", { name: saveName });
+  fireEvent.click(save);
+  expect(api.saveMundaneChart).toHaveBeenCalledTimes(1);
+  expect(save).toHaveAttribute("aria-disabled", "true");
+  await act(async () => resolve({ status: "ok", data: { ...fixture().opened.chart_record, label: savedLabel } }));
+  expect(screen.getByRole("status")).toHaveTextContent(savedLabel);
+  expect(revision).toBe(1);
+});
+
 test("the place choice and the chart style are panel settings; the home place is the default", async () => {
   // Bulunulan yer seçiliyse varsayılan odur.
   const prefs = { ...fixture().prefs.prefs, home_place: MX.place_eclipse } as AppPrefs;

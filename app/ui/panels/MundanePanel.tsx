@@ -7,7 +7,7 @@
 import { useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { api } from "../api";
-import type { Chart, CommandError, HomePlace, MundaneView, OpenedClient, SaveMundaneRequest } from "../bindings";
+import type { Chart, CommandError, OpenedClient, SaveMundaneRequest } from "../bindings";
 import { chartDataFromChart, signIndex } from "../chart/adapter";
 import { ChartSvg } from "../chart/ChartSvg";
 import { CHART_STYLES, isChartStyle, RETRO_MARK, showsRetro } from "../chart/types";
@@ -21,7 +21,7 @@ import { useMundaneEvent } from "../mundane/store";
 import { useSession } from "../session/store";
 import { useLayoutStore } from "../view/store";
 import { BalaScroll } from "./bala";
-import { formatDegree, formatJdMinute } from "./format";
+import { formatDegree } from "./format";
 import { chartLabels, nakshatraName } from "./labels";
 import { PlaceControls, PlaceMissing, usePanelPlace } from "./MuhurtaPlace";
 import "./panels.css";
@@ -49,6 +49,8 @@ function Body({ panel, opened }: { panel: Panel; opened: OpenedClient }) {
   const { event, setEvent } = useMundaneEvent(opened.chart_record.id);
   const module = useMundaneChart(opened, place.place, event, panel.id);
   const shown = module.shown;
+  const ready = module.data;
+  const name = shown ? t(`mundane.kind.${shown.view.event.kind}`) : "";
   const phase = usePanelLoadPhase(module.loading);
   const shownError = module.error === null ? null : fieldError(module.error, (f) => (i18n.exists(`mundane.field.${f}`) ? t(`mundane.field.${f}`) : f));
   return (
@@ -71,69 +73,65 @@ function Body({ panel, opened }: { panel: Panel; opened: OpenedClient }) {
         <PlaceMissing choice={place.choice} />
       ) : shownError ? (
         <PanelError error={shownError} onRetry={module.retry} />
-      ) : shown === null ? (
-        phase === "skeleton" && <PanelSkeleton />
-      ) : (
-        <Report panel={panel} view={shown.view} place={shown.place} saveFor={module.data === null ? null : opened.chart_record.id} />
+      ) : shown === null && phase === "skeleton" ? <PanelSkeleton /> : null}
+      {shown && (
+        <p className="panel-message" data-mundane={shown.view.event.kind}>
+          {t("mundane.heading", { event: name, when: shown.view.local_minute, place: placeLabel(shown.place) })}
+        </p>
+      )}
+      <SaveAsEvent
+        request={ready && {
+          chart_id: opened.chart_record.id,
+          event: ready.view.event,
+          place: ready.place,
+          settings: ready.view.chart.meta.settings,
+          label: t("mundane.save.label", { event: name, when: ready.view.local_minute }),
+        }}
+      />
+      {shown && (
+        <>
+          <Figure panel={panel} chart={shown.view.chart} title={t("mundane.chartTitle", { event: name })} />
+          <Positions chart={shown.view.chart} caption={t("mundane.positions", { event: name })} />
+          <p className="panel-message">{t("mundane.note")}</p>
+        </>
       )}
     </div>
   );
 }
 
-function Report({ panel, view, place, saveFor }: { panel: Panel; view: MundaneView; place: HomePlace; saveFor: number | null }) {
-  const { t } = useTranslation();
-  const name = t(`mundane.kind.${view.event.kind}`);
-  const when = formatJdMinute(view.event.jd_ut, view.offset_secs);
-  return (
-    <>
-      <p className="panel-message" data-mundane={view.event.kind}>
-        {t("mundane.heading", { event: name, when, place: placeLabel(place) })}
-      </p>
-      <SaveAsEvent
-        request={saveFor === null ? null : { chart_id: saveFor, event: view.event, place, settings: view.chart.meta.settings, label: t("mundane.save.label", { event: name, when }) }}
-      />
-      <Figure panel={panel} chart={view.chart} title={t("mundane.chartTitle", { event: name })} />
-      <Positions chart={view.chart} caption={t("mundane.positions", { event: name })} />
-      <p className="panel-message">{t("mundane.note")}</p>
-    </>
-  );
-}
-
-type SaveResult = { key: string; label: string } | { key: string; error: CommandError };
+type SaveState = { status: "saving" } | { status: "saved"; label: string } | { status: "error"; error: CommandError };
 
 function SaveAsEvent({ request }: { request: SaveMundaneRequest | null }) {
   const { t, i18n } = useTranslation();
   const { touch } = useSession();
-  const [saving, setSaving] = useState(false);
-  const [result, setResult] = useState<SaveResult | null>(null);
-  const pending = useRef(false);
+  const [states, setStates] = useState(() => new Map<string, SaveState>());
+  // Keep the click guard synchronous and mounted even while there is no chart to save.
+  const started = useRef(new Set<string>());
   if (request === null) return null;
 
   const key = JSON.stringify([request.chart_id, request.event, request.place, request.settings]);
-  const saved = result?.key === key && "label" in result ? result.label : null;
-  const failure = result?.key === key && "error" in result ? result.error : null;
+  const state = states.get(key);
+  const report = (next: SaveState) => setStates((previous) => new Map(previous).set(key, next));
   const save = async () => {
-    if (pending.current || saved !== null) return;
-    pending.current = true;
-    setSaving(true);
-    setResult(null);
+    if (started.current.has(key)) return;
+    started.current.add(key);
+    report({ status: "saving" });
     const r = await api.saveMundaneChart(request);
-    pending.current = false;
-    setSaving(false);
     if (r.status === "error") {
-      setResult({ key, error: r.error });
+      started.current.delete(key);
+      report({ status: "error", error: r.error });
     } else {
-      setResult({ key, label: r.data.label });
+      report({ status: "saved", label: r.data.label });
       touch();
     }
   };
-  const message = failure && fieldError(failure, (f) => (i18n.exists(`mundane.field.${f}`) ? t(`mundane.field.${f}`) : f));
+  const message = state?.status === "error" ? fieldError(state.error, (f) => (i18n.exists(`mundane.field.${f}`) ? t(`mundane.field.${f}`) : f)) : null;
   return (
     <div className="module-toolbar mundane-save">
-      <button type="button" aria-disabled={saving || saved !== null || undefined} onClick={() => void save()}>
+      <button type="button" aria-disabled={state?.status === "saving" || state?.status === "saved" || undefined} onClick={() => void save()}>
         {t("mundane.save.action")}
       </button>
-      <span role="status">{saving ? t("mundane.save.saving") : saved === null ? "" : t("mundane.save.saved", { label: saved })}</span>
+      <span role="status">{state?.status === "saving" ? t("mundane.save.saving") : state?.status === "saved" ? t("mundane.save.saved", { label: state.label }) : ""}</span>
       {message && <span role="alert" className="panel-notice">{t("mundane.save.failed", { message: errorMessage(t, i18n, message) })}</span>}
     </div>
   );

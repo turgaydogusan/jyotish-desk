@@ -1745,11 +1745,11 @@ export type MundaneEvent = {
 /**  Haritası açılabilen olay türü. */
 export type MundaneKind = "Sankranti" | "NewMoon" | "FullMoon" | "SolarEclipse" | "LunarEclipse";
 
-/**  Olayın haritası ve yerin o andaki UTC ofseti (an bu ofsetle gösterilir). */
+/**  The event chart and its local wall time truncated to the displayed minute. */
 export type MundaneView = {
 	event: MundaneEvent,
 	chart: Chart,
-	offset_secs: number,
+	local_minute: string,
 };
 
 /**  Yılın munthası. */

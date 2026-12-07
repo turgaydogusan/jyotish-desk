@@ -10,7 +10,7 @@
 
 use std::sync::{Arc, Mutex};
 
-use atlas::{moment::local_datetime_at, Timestamp, TzSpec};
+use atlas::{moment::local_datetime_at, DateTime, Timestamp, TzSpec};
 use ephemeris::{Engine, SwissEph};
 use jyotish_core::{CalcSettings, Chart, Sign, JD_UT_RANGE};
 use serde::{Deserialize, Serialize};
@@ -23,7 +23,7 @@ use tauri::State;
 
 use crate::client_commands::{blocking, lock, StoreState};
 use crate::commands::CommandError;
-use crate::muhurta_commands::{day_start_jd, offset_at, today, MuhurtaPlace, J2000_JD};
+use crate::muhurta_commands::{day_start_jd, today, MuhurtaPlace, J2000_JD};
 
 const UNIX_EPOCH_JD: f64 = 2_440_587.5;
 
@@ -44,12 +44,12 @@ pub struct MundaneEvent {
     pub jd_ut: f64,
 }
 
-/// Olayın haritası ve yerin o andaki UTC ofseti (an bu ofsetle gösterilir).
+/// The event chart and its local wall time truncated to the displayed minute.
 #[derive(Debug, Clone, PartialEq, Serialize, Type)]
 pub struct MundaneView {
     pub event: MundaneEvent,
     pub chart: Chart,
-    pub offset_secs: i32,
+    pub local_minute: String,
 }
 
 fn invalid(field: &str) -> CommandError {
@@ -75,20 +75,30 @@ pub struct SaveMundaneRequest {
     pub label: String,
 }
 
-fn event_birth(place: HomePlace, jd_ut: f64) -> Result<BirthData, CommandError> {
+fn event_local_time(
+    jd_ut: f64,
+    lat: f64,
+    lon: f64,
+    tz: &TzChoice,
+) -> Result<(Timestamp, DateTime), CommandError> {
     let jd_ut = checked_jd(jd_ut)?;
     let utc =
         Timestamp::from_nanosecond(((jd_ut - UNIX_EPOCH_JD) * 86_400.0 * 1e9).round() as i128)
             .map_err(|_| invalid("moment"))?;
-    if !(-90.0..=90.0).contains(&place.place.lat) {
+    if !(-90.0..=90.0).contains(&lat) {
         return Err(invalid("place"));
     }
-    let tz = match &place.tz {
+    let tz = match tz {
         TzChoice::Iana(id) => TzSpec::Iana(id.trim().to_owned()),
         TzChoice::Fixed(secs) => TzSpec::Fixed(*secs),
         TzChoice::Lmt => TzSpec::Lmt,
     };
-    let local = local_datetime_at(&tz, place.place.lon, utc).map_err(|_| invalid("place"))?;
+    let local = local_datetime_at(&tz, lon, utc).map_err(|_| invalid("place"))?;
+    Ok((utc, local))
+}
+
+fn event_birth(place: HomePlace, jd_ut: f64) -> Result<BirthData, CommandError> {
+    let (utc, local) = event_local_time(jd_ut, place.place.lat, place.place.lon, &place.tz)?;
     let mut birth = BirthData {
         date: local.date().to_string(),
         time: Some(local.time().to_string()),
@@ -164,7 +174,7 @@ pub fn mundane_chart_blocking(
     now: Timestamp,
 ) -> Result<MundaneView, CommandError> {
     // Yer, andan ve motordan önce denetlenir.
-    offset_at(&place, J2000_JD).map_err(|_| invalid("place"))?;
+    event_local_time(J2000_JD, place.lat, place.lon, &place.tz)?;
     let event = match event {
         Some(e) => MundaneEvent {
             kind: e.kind,
@@ -176,14 +186,14 @@ pub fn mundane_chart_blocking(
         },
     };
     let (jd_ut, lat, lon) = (event.jd_ut, place.lat, place.lon);
+    let (_, local) = event_local_time(jd_ut, lat, lon, &place.tz)?;
     let chart = engine.call(move |se: &mut SwissEph| {
         jyotish_core::compute_chart(se, jd_ut, lat, lon, &settings)
     })??;
-    let offset_secs = offset_at(&place, jd_ut).map_err(|_| invalid("moment"))?;
     Ok(MundaneView {
         event,
         chart,
-        offset_secs,
+        local_minute: local.strftime("%Y-%m-%d %H:%M").to_string(),
     })
 }
 
