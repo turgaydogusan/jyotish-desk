@@ -178,4 +178,7 @@ pub use transit_tools::{
 // Sarvatobhadra chakra (yol haritası Plan 31). Ayrı blok, dosyanın sonunda: eşzamanlı
 // planların alfabetik gruplardaki ve dosya başındaki ekleriyle aynı satırlara dokunmaz.
 pub mod sarvatobhadra;
-pub use sarvatobhadra::{nakshatra28, ABHIJIT_NUMBER, NAKSHATRA28_BOUNDS};
+pub use sarvatobhadra::{
+    nakshatra28, sbc_cell_of_nakshatra, sbc_content, SbcCellRef, SbcContent, SbcCorner,
+    SbcSoundClass, ABHIJIT_NUMBER, NAKSHATRA28_BOUNDS, SARVATOBHADRA_GRID, SBC_VOWELS,
+};

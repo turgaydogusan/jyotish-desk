@@ -310,27 +310,27 @@ Yol haritası §4.15 (a) ve (d), görev taslağının (2). maddesi; D4–D9, D28
       Rasi(Sign),
       Vara(Vara),
       Tithi(TithiGroup),
-      Vowel(&'static str),    // Latin yazımı
+      Vowel(u8),              // SBC_VOWELS indeksi, 0..=15
       SoundClass(SbcSoundClass),
       Direction(SbcCorner),   // Ishana, Agni, Nairrita, Vayu
       Center,
   }
-  pub struct SbcSoundClass { pub head: &'static str, pub letters: &'static [&'static str] }
+  pub enum SbcSoundClass { AVarga, KaVarga, CaVarga, TtaVarga, TaVarga, PaVarga, YaVarga, ShaVarga }
+  impl SbcSoundClass { pub const ALL: [SbcSoundClass; 8]; pub fn head(self) -> &'static str; pub fn letters(self) -> &'static [&'static str]; }
   pub struct SbcCellRef { pub row: u8, pub col: u8 }       // 1..=9
   pub const SARVATOBHADRA_GRID: [[SbcContent; 9]; 9];
   pub const SBC_VOWELS: [&str; 16];
-  pub const SBC_SOUND_CLASSES: [SbcSoundClass; 8];
   pub fn sbc_cell_of_nakshatra(n: u8) -> Option<SbcCellRef>;
   pub fn sbc_content(cell: SbcCellRef) -> Option<&'static SbcContent>;
   ```
-  `SbcSoundClass` serde'de alanlarıyla çıkar; `&'static str` serileştirmede `String` olur (specta `String` görür).
+  **Gerçekleşen fark (Task 2).** Plan `SbcSoundClass`'ı `{ head, letters }` alanlı bir yapı, `SbcContent::Vowel`'i de `&'static str` olarak yazıyordu; `&'static str` ve `&'static [&'static str]` `Deserialize` uygulamaz, çekirdekteki 159 serde tipinin hepsi ise `Serialize, Deserialize` çiftini taşır. Ses sınıfı sekiz değerli bir `enum`a (harfler `letters()` metodunda), ünlü de `SBC_VOWELS` indeksine dönüştü; harf dizgileri serde tiplerinin dışında, bağlama sabiti olarak arayüze çıkar (`NAKSHATRA_LORDS` yolu). Depodaki enum alışkanlığına da bu daha yakındır.
 
 - [ ] **Step 1: Testleri yaz ve kırmızı koştur**
 
 1. `the_grid_has_eighty_one_cells_filled_exactly_once` — 81 hücre; 28 nakshatra birer kez ve 1..=28'in hepsi; 12 burç birer kez; 7 vara birer kez; 5 tithi grubu birer kez; 16 ünlü birer kez; 8 ses sınıfı birer kez; 4 ara yön; bir orta hücre. Sayılar: 28 + 12 + 7 + 5 + 16 + 8 + 4 + 1 = 81.
 2. `the_grid_matches_its_second_writing` — Tablo 2 testin içinde 9 × 9 dizgi dizisi olarak elle yazılır (`"Krittika"`, `"R:Aries"`, `"V:Sunday"`, `"T:Purna"`, `"U:a"`, `"S:ka"`, `"K:Ishana"`, `"."`) ve üretilen ızgarayla karşılaştırılır.
 3. `the_outer_ring_runs_clockwise_from_krittika_and_leaves_the_corners_to_the_directions` — dış halkanın 28 köşesiz hücresi saat yönünde Krittika'dan Bharani'ye sırayla; dört köşe sırayla Ishana, Agni, Nairrita, Vayu.
-4. `the_movable_signs_sit_at_the_corners_of_the_second_ring` — (2,2), (2,8), (8,8), (8,2) hücreleri Koç, Yengeç, Terazi, Oğlak; kenarlardaki sekiz burç dörder sabit ve değişkendir.
+4. `the_inner_rings_hold_the_signs_the_vowels_and_the_sound_classes_in_order` — ikinci halkada burç ile öteki içerik dönüşümlüdür; on iki burç, yedi vara ve beş tithi grubu kendi sıralarındadır; (2,2), (2,8), (8,8), (8,2) hücreleri hareketli burçlardır (Koç, Yengeç, Terazi, Oğlak); üçüncü halka on altı ünlüyü, dördüncü halka sekiz ses sınıfını saat yönünde taşır, orta boştur. (Plan bu testi yalnızca hareketli burçlar için yazıyordu; iç halkanın sırası da aynı teste girdi.)
 5. `every_nakshatra_has_a_cell_and_every_cell_knows_its_content` — `sbc_cell_of_nakshatra` 1..=28'in hepsinde dolu, 0 ve 29'da boş; `sbc_content` her (1..=9, 1..=9) için dolu, aralık dışında boş; iki fonksiyon birbirinin tersidir.
 
 - [ ] **Step 2: Uygulama ve REVIEW kaydı**

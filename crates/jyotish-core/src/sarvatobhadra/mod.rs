@@ -3,11 +3,17 @@
 //!
 //! - `nakshatra28`: Abhijit'li yirmi sekiz bölüm; motorun 27'li bölümü (`zodiac::nakshatra_pada`)
 //!   olduğu gibi durur.
+//! - `grid`: 9 × 9 ızgaranın sabit içeriği ve hücre aramaları.
 //!
 //! Izgara, Abhijit yayı ve vedha kuralı klasik tanımdan bellekten aktarılmıştır ve sahibin
 //! basılı kaynak onayını bekler (Y4): `tests/golden/modules/sarvatobhadra/REVIEW.md`. Onaya dek
 //! panel "doğrulanmamış tablo" notu taşır. Sonuç saklanmaz ve `Chart`'a eklenmez (K1).
 
+pub mod grid;
 pub mod nakshatra28;
 
+pub use grid::{
+    sbc_cell_of_nakshatra, sbc_content, SbcCellRef, SbcContent, SbcCorner, SbcSoundClass,
+    SARVATOBHADRA_GRID, SBC_VOWELS,
+};
 pub use nakshatra28::{nakshatra28, ABHIJIT_NUMBER, NAKSHATRA28_BOUNDS};
