@@ -28,13 +28,15 @@ const savedLabel = "Sankranti · 2026-04-14 09:32";
 let setEvent: (e: MundaneEvent | null) => void;
 let revision: number;
 let refreshSession: () => void;
+let openSource: ReturnType<typeof useSession>["open"];
 let records: ChartRecord[];
 function LivePanel({ sidebar }: { sidebar: boolean }) {
   const { active } = useLayoutStore();
-  setEvent = useMundaneEvent(fixture().opened.chart_record.id).setEvent;
+  setEvent = useMundaneEvent(fixture().opened.chart_record.uuid).setEvent;
   const session = useSession();
   revision = session.revision;
   refreshSession = session.touch;
+  openSource = session.open;
   return (
     <>
       {sidebar && session.opened && <OpenClient opened={session.opened} onAddChart={() => {}} />}
@@ -50,6 +52,11 @@ function renderPanel(settings: Record<string, unknown> = { place: "chart" }, pre
 }
 const settle = () => act(async () => {});
 const heading = () => document.querySelector("[data-mundane]")?.textContent;
+function replacementSource() {
+  const opened = fixture().opened;
+  const client = { ...opened.client, id: opened.client.id + 1 };
+  return { ...opened, client, chart_record: { ...opened.chart_record, client_id: client.id, uuid: "00000000-0000-4000-8000-000000000250" } };
+}
 const rows = () =>
   within(screen.getByRole("table"))
     .getAllByRole("row")
@@ -156,6 +163,52 @@ test("a chosen event is asked with its kind and moment; the reset goes back to t
   expect(heading()).toMatch(/^Sankranti · 2026-04-14/);
 });
 
+test("the selected event belongs to the source UUID even when the numeric chart ID is reused", async () => {
+  renderPanel();
+  await settle();
+  act(() => setEvent(MX.eclipse.event));
+  await settle();
+  expect(heading()).toMatch(/^Güneş tutulması/);
+
+  await act(async () => openSource(replacementSource()));
+  expect(vi.mocked(api.mundaneChart).mock.lastCall?.[0]).toBeNull();
+  expect(heading()).toMatch(/^Sankranti/);
+});
+
+test("a replacement source with identical preview inputs waits for its own preview", async () => {
+  renderPanel();
+  await settle();
+  expect(heading()).toMatch(/^Sankranti/);
+  let resolve!: (r: Result<MundaneView>) => void;
+  vi.mocked(api.mundaneChart).mockImplementationOnce(() => new Promise((r) => (resolve = r)));
+
+  act(() => openSource(replacementSource()));
+  expect(api.mundaneChart).toHaveBeenCalledTimes(2);
+  expect(heading()).toBeUndefined();
+  expect(screen.queryByRole("button", { name: saveName })).toBeNull();
+  await act(async () => resolve(ok(MX.default)));
+  expect(screen.getByRole("button", { name: saveName })).toBeEnabled();
+});
+
+test("a queued save on the old source does not lock the replacement source's save action", async () => {
+  let resolve!: (r: Result<ChartRecord>) => void;
+  vi.mocked(api.saveMundaneChart).mockImplementationOnce(() => new Promise((r) => (resolve = r)));
+  renderPanel();
+  fireEvent.click(await screen.findByRole("button", { name: saveName }));
+  expect(screen.getByRole("status")).toHaveTextContent("Kaydediliyor…");
+
+  const other = replacementSource();
+  await act(async () => openSource(other));
+  const button = screen.getByRole("button", { name: saveName });
+  expect(button).not.toHaveAttribute("aria-disabled");
+  await act(async () => resolve({ status: "error", error: { code: "not_found", params: { what: "chart" } } }));
+  expect(screen.queryByRole("alert")).toBeNull();
+  fireEvent.click(button);
+  await settle();
+  expect(api.saveMundaneChart).toHaveBeenNthCalledWith(1, expect.objectContaining({ chart_id: other.chart_record.id, chart_uuid: fixture().opened.chart_record.uuid }));
+  expect(api.saveMundaneChart).toHaveBeenNthCalledWith(2, expect.objectContaining({ chart_id: other.chart_record.id, chart_uuid: other.chart_record.uuid }));
+});
+
 test("while another event is read the last chart stays; a late answer for an earlier event is dropped", async () => {
   renderPanel();
   await settle();
@@ -200,6 +253,7 @@ test.each([
   const label = view === MX.default ? savedLabel : "Güneş tutulması · 2024-04-08 13:17";
   expect(api.saveMundaneChart).toHaveBeenCalledWith({
     chart_id: chart_record.id,
+    chart_uuid: chart_record.uuid,
     event: view.event,
     place,
     settings: view.chart.meta.settings,

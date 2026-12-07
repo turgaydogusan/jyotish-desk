@@ -16,11 +16,6 @@ use crate::CoreError;
 /// anında.
 pub const ECLIPSE_METHOD: &str = "eclipse.swe_v1";
 
-/// Hesap aralığının sonuna bu denli yakın başlayan aramada motorun hatası "başka tutulma yok"
-/// sayılır: sonraki tutulma ephemeris'in bittiği yerden sonradır ve motor onu hesaplayamaz.
-/// Aynı türden iki tutulma arasında en çok altı ay vardır; pay bir yıldan uzundur.
-const RANGE_EDGE_DAYS: f64 = 400.0;
-
 /// Aynı türden iki tutulma arasında en az bir ay vardır; arama bulduğu tutulmadan bu denli
 /// sonra sürer (bir motor aynı tutulmayı yeniden verse de döngü ilerler).
 const MIN_GAP_DAYS: f64 = 20.0;
@@ -95,10 +90,10 @@ pub struct EclipseFacts {
     pub eclipse_type: EclipseType,
     /// En büyük evre, UT JD.
     pub max_jd_ut: f64,
-    /// Güneş: tutulmanın yeryüzünde başladığı an. Ay: yarı gölge evresinin başı.
-    pub begin_jd_ut: f64,
-    /// Güneş: tutulmanın yeryüzünde bittiği an. Ay: yarı gölge evresinin sonu.
-    pub end_jd_ut: f64,
+    /// Güneş: yeryüzündeki başlangıç. Ay: yarı gölgenin başlangıcı. Hesaplanmadıysa `None`.
+    pub begin_jd_ut: Option<f64>,
+    /// Güneş: yeryüzündeki bitiş. Ay: yarı gölgenin bitişi. Hesaplanmadıysa `None`.
+    pub end_jd_ut: Option<f64>,
     pub sun: LuminaryPlace,
     pub moon: LuminaryPlace,
     /// Güneş ya da Ay konumu yedek (düşük hassasiyetli) ephemeris'ten geldi.
@@ -145,18 +140,12 @@ pub fn eclipses_between<E: Ephemeris + ?Sized>(
     for kind in EclipseKind::ALL.into_iter().filter(|k| kinds.contains(k)) {
         let mut after = from_jd_ut - SEARCH_LEAD_DAYS;
         while after < to_jd_ut {
-            let found = match eph.next_eclipse(after, kind.engine()) {
-                Ok(found) => found,
-                // Hesap aralığının sonunda sonraki tutulma ephemeris'in dışındadır.
-                Err(_) if after > JD_UT_RANGE.end() - RANGE_EDGE_DAYS => None,
-                Err(e) => return Err(e.into()),
+            let Some(e) = eph.next_eclipse(after, kind.engine())? else {
+                break;
             };
-            let Some(e) = found else { break };
-            let (max, begin, end) = (
-                finite(e.max_jd_ut, "eclipse")?,
-                finite(e.begin_jd_ut, "eclipse")?,
-                finite(e.end_jd_ut, "eclipse")?,
-            );
+            let max = finite(e.max_jd_ut, "eclipse")?;
+            let contact = |jd: Option<f64>| jd.map(|t| finite(t, "eclipse")).transpose();
+            let (begin, end) = (contact(e.begin_jd_ut)?, contact(e.end_jd_ut)?);
             if max >= to_jd_ut {
                 break;
             }
@@ -228,7 +217,8 @@ mod tests {
         );
         assert!(found
             .iter()
-            .all(|e| e.begin_jd_ut == e.max_jd_ut - 0.1 && e.end_jd_ut == e.max_jd_ut + 0.1));
+            .all(|e| e.begin_jd_ut == Some(e.max_jd_ut - 0.1)
+                && e.end_jd_ut == Some(e.max_jd_ut + 0.1)));
         assert!(found.iter().all(|e| !e.low_precision));
     }
 
@@ -328,10 +318,10 @@ mod tests {
         assert_eq!(field(0.0, JD), "range");
     }
 
-    /// Her aramada hata veren motor: ephemeris'in bittiği yer.
-    struct Ended(FakeEph);
+    /// Her tutulma aramasında hesap hatası veren motor.
+    struct Failing(FakeEph);
 
-    impl Ephemeris for Ended {
+    impl Ephemeris for Failing {
         fn body(
             &mut self,
             jd_ut: f64,
@@ -373,7 +363,9 @@ mod tests {
             _: f64,
             _: ephemeris::EclipseKind,
         ) -> Result<Option<ephemeris::Eclipse>, ephemeris::EphError> {
-            Err(ephemeris::EphError::Calc("past the ephemeris".into()))
+            Err(ephemeris::EphError::Calc(
+                "eclipse calculation failed".into(),
+            ))
         }
         fn swe_version(&self) -> String {
             self.0.swe_version()
@@ -381,16 +373,15 @@ mod tests {
     }
 
     #[test]
-    fn an_engine_error_ends_the_list_only_at_the_edge_of_the_ephemeris() {
-        let mut eph = Ended(FakeEph::default());
+    fn calculation_failures_propagate_even_within_the_final_400_days() {
+        let mut eph = Failing(FakeEph::default());
         let settings = CalcSettings::default();
-        // Hesap aralığının son yılında: sonraki tutulma ephemeris'in dışındadır, liste boştur.
         let end = *JD_UT_RANGE.end();
-        let found =
-            eclipses_between(&mut eph, &settings, end - 100.0, end, &EclipseKind::ALL).unwrap();
-        assert!(found.is_empty());
-        // Başka her yerde hata hatadır.
-        let err = eclipses_between(&mut eph, &settings, JD, JD + 100.0, &EclipseKind::ALL);
-        assert!(matches!(err, Err(CoreError::Ephemeris(_))), "{err:?}");
+        for (from, to) in [(JD, JD + 100.0), (end - 100.0, end)] {
+            assert_eq!(
+                eclipses_between(&mut eph, &settings, from, to, &EclipseKind::ALL),
+                Err(ephemeris::EphError::Calc("eclipse calculation failed".into()).into())
+            );
+        }
     }
 }

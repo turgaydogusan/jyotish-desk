@@ -21,12 +21,12 @@ export interface MundaneState extends ModuleState<MundaneSnapshot> {
 /** `place === null`: yer seçilmemiş, komut çağrılmaz. `scope` panelin kimliğidir. */
 export function useMundaneChart(opened: OpenedClient, place: HomePlace | null, event: MundaneEvent | null, scope: string): MundaneState {
   const settings = opened.chart.meta.settings;
-  const key = place !== null ? JSON.stringify([opened.chart_record.id, place, event, settings]) : null;
+  const key = place !== null ? JSON.stringify([opened.chart_record.uuid, place, event, settings]) : null;
   const state = useModule(key, async (): Promise<Result<MundaneSnapshot>> => {
     const at = place as HomePlace; // The request only runs when key is non-null.
     const result = await api.mundaneChart(event, muhurtaPlace(at), settings);
     return result.status === "ok" ? { status: "ok", data: { view: result.data, place: at } } : result;
   });
-  const shown = useLastData(state, key === null ? null : `${opened.chart_record.id}:${scope}`);
+  const shown = useLastData(state, key === null ? null : `${opened.chart_record.uuid}:${scope}`);
   return { ...state, shown };
 }

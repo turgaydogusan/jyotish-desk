@@ -42,8 +42,8 @@ pub trait Ephemeris {
         disc: SunDisc,
     ) -> Result<Option<f64>, EphError>;
     /// En büyük evresi `after_jd_ut`'den sonra olan ilk tutulma (yeryüzünün herhangi bir
-    /// yerinden görülen güneş tutulması ya da ay tutulması). `Ok(None)`: bu motor başka tutulma
-    /// bilmiyor (Swiss Ephemeris her zaman bir tutulma bulur; sahte motorun listesi biter).
+    /// yerinden görülen güneş tutulması ya da ay tutulması). `Ok(None)`: motorun listesi ya da
+    /// desteklenen ephemeris aralığı bitti. Hesap hataları ayrıca döner.
     ///
     /// Varsayılan gövde "tutulma bilmiyorum" der: tutulma hesaplamayan test motorları bu
     /// yöntemi yazmak zorunda değildir. `SwissEph` ve çekirdeğin sahte motoru ikisini de yazar.
@@ -56,7 +56,7 @@ pub trait Ephemeris {
     }
     /// `kind` tutulmasının `jd_ut` anında, bir yerden görünümü: büyüklük ve tutulan cismin
     /// yüksekliği. `geo_lat` kuzey +, `geo_lon` doğu +, derece; gözlemci deniz seviyesinde.
-    /// O anda tutulma sürüp sürmediğini çağıran bilir (`Eclipse::begin_jd_ut ..= end_jd_ut`).
+    /// O anda tutulma sürüp sürmediğini, başlangıç ve bitiş anları varsa, çağıran belirler.
     ///
     /// Varsayılan gövde hata döner (tutulma bilmeyen motorun görünümü de yoktur).
     fn eclipse_sight(

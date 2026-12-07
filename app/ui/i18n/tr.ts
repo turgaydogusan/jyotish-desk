@@ -924,6 +924,7 @@ export const tr = {
       label: "{{event}} ({{type}})",
       type: { Total: "tam", Annular: "halka biçimli", Hybrid: "halka-tam", Partial: "parçalı", Penumbral: "yarı gölge" },
       hidden: "Seçilen yerden görünmez",
+      unknownVisibility: "Yerel görünürlük belirlenemedi",
       visible: "Seçilen yerden görünür: yerel en büyük evre {{when}}, büyüklük {{magnitude}}",
       visiblePenumbral: "Seçilen yerden görünür: yerel en büyük evre {{when}} (Ay yalnızca yarı gölgede)",
       contactSolar: "Doğum {{graha}}: tutulma noktasına {{deg}}",

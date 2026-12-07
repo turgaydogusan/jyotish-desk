@@ -54,16 +54,20 @@ fn steps(begin: f64, end: f64, step: f64) -> impl Iterator<Item = f64> {
 
 /// Tutulmanın `geo_lat`, `geo_lon` (kuzey +, doğu +, derece) yerinden görünümü. Geçersiz yer
 /// yalnızca alan adıyla döner (`place`); yer hataya ve sonuca yazılmaz.
+/// Temas anı eksikse `None`: tarama aralığı bilinmediğinden görünmez sayılmaz.
 pub fn eclipse_local<E: Ephemeris + ?Sized>(
     eph: &mut E,
     facts: &EclipseFacts,
     geo_lat: f64,
     geo_lon: f64,
-) -> Result<EclipseLocal, CoreError> {
+) -> Result<Option<EclipseLocal>, CoreError> {
     if !((-90.0..=90.0).contains(&geo_lat) && (-180.0..=180.0).contains(&geo_lon)) {
         return Err(CoreError::InvalidSearchInput("place"));
     }
-    let (begin, max, end) = (facts.begin_jd_ut, facts.max_jd_ut, facts.end_jd_ut);
+    let max = finite(facts.max_jd_ut, "eclipse")?;
+    let (Some(begin), Some(end)) = (facts.begin_jd_ut, facts.end_jd_ut) else {
+        return Ok(None);
+    };
     let ordered = begin <= max && max <= end && end - begin <= MAX_ECLIPSE_DAYS;
     if !ordered {
         return Err(CoreError::NonFiniteResult("eclipse"));
@@ -92,7 +96,7 @@ pub fn eclipse_local<E: Ephemeris + ?Sized>(
                 }
             }
             let Some((_, around)) = best else {
-                return Ok(HIDDEN);
+                return Ok(Some(HIDDEN));
             };
             // İnce bakış: en iyi kaba anın iki yanındaki birer adım.
             let (lo, hi) = (
@@ -105,11 +109,11 @@ pub fn eclipse_local<E: Ephemeris + ?Sized>(
                     best = Some((magnitude, jd));
                 }
             }
-            Ok(best.map_or(HIDDEN, |(magnitude, jd)| EclipseLocal {
+            Ok(Some(best.map_or(HIDDEN, |(magnitude, jd)| EclipseLocal {
                 visible: true,
                 max_jd_ut: Some(jd),
                 magnitude: Some(magnitude),
-            }))
+            })))
         }
         EclipseKind::Lunar => {
             // Ay ufkun üstündeyken en büyük evreye en yakın bakış.
@@ -122,11 +126,11 @@ pub fn eclipse_local<E: Ephemeris + ?Sized>(
                     best = Some((magnitude, jd));
                 }
             }
-            Ok(best.map_or(HIDDEN, |(magnitude, jd)| EclipseLocal {
+            Ok(Some(best.map_or(HIDDEN, |(magnitude, jd)| EclipseLocal {
                 visible: true,
                 max_jd_ut: Some(jd),
                 magnitude: (magnitude > 0.0).then_some(magnitude),
-            }))
+            })))
         }
     }
 }
@@ -169,7 +173,18 @@ mod tests {
     fn local(eph: &mut FakeEph) -> EclipseLocal {
         let f = facts(eph);
         eph.sight_calls = 0;
-        eclipse_local(eph, &f, 41.0, 29.0).unwrap()
+        eclipse_local(eph, &f, 41.0, 29.0).unwrap().unwrap()
+    }
+
+    #[test]
+    fn missing_contacts_leave_local_visibility_unknown_without_sampling() {
+        let mut eph = sky(ephemeris::EclipseKind::Solar);
+        eph.eclipses[0].begin_jd_ut = None;
+        eph.eclipses[0].end_jd_ut = None;
+        let f = facts(&mut eph);
+        assert_eq!(f.event().jd_ut, MAX);
+        assert_eq!(eclipse_local(&mut eph, &f, 41.0, 29.0), Ok(None));
+        assert_eq!(eph.sight_calls, 0);
     }
 
     #[test]
@@ -299,7 +314,7 @@ mod tests {
         }
         // Yarım günden uzun süren ya da sırası bozuk kayıt hesaplanmaz (bütçe sınırı).
         let long = EclipseFacts {
-            end_jd_ut: f.max_jd_ut + 1.0,
+            end_jd_ut: Some(f.max_jd_ut + 1.0),
             ..f.clone()
         };
         assert_eq!(
@@ -312,7 +327,7 @@ mod tests {
         };
         assert!(eclipse_local(&mut eph, &reversed, 41.0, 29.0).is_err());
         let nan = EclipseFacts {
-            begin_jd_ut: f64::NAN,
+            begin_jd_ut: Some(f64::NAN),
             ..f
         };
         assert!(eclipse_local(&mut eph, &nan, 41.0, 29.0).is_err());

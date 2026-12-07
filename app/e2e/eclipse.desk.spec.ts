@@ -30,18 +30,24 @@ test("eclipses: the event search lists solar and lunar eclipses with their type,
 
   const view = FIXTURE.eclipses.year;
   const table = panel.getByRole("table", { name: "Olaylar" });
-  await expect(table.locator("tbody tr")).toHaveCount(view.events.length);
-  const eclipses = table.locator('tbody tr[data-event$="Eclipse"]');
-  await expect(eclipses).toHaveCount(4);
-  // 8 Nisan 2024 tam güneş tutulması: İstanbul'dan görünmez; Güneş ve Ay Balık'ta, Revati'de.
-  const total = eclipses.nth(1);
-  await expect(total.locator("td").first()).toContainText("Güneş tutulması (tam)");
-  await expect(total.locator("li")).toHaveText(["Seçilen yerden görünmez"]);
+  const rows = table.locator("tbody tr");
+  await expect(rows).toHaveCount(4);
+  await expect(table.locator('tbody tr:not([data-event="SolarEclipse"]):not([data-event="LunarEclipse"])')).toHaveCount(0);
+  await expect(rows.locator("td:nth-of-type(1)")).toContainText([
+    "Ay tutulması (yarı gölge)",
+    "Güneş tutulması (tam)",
+    "Ay tutulması (parçalı)",
+    "Güneş tutulması (halka biçimli)",
+  ]);
+  await expect(rows.locator('[data-eclipse="sight"]')).toHaveText([
+    "Seçilen yerden görünmez",
+    "Seçilen yerden görünmez",
+    "Seçilen yerden görünür: yerel en büyük evre 05:44, büyüklük 0,09",
+    "Seçilen yerden görünmez",
+  ]);
+  // 8 Nisan 2024: Güneş ve Ay Balık'ta, Revati'de.
+  const total = rows.nth(1);
   await expect(total.locator("td").nth(1)).toHaveText("Güneş: Bal · Revati; Ay: Bal · Revati");
-  // 18 Eylül 2024 parçalı ay tutulması: görünür; yerel en büyük evre ve büyüklük yazılır.
-  const partial = eclipses.nth(2);
-  await expect(partial.locator("td").first()).toContainText("Ay tutulması (parçalı)");
-  await expect(partial.locator("li")).toHaveText(["Seçilen yerden görünür: yerel en büyük evre 05:44, büyüklük 0,09"]);
   await expect(panel.getByText(/doğum grahalarına yakınlık orbu 3°/)).toBeVisible();
 
   const calls = (await ipcCalls(page, "event_search")) as EventCall[];

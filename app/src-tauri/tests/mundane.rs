@@ -14,6 +14,7 @@ use jyotish_desk_lib::mundane_commands::{
 };
 use jyotish_desk_lib::search_commands::{event_search_blocking, EventSearchSpec, SearchRegistry};
 use jyotish_desk_lib::transit_tools_commands::sankranti::sankranti_list_blocking;
+use serde_json::json;
 use std::sync::Mutex;
 use store::{
     BirthData, ChartKind, FoldChoice, HomePlace, NewChart, NewClient, Place, Store, TimeCertainty,
@@ -248,6 +249,7 @@ fn mundane_charts_open_at_the_event_moment() {
         &Mutex::new(store),
         SaveMundaneRequest {
             chart_id: source.id,
+            chart_uuid: source.uuid,
             event,
             place: lmt,
             settings,
@@ -286,6 +288,7 @@ fn saving_preserves_the_displayed_event_place_and_settings() {
     };
     let request = |place, event| SaveMundaneRequest {
         chart_id: source.id,
+        chart_uuid: source.uuid.clone(),
         event,
         place,
         settings: settings.clone(),
@@ -368,4 +371,37 @@ fn saving_preserves_the_displayed_event_place_and_settings() {
             .len(),
         6
     );
+}
+
+#[test]
+fn a_queued_save_cannot_write_to_a_replacement_charts_client() {
+    let place = home("Delhi", 28.6139, 77.209, "Asia/Kolkata");
+    let input = new_client(&place);
+    let mut store = Store::open_in_memory().expect("store");
+    let (original, _) = store.create_client(&input).expect("original client");
+    let source = store.add_chart(original.id, &input.chart).expect("source");
+    let queued = serde_json::from_value::<SaveMundaneRequest>(json!({
+        "chart_id": source.id,
+        "chart_uuid": source.uuid,
+        "event": { "kind": "FullMoon", "jd_ut": 2_451_545.0 },
+        "place": place,
+        "settings": CalcSettings::default(),
+        "label": "Full moon"
+    }))
+    .expect("queued request");
+    store.delete_chart(source.id).expect("delete source");
+    let (other, replacement) = store.create_client(&input).expect("replacement client");
+    assert_ne!(other.id, original.id);
+    assert_eq!(replacement.id, source.id);
+    assert_ne!(replacement.uuid, source.uuid);
+
+    let store = Mutex::new(store);
+    let error = save_mundane_chart_blocking(&store, queued).expect_err("stale source must fail");
+    assert_eq!(error.code, "not_found");
+    assert_eq!(error.params["what"], "chart");
+    assert_eq!(error.params["id"], source.id.to_string());
+    assert_eq!(error.params.len(), 2);
+    let store = store.lock().unwrap();
+    assert_eq!(store.charts_of(other.id).unwrap(), [replacement]);
+    assert_eq!(store.charts_of(original.id).unwrap().len(), 1);
 }

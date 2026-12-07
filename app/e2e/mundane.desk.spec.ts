@@ -37,7 +37,7 @@ test("opens an eclipse as a mundane chart, picks a custom place, and saves the e
   const label = "Güneş tutulması · 2024-04-08 13:17";
   await expect(mundane.getByText(`Olay haritası kaydedildi: ${label}`, { exact: true })).toBeVisible();
   expect(await ipcCalls(page, "save_mundane_chart")).toEqual([
-    { request: { chart_id: 1, event, place: { place: { ...place, geoname_id: 4684888 }, tz }, settings: FIXTURE.mundane.eclipse.chart.meta.settings, label } },
+    { request: { chart_id: FIXTURE.opened.chart_record.id, chart_uuid: FIXTURE.opened.chart_record.uuid, event, place: { place: { ...place, geoname_id: 4684888 }, tz }, settings: FIXTURE.mundane.eclipse.chart.meta.settings, label } },
   ]);
   await expect(save).toHaveAttribute("aria-disabled", "true");
   await expect(heading).toBeVisible();

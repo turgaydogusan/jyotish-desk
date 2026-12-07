@@ -10,7 +10,7 @@
 
 use std::sync::{Arc, Mutex};
 
-use atlas::{moment::local_datetime_at, DateTime, Timestamp, TzSpec};
+use atlas::{moment::local_datetime_at, DateTime, Timestamp};
 use ephemeris::{Engine, SwissEph};
 use jyotish_core::{CalcSettings, Chart, Sign, JD_UT_RANGE};
 use serde::{Deserialize, Serialize};
@@ -23,9 +23,9 @@ use tauri::State;
 
 use crate::client_commands::{blocking, lock, StoreState};
 use crate::commands::CommandError;
-use crate::muhurta_commands::{day_start_jd, today, MuhurtaPlace, J2000_JD};
-
-const UNIX_EPOCH_JD: f64 = 2_440_587.5;
+use crate::muhurta_commands::{
+    day_start_jd, exact_timestamp_of, today, tz_spec, MuhurtaPlace, J2000_JD,
+};
 
 /// Haritası açılabilen olay türü.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, Type)]
@@ -65,10 +65,11 @@ fn checked_jd(jd_ut: f64) -> Result<f64, CommandError> {
     }
 }
 
-/// Snapshot of the displayed chart. The source chart identifies its owning client.
+/// Snapshot of the displayed chart. The source ID and UUID identify its owning client.
 #[derive(Debug, Clone, Deserialize, Type)]
 pub struct SaveMundaneRequest {
     pub chart_id: u32,
+    pub chart_uuid: String,
     pub event: MundaneEvent,
     pub place: HomePlace,
     pub settings: CalcSettings,
@@ -82,18 +83,11 @@ fn event_local_time(
     tz: &TzChoice,
 ) -> Result<(Timestamp, DateTime), CommandError> {
     let jd_ut = checked_jd(jd_ut)?;
-    let utc =
-        Timestamp::from_nanosecond(((jd_ut - UNIX_EPOCH_JD) * 86_400.0 * 1e9).round() as i128)
-            .map_err(|_| invalid("moment"))?;
+    let utc = exact_timestamp_of(jd_ut).ok_or_else(|| invalid("moment"))?;
     if !(-90.0..=90.0).contains(&lat) {
         return Err(invalid("place"));
     }
-    let tz = match tz {
-        TzChoice::Iana(id) => TzSpec::Iana(id.trim().to_owned()),
-        TzChoice::Fixed(secs) => TzSpec::Fixed(*secs),
-        TzChoice::Lmt => TzSpec::Lmt,
-    };
-    let local = local_datetime_at(&tz, lon, utc).map_err(|_| invalid("place"))?;
+    let local = local_datetime_at(&tz_spec(tz), lon, utc).map_err(|_| invalid("place"))?;
     Ok((utc, local))
 }
 
@@ -133,8 +127,15 @@ pub fn save_mundane_chart_blocking(
         birth: event_birth(request.place, request.event.jd_ut)?,
     };
     let mut store = lock(store)?;
-    let client_id = store.chart(request.chart_id)?.client_id;
-    Ok(store.add_chart_with_settings(client_id, &chart, &request.settings)?)
+    let source = store.chart(request.chart_id)?;
+    if source.uuid != request.chart_uuid {
+        return Err(store::StoreError::NotFound {
+            what: "chart",
+            id: request.chart_id,
+        }
+        .into());
+    }
+    Ok(store.add_chart_with_settings(source.client_id, &chart, &request.settings)?)
 }
 
 /// Yerin bugünkü yılının Mesha Sankrantisi (Güneş'in sidereal Koç'a girişi): olay seçilmeden

@@ -4,8 +4,9 @@
 //! Sonuç saklanmaz (K1).
 //!
 //! Gizlilik: yer ve doğum boylamları yalnızca bellekte kullanılır; sonuca yer ve boylam değil,
-//! görünürlük ve ayrılık yazılır. Hata yalnızca alan adı taşır.
+//! görünürlük, yerel en büyük evrenin saati ve ayrılık yazılır. Hata yalnızca alan adı taşır.
 
+use atlas::moment::local_datetime_at;
 use ephemeris::SwissEph;
 use jyotish_core::{
     eclipse_local, eclipses_between, natal_contacts, CalcSettings, CoreError, EclipseFacts,
@@ -14,25 +15,56 @@ use jyotish_core::{
 use serde::Serialize;
 use specta::Type;
 
+use crate::muhurta_commands::{exact_timestamp_of, tz_spec, MuhurtaPlace};
+
+/// Yerel en büyük evrenin seçilen yerdeki duvar saati.
+#[derive(Debug, Clone, PartialEq, Serialize, Type)]
+pub struct EclipseLocalMaximum {
+    /// Tarih ve saat, `YYYY-MM-DD HH:MM`.
+    pub wall_minute: String,
+    /// Yerel tarih, küresel en büyük evrenin aynı yerdeki takvim gününden farklıdır.
+    pub different_date: bool,
+}
+
 /// Bir tutulma satırının olguları. Satırla eşleşme: `facts.max_jd_ut` olayın `jd_ut`'sidir ve
 /// `facts.kind` olayın türüdür.
 #[derive(Debug, Clone, PartialEq, Serialize, Type)]
 pub struct EclipseView {
     pub facts: EclipseFacts,
-    /// Aramanın yerinden görünüm.
-    pub local: EclipseLocal,
+    /// Aramanın yerinden görünüm; temas anları bilinmiyorsa `None`.
+    pub local: Option<EclipseLocal>,
+    /// Yerel en büyük evre bilinmiyorsa ya da tutulma görünmezse `None`.
+    pub local_max: Option<EclipseLocalMaximum>,
     /// Açık haritanın tutulma eksenine yakın grahaları; harita gönderilmediyse boş.
     pub contacts: Vec<NatalContact>,
 }
 
+fn local_maximum_at(
+    place: &MuhurtaPlace,
+    global_jd: f64,
+    local_jd: f64,
+) -> Result<EclipseLocalMaximum, CoreError> {
+    let tz = tz_spec(&place.tz);
+    let wall_time = |jd| {
+        let utc = exact_timestamp_of(jd).ok_or(CoreError::NonFiniteResult("eclipse"))?;
+        local_datetime_at(&tz, place.lon, utc).map_err(|_| CoreError::InvalidSearchInput("place"))
+    };
+    let global = wall_time(global_jd)?;
+    let local = wall_time(local_jd)?;
+    Ok(EclipseLocalMaximum {
+        wall_minute: local.strftime("%Y-%m-%d %H:%M").to_string(),
+        different_date: local.date() != global.date(),
+    })
+}
+
 /// `kinds` içindeki tutulma türlerinin `chunk` dilimindeki olguları, zaman sırasıyla. Tutulma
-/// türü seçilmemişse motor çağrılmaz. `place`: (enlem, boylam).
+/// türü seçilmemişse motor çağrılmaz.
 pub fn eclipse_views(
     se: &mut SwissEph,
     settings: &CalcSettings,
     kinds: &[SkyEventKind],
     chunk: (f64, f64),
-    place: (f64, f64),
+    place: &MuhurtaPlace,
     natal: Option<&Positions>,
 ) -> Result<Vec<EclipseView>, CoreError> {
     let wanted: Vec<EclipseKind> = kinds
@@ -45,11 +77,16 @@ pub fn eclipse_views(
     eclipses_between(se, settings, chunk.0, chunk.1, &wanted)?
         .into_iter()
         .map(|facts| {
-            let local = eclipse_local(se, &facts, place.0, place.1)?;
+            let local = eclipse_local(se, &facts, place.lat, place.lon)?;
+            let local_max = local
+                .and_then(|view| view.max_jd_ut)
+                .map(|jd| local_maximum_at(place, facts.max_jd_ut, jd))
+                .transpose()?;
             let contacts = natal.map_or_else(Vec::new, |n| natal_contacts(&facts, n));
             Ok(EclipseView {
                 facts,
                 local,
+                local_max,
                 contacts,
             })
         })
@@ -79,17 +116,18 @@ mod tests {
                 kind: EclipseKind::Solar,
                 eclipse_type: EclipseType::Partial,
                 max_jd_ut,
-                begin_jd_ut: max_jd_ut - 0.1,
-                end_jd_ut: max_jd_ut + 0.1,
+                begin_jd_ut: Some(max_jd_ut - 0.1),
+                end_jd_ut: Some(max_jd_ut + 0.1),
                 sun: place,
                 moon: place,
                 low_precision: false,
             },
-            local: EclipseLocal {
+            local: Some(EclipseLocal {
                 visible: false,
                 max_jd_ut: None,
                 magnitude: None,
-            },
+            }),
+            local_max: None,
             contacts: Vec::new(),
         }
     }
@@ -103,5 +141,25 @@ mod tests {
         assert_eq!(days, [10.0, 200.0]);
         trim_to(&mut views, 5.0);
         assert!(views.is_empty());
+    }
+
+    #[test]
+    fn the_local_maximum_uses_its_own_offset_and_actual_local_date() {
+        let place = MuhurtaPlace {
+            lat: -33.45,
+            lon: -70.67,
+            tz: store::TzChoice::Iana("America/Santiago".into()),
+        };
+        let jd =
+            |hour, minute| ephemeris::julday_gregorian(2024, 4, 7, hour + (minute + 0.5) / 60.0);
+        // 03:00 UTC'de UTC−3'ten UTC−4'e dönülür. Küresel an 6 Nisan 23:50'dir.
+        for (hour, minute, different_date) in [
+            (3.0, "2024-04-06 23:10", false),
+            (4.0, "2024-04-07 00:10", true),
+        ] {
+            let got = local_maximum_at(&place, jd(2.0, 50.0), jd(hour, 10.0)).unwrap();
+            assert_eq!(got.wall_minute, minute);
+            assert_eq!(got.different_date, different_date);
+        }
     }
 }

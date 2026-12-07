@@ -17,7 +17,8 @@ ile olay durumu `app/ui/mundane/{OpenAsChart.tsx,store.ts}`, istek yönetimi
 1. **Olayın seçimi.** “Harita olarak aç” seçicisi Sankranti listesinden Güneş girişlerini,
    Olay aramasından yeni ayı, dolunayı ve Güneş/Ay tutulmasını alır. Seçilen satırın anı
    yeniden aranmaz; tutulmada bu an küresel en büyük evredir, yerel en büyük evre değildir.
-   Seçim oturumluktur. Olay seçilmezse Rust, seçilen yerin takvim yılına ait Mesha
+   Seçim oturumluktur ve açık haritanın UUID'sine bağlıdır; aynı sayısal kimlikle açılan
+   başka bir haritaya geçmez. Olay seçilmezse Rust, seçilen yerin takvim yılına ait Mesha
    Sankrantisi'ni (Güneş'in sidereal Koç'a girişi) bulur; bu an tropikal-rasi kipinde
    de sidereal giriş anıdır.
 2. **Yer ve çerçeve.** Varsayılan **bulunulan yer**dir; **açık haritanın doğum yeri** ve
@@ -29,7 +30,9 @@ ile olay durumu `app/ui/mundane/{OpenAsChart.tsx,store.ts}`, istek yönetimi
    olay anı, yer ve hesap ayarlarıyla aynı danışana bir `ChartKind::Event` eklenir; açık
    harita değiştirilmez ve şema değişmez. Kayıt anı dakika göstergesine yuvarlanmaz;
    yaz saati örtüşmesinde doğru saat dilimi farkı korunur. Yeni bir hesap beklerken
-   ekranda görünen önceki harita kaydedilemez.
+   ekranda görünen önceki harita kaydedilemez. Önizleme ve kayıt durumu kaynak UUID'sine
+   bağlıdır. Kaynak haritanın sayısal kimliği ve UUID'si kayıt kilidi altında doğrulanır;
+   aynı kimliğe gelen farklı bir harita eski isteğin danışanını değiştiremez.
 4. **Kapsam.** Ülke ve başkent listesi, kuruluş haritası, mundane yorum kuralı ve siyasi
    veri yoktur. Yeri kullanıcı seçer; harita bir hüküm ya da öngörü değildir.
 
@@ -43,13 +46,16 @@ Otomatik denetim, sahibin varsayılan yer seçimini veya gerçek uygulama deneti
   (`app/src-tauri/tests/mundane.rs`: `mundane_charts_open_at_the_event_moment`)
 - [x] **[otomatik]** Bellek içi kayıt olay türündedir; anı, yeri ve ayarları korur, açık kaydı
   değiştirmez. Yaz saati örtüşmesi ve kesirli yerel ortalama saat anı değiştirmez; geçersiz
-  ayarlar yeni kayıt bırakmaz. (`app/src-tauri/tests/mundane.rs`:
-  `saving_preserves_the_displayed_event_place_and_settings`)
+  ayarlar yeni kayıt bırakmaz. Kaynağın sayısal kimliği başka danışanın haritasına yeniden
+  verildiğinde sıradaki eski istek reddedilir. (`app/src-tauri/tests/mundane.rs`:
+  `saving_preserves_the_displayed_event_place_and_settings`,
+  `a_queued_save_cannot_write_to_a_replacement_charts_client`)
 - [x] **[otomatik]** Olay araması yeni ayı, dolunayı ve tutulmayı; Sankranti listesi on iki
   girişi seçicide sunar. Seçilen olay açık haritanın oturum durumuna yazılır ve panel bir
   kez eklenir. (`app/ui/panels/OpenAsChartRows.test.tsx`:
   `the event search offers its new moons, full moons and eclipses as charts`,
-  `the Sankranti list offers its twelve ingresses as charts`;
+  `the Sankranti list offers its twelve ingresses as charts`,
+  `%s does not offer a previous chart's rows after source ID reuse`;
   `app/ui/mundane/OpenAsChart.test.tsx`: `the chosen event is written to the store of the open chart and the panel is added once`)
 - [x] **[otomatik]** Bulunulan yer varsayılandır; yer yokken hesap istenmez, yeni istek
   beklerken önceki harita kalır ve eski yanıt düşer. Panel metinleri üç dilde vardır.
@@ -57,6 +63,11 @@ Otomatik denetim, sahibin varsayılan yer seçimini veya gerçek uygulama deneti
   `without a place nothing is asked and the panel says how to pick one`,
   `while another event is read the last chart stays; a late answer for an earlier event is dropped`,
   `the panel is in the catalog and its texts exist in the three languages`)
+- [x] **[otomatik]** Sayısal kaynak kimliği yeniden kullanılırsa seçili olay, önizleme
+  ve süren kayıt durumu yeni haritaya geçmez. (`app/ui/panels/MundanePanel.test.tsx`:
+  `the selected event belongs to the source UUID even when the numeric chart ID is reused`,
+  `a replacement source with identical preview inputs waits for its own preview`,
+  `a queued save on the old source does not lock the replacement source's save action`)
 - [x] **[otomatik]** Kayıt hatasından sonra aynı harita yeniden denenebilir, yeni yer
   hesaplanırken eski harita kaydedilemez; aynı sayısal kimlik yeniden kullanılsa bile
   UUID'si farklı olan kayıt, silinen haritanın yeniden kaydını engellemez.

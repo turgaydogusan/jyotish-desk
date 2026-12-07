@@ -125,13 +125,13 @@ function Body({ panel, opened }: { panel: Panel; opened: OpenedClient }) {
       ) : view === null ? (
         phase === "skeleton" && <PanelSkeleton />
       ) : (
-        <List view={view} chartId={opened.chart_record.id} />
+        <List view={view} chartUuid={opened.chart_record.uuid} />
       )}
     </div>
   );
 }
 
-function List({ view, chartId }: { view: SankrantiListView; chartId: number }) {
+function List({ view, chartUuid }: { view: SankrantiListView; chartUuid: string }) {
   const { t } = useTranslation();
   const transit = useTransitControl();
   const captionId = useId();
@@ -192,7 +192,7 @@ function List({ view, chartId }: { view: SankrantiListView; chartId: number }) {
       </BalaScroll>
       {/* "Harita olarak aç" (Plan 30): girişin anı için mundane harita. */}
       <OpenAsChart
-        chartId={chartId}
+        chartUuid={chartUuid}
         options={view.rows.flatMap(({ sankranti: s, offset_secs }) =>
           s.jd_ut === null ? [] : [{ event: { kind: "Sankranti" as const, jd_ut: s.jd_ut }, label: `${formatJdMinute(s.jd_ut, offset_secs)} · ${t(`sign.${signIndex(s.sign)}`)}` }],
         )}

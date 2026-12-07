@@ -214,10 +214,10 @@ pub struct Eclipse {
     pub eclipse_type: EclipseType,
     /// En büyük evre.
     pub max_jd_ut: f64,
-    /// Güneş: tutulmanın yeryüzünde başladığı an. Ay: yarı gölge evresinin başı.
-    pub begin_jd_ut: f64,
-    /// Güneş: tutulmanın yeryüzünde bittiği an. Ay: yarı gölge evresinin sonu.
-    pub end_jd_ut: f64,
+    /// Güneş: yeryüzündeki başlangıç. Ay: yarı gölgenin başlangıcı. Hesaplanmadıysa `None`.
+    pub begin_jd_ut: Option<f64>,
+    /// Güneş: yeryüzündeki bitiş. Ay: yarı gölgenin bitişi. Hesaplanmadıysa `None`.
+    pub end_jd_ut: Option<f64>,
 }
 
 /// Bir tutulmanın bir andaki, bir yerden görünümü.

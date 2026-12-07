@@ -23,6 +23,8 @@ denetimi `app/src-tauri/tests/eclipses.rs`, arayüz ve tarayıcı denetimleri a�
    Güneş tutulması tam, halka biçimli, halka-tam veya parçalı; Ay tutulması tam, parçalı
    veya yarı gölge olabilir.
    İki tür de isteğe bağlıdır, graha seçimi istemez ve önceki varsayılan seçimi değiştirmez.
+   Ephemeris, sonraki adayın ilk bakışı desteklenen aralığın dışındaysa aramanın bittiğini
+   bildirir. Hesap hataları aralık sonuna yakınken de hata olarak döner.
 2. **Konumlar.** Güneş ve Ay en büyük evrede okunur: burç açık haritanın rasi çerçevesini
    izler, nakshatra her zaman sidereal boylamdandır. Tutulma olguları satırla tür ve an
    üzerinden eşleşir; olgular eksikse temel satır kalır. Yedek efemeris konumu uyarıyla yazılır.
@@ -30,10 +32,14 @@ denetimi `app/src-tauri/tests/eclipses.rs`, arayüz ve tarayıcı denetimleri a�
    görünürlük, yerel en büyük evre ve büyüklük seçilen arama yerinden okunur. Güneş
    tutulmasında örtülen Güneş çapı kesri 4 dakikalık adımlarla ve küresel en büyük evrede
    ölçülür; en iyi örneğin çevresi 15 saniyelik adımlarla taranır. Ufuk altı sayılmaz;
-   4 dakikadan kısa bir değme kaçabilir. Ay tutulmasında küresel en büyük evre ve yarı
+   4 dakikadan kısa bir değme kaçabilir. Çok küçük parçalı bir tutulmada temas anları
+   hesaplanmadıysa küresel olgular durur, yerel görünürlük bilinmiyor olarak gösterilir.
+   Ay tutulmasında küresel en büyük evre ve yarı
    gölge boyunca 10 dakikalık adımlar denenir. Ay ufkun üzerindeyse küresel en büyük evreye
    en yakın görünür örnek yerel en büyük evre olur; yalnız yarı gölge görünürse tam gölge
-   büyüklüğü yazılmaz. Sonuç hava koşullarını ya da yerel engelleri hesaba katmaz.
+   büyüklüğü yazılmaz. Yerel en büyük evrenin dakikası, o anın saat dilimi ya da kesirli
+   yerel ortalama saatiyle bulunur. Küresel en büyük evreyle gerçek yerel takvim günleri
+   farklıysa tarih de yazılır. Sonuç hava koşullarını ya da yerel engelleri hesaba katmaz.
 4. **Doğum grahalarına yakınlık.** Doğum verisi varsa en kısa sidereal boylam ayrılığı
    kullanılır: **3° dahil**. Güneş tutulmasında kavuşum ekseni Güneş'in boylamıyla temsil
    edilir; Ay ayrı bir uç, karşı yön de temas sayılmaz. Ay tutulmasında Güneş ve Ay
@@ -51,6 +57,11 @@ Otomatik denetim, sahibin seçimlerini veya gerçek uygulama denetimini onaylama
   listelerde tarih ve tür uyuşur. (`crates/ephemeris/tests/eclipses.rs`:
   `solar_eclipse_maxima_match_the_published_instants`,
   `lunar_eclipse_maxima_match_the_published_instants`, `the_eclipses_of_a_year_are_those_of_the_almanac`)
+- [x] **[otomatik]** Doğrudan motor çağrıları geçersiz an ve koordinatları C'ye geçmeden
+  reddeder, arama başlangıç payını kabul eder ve desteklenen aralığın bitişini hesap
+  hatasından ayırır. (`crates/ephemeris/tests/eclipses.rs`: `direct_eclipse_*`,
+  `the_swiss_search_reports_exhaustion_at_the_upper_edge`;
+  `crates/jyotish-core/src/eclipse/facts.rs`: `calculation_failures_propagate_even_within_the_final_400_days`)
 - [x] **[otomatik]** Güneş tutulması tümüyle görünürken ya da ufukta kesilirken yerel en büyük evre
   bulunur. Güneş tutulma boyunca ufkun altındaysa görünürlük yoktur. Ay tutulmasında
   Ay'ın ufkun üzerinde oluşu aranır. (`crates/jyotish-core/src/eclipse/local.rs`:
@@ -58,6 +69,11 @@ Otomatik denetim, sahibin seçimlerini veya gerçek uygulama denetimini onaylama
   `a_solar_eclipse_cut_by_the_horizon_peaks_where_the_sun_rises`,
   `a_solar_eclipse_below_the_horizon_or_off_the_path_is_not_seen`,
   `a_lunar_eclipse_is_seen_while_the_moon_is_up`)
+- [x] **[otomatik]** 5 Ocak 1935 parçalı güneş tutulmasının temasları bilinmese de türü,
+  en büyük evresi ve çevresindeki diğer olay satırları listelenir. Yerel bakış yapılmaz.
+  (`crates/ephemeris/tests/eclipses.rs`: `a_grazing_solar_eclipse_has_a_maximum_without_contacts`;
+  `crates/jyotish-core/src/eclipse/local.rs`: `missing_contacts_leave_local_visibility_unknown_without_sampling`;
+  `app/src-tauri/tests/eclipses.rs`: `a_grazing_solar_eclipse_does_not_drop_the_other_event_rows`)
 - [x] **[otomatik]** Güneş'in kavuşum ucu, Ay tutulmasının iki ucu, 3° sınırının dahil olması ve
   0°/360° geçişi doğru ayrılığı verir. (`crates/jyotish-core/src/eclipse/natal.rs`:
   `a_solar_eclipse_touches_the_grahas_near_the_sun`,
@@ -77,13 +93,20 @@ Otomatik denetim, sahibin seçimlerini veya gerçek uygulama denetimini onaylama
 - [x] **[otomatik]** Gerçek motorla 2024'ün dört olayı satırlarla eşleşir; İstanbul ve Dallas
   görünürlüğü, açık harita yokken boş temas listesi ve Dallas örneğinin doğum yakınlığı sınanır.
   (`app/src-tauri/tests/eclipses.rs`: `eclipse_rows_run_on_the_engine_thread_with_their_facts`)
+- [x] **[otomatik]** Yerel en büyük evrede saat dilimi geçişi ve takvim günü, gerçek Ay
+  tutulmasında kesirli yerel ortalama saat sınanır. (`app/src-tauri/src/eclipse_view.rs`:
+  `the_local_maximum_uses_its_own_offset_and_actual_local_date`; `app/src-tauri/tests/eclipses.rs`:
+  `lunar_local_maximum_preserves_fractional_lmt_at_a_wall_minute_boundary`)
 - [x] **[otomatik]** Satır türü, Güneş/Ay konumları, görünürlük, yerel en büyük evre ve doğum
   grahaları gösterilir; tutulma metinleri üç dilde vardır.
   (`app/ui/panels/EventSearchEclipses.test.tsx`: `an eclipse row names the type, places the Sun and the Moon and says whether it is seen`,
   `a visible solar eclipse gives the local maximum and the magnitude; natal grahas near it are listed`,
+  `unknown local visibility keeps the eclipse type and is not reported as hidden`,
+  `the local maximum uses its own wall minute and date at %s`,
   `the eclipse texts exist in the three languages`)
 - [x] **[otomatik]** Taklit IPC ile tarayıcıda Güneş/Ay tutulması süzgeçleri seçilir ve olgular
-  gösterilir; Enter transit tarihini en büyük evre anına götürür, odak düğmede kalır.
+  yalnızca uygun dört satırda gösterilir; Enter transit tarihini en büyük evre anına
+  götürür, odak düğmede kalır.
   (`app/e2e/eclipse.desk.spec.ts`: `eclipses: the event search lists solar and lunar eclipses with their type, places, visibility and a row that moves the transit date`)
 - [ ] **[insan]** Sahibi, 3° dahil sidereal orbu ve Güneş için kavuşum ekseni, Ay için en yakın
   Güneş/Ay ucu seçimini onaylar veya istediği değişikliği kayda yazar.

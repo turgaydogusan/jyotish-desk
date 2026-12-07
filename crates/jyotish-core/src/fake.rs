@@ -98,8 +98,8 @@ pub(crate) fn fake_eclipse(
         kind,
         eclipse_type,
         max_jd_ut: max,
-        begin_jd_ut: max - half_days,
-        end_jd_ut: max + half_days,
+        begin_jd_ut: Some(max - half_days),
+        end_jd_ut: Some(max + half_days),
     }
 }
 
@@ -228,12 +228,15 @@ impl Ephemeris for FakeEph {
         let depth = self
             .eclipses
             .iter()
-            .find(|e| e.kind == kind && jd_ut >= e.begin_jd_ut && jd_ut <= e.end_jd_ut)
-            .map_or(0.0, |e| {
+            .find_map(|e| {
+                let (begin, end) = (e.begin_jd_ut?, e.end_jd_ut?);
+                (e.kind == kind && (begin..=end).contains(&jd_ut)).then_some((e, begin, end))
+            })
+            .map_or(0.0, |(e, begin, end)| {
                 let half = if jd_ut < e.max_jd_ut {
-                    e.max_jd_ut - e.begin_jd_ut
+                    e.max_jd_ut - begin
                 } else {
-                    e.end_jd_ut - e.max_jd_ut
+                    end - e.max_jd_ut
                 };
                 if half > 0.0 {
                     1.0 - (jd_ut - e.max_jd_ut).abs() / half

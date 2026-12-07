@@ -1010,9 +1010,9 @@ export type EclipseFacts = {
 	eclipse_type: EclipseType,
 	/**  En büyük evre, UT JD. */
 	max_jd_ut: number | null,
-	/**  Güneş: tutulmanın yeryüzünde başladığı an. Ay: yarı gölge evresinin başı. */
+	/**  Güneş: yeryüzündeki başlangıç. Ay: yarı gölgenin başlangıcı. Hesaplanmadıysa `None`. */
 	begin_jd_ut: number | null,
-	/**  Güneş: tutulmanın yeryüzünde bittiği an. Ay: yarı gölge evresinin sonu. */
+	/**  Güneş: yeryüzündeki bitiş. Ay: yarı gölgenin bitişi. Hesaplanmadıysa `None`. */
 	end_jd_ut: number | null,
 	sun: LuminaryPlace,
 	moon: LuminaryPlace,
@@ -1036,6 +1036,14 @@ export type EclipseLocal = {
 	magnitude: number | null,
 };
 
+/**  Yerel en büyük evrenin seçilen yerdeki duvar saati. */
+export type EclipseLocalMaximum = {
+	/**  Tarih ve saat, `YYYY-MM-DD HH:MM`. */
+	wall_minute: string,
+	/**  Yerel tarih, küresel en büyük evrenin aynı yerdeki takvim gününden farklıdır. */
+	different_date: boolean,
+};
+
 /**
  *  Tutulmanın türü. Güneş: `Total`, `Annular`, `Hybrid`, `Partial`. Ay: `Total`, `Partial`,
  *  `Penumbral`.
@@ -1054,8 +1062,10 @@ export type EclipseType = "Total" |
  */
 export type EclipseView = {
 	facts: EclipseFacts,
-	/**  Aramanın yerinden görünüm. */
-	local: EclipseLocal,
+	/**  Aramanın yerinden görünüm; temas anları bilinmiyorsa `None`. */
+	local: EclipseLocal | null,
+	/**  Yerel en büyük evre bilinmiyorsa ya da tutulma görünmezse `None`. */
+	local_max: EclipseLocalMaximum | null,
 	/**  Açık haritanın tutulma eksenine yakın grahaları; harita gönderilmediyse boş. */
 	contacts: NatalContact[],
 };
@@ -2147,9 +2157,10 @@ export type SankrantiView = {
 	offset_secs: number,
 };
 
-/**  Snapshot of the displayed chart. The source chart identifies its owning client. */
+/**  Snapshot of the displayed chart. The source ID and UUID identify its owning client. */
 export type SaveMundaneRequest = {
 	chart_id: number,
+	chart_uuid: string,
 	event: MundaneEvent,
 	place: HomePlace,
 	settings: CalcSettings,

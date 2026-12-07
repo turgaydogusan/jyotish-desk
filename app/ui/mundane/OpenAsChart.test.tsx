@@ -11,33 +11,35 @@ import { resetMundaneEvent, useMundaneEvent } from "./store";
 
 const ECLIPSE: MundaneEvent = { kind: "SolarEclipse", jd_ut: 2460409.262 };
 const FULL: MundaneEvent = { kind: "FullMoon", jd_ut: 2460424.5 };
+const SOURCE_UUID = "00000000-0000-4000-8000-000000000001";
+const OTHER_UUID = "00000000-0000-4000-8000-000000000002";
 const OPTIONS: MundaneOption[] = [
   { event: ECLIPSE, label: "2024-04-08 21:17 · Güneş tutulması (tam)" },
   { event: FULL, label: "2024-04-24 02:48 · Dolunay" },
 ];
 
 /** Deponun ve düzenin durumu: seçili olay ve etkin düzendeki panel türleri. */
-function Probe({ chartId }: { chartId: number }) {
-  const { event } = useMundaneEvent(chartId);
+function Probe({ chartUuid }: { chartUuid: string }) {
+  const { event } = useMundaneEvent(chartUuid);
   const { active } = useLayoutStore();
   return (
     <>
-      {chartId === 1 && active.panels.some((p) => p.kind === "mundane") && <section className="panel" data-kind="mundane" tabIndex={0} />}
-      <output data-testid={`probe-${chartId}`} data-event={JSON.stringify(event)} data-panels={active.panels.map((p) => p.kind).join(",")} />
+      {chartUuid === SOURCE_UUID && active.panels.some((p) => p.kind === "mundane") && <section className="panel" data-kind="mundane" tabIndex={0} />}
+      <output data-testid={`probe-${chartUuid}`} data-event={JSON.stringify(event)} data-panels={active.panels.map((p) => p.kind).join(",")} />
     </>
   );
 }
-const probe = (chartId = 1) => screen.getByTestId(`probe-${chartId}`);
-const event = (chartId = 1) => JSON.parse(probe(chartId).getAttribute("data-event")!) as MundaneEvent | null;
+const probe = (chartUuid = SOURCE_UUID) => screen.getByTestId(`probe-${chartUuid}`);
+const event = (chartUuid = SOURCE_UUID) => JSON.parse(probe(chartUuid).getAttribute("data-event")!) as MundaneEvent | null;
 const panels = () => probe().getAttribute("data-panels");
 
 function renderChooser(options: MundaneOption[], panelsInLayout: Panel[] = [{ id: "es", kind: "event_search", x: 0, y: 0, w: 7, h: 18, settings: {} }]) {
   const layout = { schema_version: 1, active_layout_id: "user:t", layouts: [{ id: "user:t", name: "T", builtin: false, panels: panelsInLayout }] };
   return renderWithStores(
     <>
-      <OpenAsChart chartId={1} options={options} />
-      <Probe chartId={1} />
-      <Probe chartId={2} />
+      <OpenAsChart chartUuid={SOURCE_UUID} options={options} />
+      <Probe chartUuid={SOURCE_UUID} />
+      <Probe chartUuid={OTHER_UUID} />
     </>,
     { layout },
   );
@@ -65,7 +67,7 @@ test("the chosen event is written to the store of the open chart and the panel i
   expect(panels()).toBe("event_search,mundane");
   expect(document.querySelector('.panel[data-kind="mundane"]')).toHaveFocus();
   // Seçim yalnızca açık haritaya aittir.
-  expect(event(2)).toBeNull();
+  expect(event(OTHER_UUID)).toBeNull();
 
   // İkinci olay: depo değişir; panel bir kez daha eklenmez ve kaldırılmaz.
   fireEvent.change(chooser, { target: { value: "1" } });
@@ -90,11 +92,11 @@ test("when the list shrinks the selection stays inside it", () => {
     const [options, setOptions] = useState(OPTIONS);
     return (
       <>
-        <OpenAsChart chartId={1} options={options} />
+        <OpenAsChart chartUuid={SOURCE_UUID} options={options} />
         <button type="button" onClick={() => setOptions([OPTIONS[0]])}>
           shrink
         </button>
-        <Probe chartId={1} />
+        <Probe chartUuid={SOURCE_UUID} />
       </>
     );
   }
@@ -109,13 +111,13 @@ test("when the list shrinks the selection stays inside it", () => {
 test("the store ignores an event without a moment and forgets on reset", () => {
   let set!: (e: MundaneEvent | null) => void;
   function Setter() {
-    set = useMundaneEvent(1).setEvent;
+    set = useMundaneEvent(SOURCE_UUID).setEvent;
     return null;
   }
   renderWithStores(
     <>
       <Setter />
-      <Probe chartId={1} />
+      <Probe chartUuid={SOURCE_UUID} />
     </>,
   );
   act(() => set({ kind: "NewMoon", jd_ut: null }));

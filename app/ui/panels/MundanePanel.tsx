@@ -46,7 +46,7 @@ function fieldError(error: CommandError, name: (field: string) => string): Comma
 function Body({ panel, opened }: { panel: Panel; opened: OpenedClient }) {
   const { t, i18n } = useTranslation();
   const place = usePanelPlace(panel, opened);
-  const { event, setEvent } = useMundaneEvent(opened.chart_record.id);
+  const { event, setEvent } = useMundaneEvent(opened.chart_record.uuid);
   const module = useMundaneChart(opened, place.place, event, panel.id);
   const shown = module.shown;
   const ready = module.data;
@@ -82,6 +82,7 @@ function Body({ panel, opened }: { panel: Panel; opened: OpenedClient }) {
       <SaveAsEvent
         request={ready && {
           chart_id: opened.chart_record.id,
+          chart_uuid: opened.chart_record.uuid,
           event: ready.view.event,
           place: ready.place,
           settings: ready.view.chart.meta.settings,
@@ -137,7 +138,7 @@ function SaveAsEvent({ request }: { request: SaveMundaneRequest | null }) {
 
   if (request === null) return null;
 
-  const key = JSON.stringify([request.chart_id, request.event, request.place, request.settings]);
+  const key = JSON.stringify([request.chart_uuid, request.event, request.place, request.settings]);
   const state = states.get(key);
   const report = (next: SaveState) => {
     latest.current = new Map(latest.current).set(key, next);

@@ -1,4 +1,5 @@
 use std::ffi::{CStr, CString};
+use std::ops::RangeInclusive;
 use std::os::raw::c_char;
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, MutexGuard, TryLockError};
@@ -12,6 +13,18 @@ use crate::{
 static SWE_LOCK: Mutex<()> = Mutex::new(());
 
 const J2000: f64 = 2_451_545.0;
+
+/// Moshier'in ET aralığı (`sweph.h`: 625000.5 … 2818000.5), UT dönüşümü için birer
+/// günlük payla. Çekirdeğin 625002.0 sınırındaki 0,0002 günlük arama payı bu aralıktadır.
+const ECLIPSE_JD_UT_RANGE: RangeInclusive<f64> = 625_001.5..=2_817_999.5;
+
+fn validate_eclipse_jd(jd_ut: f64) -> Result<(), EphError> {
+    if ECLIPSE_JD_UT_RANGE.contains(&jd_ut) {
+        Ok(())
+    } else {
+        Err(EphError::Calc("invalid eclipse Julian day".into()))
+    }
+}
 
 /// SE'nin yol tamponu sınırı: `AS_MAXCH - 1 - 13` (vendor/swisseph/sweph.c,
 /// `swe_set_ephe_path`); daha uzun yollar sessizce derleme-zamanı varsayılanına düşer.
@@ -302,31 +315,23 @@ impl Ephemeris for SwissEph {
         after_jd_ut: f64,
         kind: EclipseKind,
     ) -> Result<Option<Eclipse>, EphError> {
+        validate_eclipse_jd(after_jd_ut)?;
         let mut tret = [0.0_f64; ffi::ECL_TRET_LEN];
         let mut serr: [c_char; ffi::AS_MAXCH] = [0; ffi::AS_MAXCH];
-        // SAFETY: tret 10 double (swecl.c: "declare as tret[10] at least"; iki fonksiyon da
-        // yalnızca tret[0..=9] yazar); ifltype 0 (her tür), backward 0 (ileri); serr AS_MAXCH;
-        // kilit tutuluyor.
+        // SAFETY: tret 10 double (swecl.c: "declare as tret[10] at least"); serr AS_MAXCH;
+        // kilit tutuluyor. Sonlu ve sınırlı JD, C'nin lunasyon hesabındaki int dönüşümüne sığar.
         let ret = unsafe {
-            match kind {
-                EclipseKind::Solar => ffi::swe_sol_eclipse_when_glob(
-                    after_jd_ut,
-                    ffi::SEFLG_SWIEPH,
-                    0,
-                    tret.as_mut_ptr(),
-                    0,
-                    serr.as_mut_ptr(),
-                ),
-                EclipseKind::Lunar => ffi::swe_lun_eclipse_when(
-                    after_jd_ut,
-                    ffi::SEFLG_SWIEPH,
-                    0,
-                    tret.as_mut_ptr(),
-                    0,
-                    serr.as_mut_ptr(),
-                ),
-            }
+            ffi::jyotish_next_eclipse(
+                after_jd_ut,
+                ffi::SEFLG_SWIEPH,
+                i32::from(kind == EclipseKind::Solar),
+                tret.as_mut_ptr(),
+                serr.as_mut_ptr(),
+            )
         };
+        if ret == ffi::ECL_SEARCH_EXHAUSTED {
+            return Ok(None);
+        }
         if ret < 0 {
             return Err(EphError::Calc(read_cstr(&serr)));
         }
@@ -338,12 +343,13 @@ impl Ephemeris for SwissEph {
             EclipseKind::Solar => (tret[2], tret[3]),
             EclipseKind::Lunar => (tret[6], tret[7]),
         };
+        // Çok küçük parçalı tutulmada `dont_times` temas anlarını sıfır bırakabilir.
         Ok(Some(Eclipse {
             kind,
             eclipse_type,
             max_jd_ut: tret[0],
-            begin_jd_ut: begin,
-            end_jd_ut: end,
+            begin_jd_ut: (begin != 0.0).then_some(begin),
+            end_jd_ut: (end != 0.0).then_some(end),
         }))
     }
 
@@ -354,6 +360,10 @@ impl Ephemeris for SwissEph {
         geo_lat: f64,
         geo_lon: f64,
     ) -> Result<EclipseSight, EphError> {
+        validate_eclipse_jd(jd_ut)?;
+        if !((-90.0..=90.0).contains(&geo_lat) && (-180.0..=180.0).contains(&geo_lon)) {
+            return Err(EphError::Calc("invalid eclipse coordinates".into()));
+        }
         let mut geopos = [geo_lon, geo_lat, 0.0_f64];
         let mut attr = [0.0_f64; ffi::ECL_ATTR_LEN];
         let mut serr: [c_char; ffi::AS_MAXCH] = [0; ffi::AS_MAXCH];

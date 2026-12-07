@@ -98,7 +98,7 @@ fn invalid(field: &str) -> CommandError {
     CommandError::new("invalid_muhurta_input", &[("field", field.to_owned())])
 }
 
-fn tz_spec(tz: &TzChoice) -> TzSpec {
+pub(crate) fn tz_spec(tz: &TzChoice) -> TzSpec {
     match tz {
         TzChoice::Iana(id) => TzSpec::Iana(id.trim().to_owned()),
         TzChoice::Fixed(secs) => TzSpec::Fixed(*secs),
@@ -113,6 +113,15 @@ fn timestamp_of(jd_ut: f64) -> Option<Timestamp> {
     } else {
         None
     }
+}
+
+/// Kesirli saniyeyi korur: yerel ortalama saatin dakika sınırları için gereklidir.
+pub(crate) fn exact_timestamp_of(jd_ut: f64) -> Option<Timestamp> {
+    let nanos = (jd_ut - UNIX_EPOCH_JD) * 86_400.0 * 1e9;
+    if !nanos.is_finite() {
+        return None;
+    }
+    Timestamp::from_nanosecond(nanos.round() as i128).ok()
 }
 
 /// Yerin denetimi ve bir andaki ofseti. Geçersiz koordinat ya da çözülemeyen saat dilimi

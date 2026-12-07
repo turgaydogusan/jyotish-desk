@@ -16,7 +16,107 @@ fn ut(y: i32, mo: u32, d: u32, h: f64, mi: f64, s: f64) -> f64 {
 fn next(eph: &mut SwissEph, after: f64, kind: EclipseKind) -> Eclipse {
     eph.next_eclipse(after, kind)
         .expect("eclipse search")
-        .expect("Swiss Ephemeris always finds a next eclipse")
+        .expect("an eclipse within the supported range")
+}
+
+#[test]
+fn a_grazing_solar_eclipse_has_a_maximum_without_contacts() {
+    let mut eph = SwissEph::open(&ephe_dir()).unwrap();
+    let e = next(&mut eph, ut(1935, 1, 1, 0.0, 0.0, 0.0), EclipseKind::Solar);
+    let day = ut(1935, 1, 5, 0.0, 0.0, 0.0);
+    assert_eq!(e.eclipse_type, EclipseType::Partial);
+    assert!((day..day + 1.0).contains(&e.max_jd_ut), "{e:?}");
+    assert_eq!((e.begin_jd_ut, e.end_jd_ut), (None, None), "{e:?}");
+}
+
+// Safe, finite out-of-range values first: on a regression the test stops before
+// passing any nonfinite or integer-overflowing input to the C routines.
+const INVALID_JDS: [f64; 8] = [
+    600_000.0,
+    2_900_000.0,
+    0.0,
+    f64::NAN,
+    f64::INFINITY,
+    f64::NEG_INFINITY,
+    f64::MAX,
+    -f64::MAX,
+];
+
+#[test]
+fn direct_eclipse_search_rejects_invalid_jds_before_swiss() {
+    let mut eph = SwissEph::open(&ephe_dir()).unwrap();
+    for kind in KINDS {
+        for jd in INVALID_JDS {
+            assert_eq!(
+                eph.next_eclipse(jd, kind),
+                Err(EphError::Calc("invalid eclipse Julian day".into())),
+                "{kind:?}: {jd}"
+            );
+        }
+    }
+}
+
+#[test]
+fn direct_eclipse_sight_rejects_invalid_jds_before_swiss() {
+    let mut eph = SwissEph::open(&ephe_dir()).unwrap();
+    for kind in KINDS {
+        for jd in INVALID_JDS {
+            assert_eq!(
+                eph.eclipse_sight(jd, kind, 0.0, 0.0),
+                Err(EphError::Calc("invalid eclipse Julian day".into())),
+                "{kind:?}: {jd}"
+            );
+        }
+    }
+}
+
+#[test]
+fn direct_eclipse_sight_rejects_invalid_coordinates_before_swiss() {
+    let mut eph = SwissEph::open(&ephe_dir()).unwrap();
+    for kind in KINDS {
+        for (lat, lon) in [
+            (91.0, 0.0),
+            (-91.0, 0.0),
+            (0.0, 181.0),
+            (0.0, -181.0),
+            (f64::NAN, 0.0),
+            (0.0, f64::NAN),
+            (f64::NEG_INFINITY, 0.0),
+            (0.0, f64::INFINITY),
+            (f64::MAX, 0.0),
+        ] {
+            assert_eq!(
+                eph.eclipse_sight(2_451_545.0, kind, lat, lon),
+                Err(EphError::Calc("invalid eclipse coordinates".into())),
+                "{kind:?}: {lat}, {lon}"
+            );
+        }
+    }
+}
+
+#[test]
+fn direct_eclipse_calls_accept_core_edges_and_search_lookbehind() {
+    let mut eph = SwissEph::open(&ephe_dir()).unwrap();
+    let before_first = 625_002.0 - 0.0002;
+    for kind in KINDS {
+        let e = next(&mut eph, before_first, kind);
+        assert!(e.max_jd_ut > before_first);
+        for (jd, lat, lon) in [(625_002.0, -90.0, -180.0), (2_817_997.0, 90.0, 180.0)] {
+            let sight = eph.eclipse_sight(jd, kind, lat, lon).expect("edge sight");
+            assert!(sight.magnitude.is_finite() && sight.altitude_deg.is_finite());
+        }
+    }
+}
+
+#[test]
+fn the_swiss_search_reports_exhaustion_at_the_upper_edge() {
+    let mut eph = SwissEph::open(&ephe_dir()).unwrap();
+    let end = 2_817_997.0;
+    for kind in KINDS {
+        let in_range = next(&mut eph, end - 365.0, kind);
+        assert!(in_range.max_jd_ut < end, "{in_range:?}");
+        assert_eq!(eph.next_eclipse(end, kind), Ok(None), "{kind:?}");
+    }
 }
 
 #[test]
@@ -31,9 +131,10 @@ fn the_search_walks_forward_one_eclipse_at_a_time() {
             let e = next(&mut eph, after, kind);
             assert_eq!(e.kind, kind);
             assert!(e.max_jd_ut > after, "{kind:?}: {} ≤ {after}", e.max_jd_ut);
-            assert!(e.begin_jd_ut < e.max_jd_ut && e.max_jd_ut < e.end_jd_ut);
+            let (begin, end) = (e.begin_jd_ut.unwrap(), e.end_jd_ut.unwrap());
+            assert!(begin < e.max_jd_ut && e.max_jd_ut < end);
             // Bir tutulma yeryüzünde en çok altı buçuk saat sürer.
-            assert!(e.end_jd_ut - e.begin_jd_ut < 6.5 / 24.0, "{e:?}");
+            assert!(end - begin < 6.5 / 24.0, "{e:?}");
             if e.max_jd_ut > start + 20.0 * 365.25 {
                 break;
             }
@@ -365,9 +466,10 @@ const DELHI: (f64, f64) = (28.6139, 77.2090);
 
 /// Tutulma boyunca dakikada bir bakış: en büyük büyüklük ve anı.
 fn deepest(eph: &mut SwissEph, e: &Eclipse, (lat, lon): (f64, f64)) -> (f64, f64) {
-    let mut best = (0.0, e.begin_jd_ut);
-    let mut t = e.begin_jd_ut;
-    while t <= e.end_jd_ut {
+    let (begin, end) = (e.begin_jd_ut.unwrap(), e.end_jd_ut.unwrap());
+    let mut best = (0.0, begin);
+    let mut t = begin;
+    while t <= end {
         let s = eph.eclipse_sight(t, e.kind, lat, lon).unwrap();
         if s.magnitude > best.0 {
             best = (s.magnitude, t);
@@ -413,7 +515,8 @@ fn a_lunar_eclipse_is_seen_where_the_moon_is_up() {
     };
     assert!(alt(e.max_jd_ut, ISTANBUL) > 0.0);
     assert!(alt(e.max_jd_ut, DELHI) > 0.0);
-    for jd in [e.begin_jd_ut, e.max_jd_ut, e.end_jd_ut] {
+    let (begin, end) = (e.begin_jd_ut.unwrap(), e.end_jd_ut.unwrap());
+    for jd in [begin, e.max_jd_ut, end] {
         assert!(alt(jd, LOS_ANGELES) < 0.0);
     }
     // Tam tutulmanın tam gölge büyüklüğü 1'den büyüktür; yarı gölge evresinin ucunda 0'dır.
@@ -422,7 +525,7 @@ fn a_lunar_eclipse_is_seen_where_the_moon_is_up() {
         .unwrap();
     assert!(at_max.magnitude > 1.0, "{at_max:?}");
     let at_begin = eph
-        .eclipse_sight(e.begin_jd_ut, EclipseKind::Lunar, 0.0, 0.0)
+        .eclipse_sight(begin, EclipseKind::Lunar, 0.0, 0.0)
         .unwrap();
     assert_eq!(at_begin.magnitude, 0.0);
 }

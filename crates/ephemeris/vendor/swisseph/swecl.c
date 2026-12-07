@@ -1182,8 +1182,8 @@ static int32 eclipse_how( double tjd_ut, int32 ipl, char *starname, int32 ifl,
  *         declare as tret[10] at least!
  *
  */
-int32 CALL_CONV swe_sol_eclipse_when_glob(double tjd_start, int32 ifl, int32 ifltype,
-     double *tret, int32 backward, char *serr)
+static int32 sol_eclipse_when_glob(double tjd_start, int32 ifl, int32 ifltype,
+     double *tret, int32 backward, double upper_et_jd, char *serr)
 {
   int i, j, k, m, n, o, i1 = 0, i2 = 0;
   int32 retflag = 0, retflag2 = 0;
@@ -1273,6 +1273,8 @@ next_try:
   dtstart = 1;
   if (tjd < 2000000 || tjd > 2500000)
     dtstart = 5;
+  if (tjd - dtstart >= upper_et_jd)
+    return BEYOND_EPH_LIMITS;
   dtdiv = 4;
   for (dt = dtstart; 
        dt > 0.0001; 
@@ -1512,6 +1514,12 @@ end_search_global:
    * beginning and the end of the center lines, where is also
    * the minimum of core shadow diameter.
    */
+}
+
+int32 CALL_CONV swe_sol_eclipse_when_glob(double tjd_start, int32 ifl, int32 ifltype,
+     double *tret, int32 backward, char *serr)
+{
+  return sol_eclipse_when_glob(tjd_start, ifl, ifltype, tret, backward, HUGE_VAL, serr);
 }
 
 /* When is the next lunar occultation anywhere on earth?
@@ -3377,8 +3385,8 @@ static int32 lun_eclipse_how(
  * tret[6]	time of penumbral phase begin
  * tret[7]	time of penumbral phase end
  */
-int32 CALL_CONV swe_lun_eclipse_when(double tjd_start, int32 ifl, int32 ifltype,
-     double *tret, int32 backward, char *serr)
+static int32 lun_eclipse_when(double tjd_start, int32 ifl, int32 ifltype,
+     double *tret, int32 backward, double upper_et_jd, char *serr)
 {
   int i, j, m, n, o, i1 = 0, i2 = 0;
   int32 retflag = 0, retflag2 = 0;
@@ -3486,6 +3494,8 @@ next_try:
   dtstart = 0.1;
   if (tjd < 2100000 || tjd > 2500000)	// was tjd < 2000000 until 26-aug-22
     dtstart = 5;
+  if (tjd - dtstart >= upper_et_jd)
+    return BEYOND_EPH_LIMITS;
   dtdiv = 4;
   for (j = 0, dt = dtstart;
        dt > 0.001; 
@@ -3604,6 +3614,23 @@ next_try:
     }
   }
   return retflag;
+}
+
+int32 CALL_CONV swe_lun_eclipse_when(double tjd_start, int32 ifl, int32 ifltype,
+     double *tret, int32 backward, char *serr)
+{
+  return lun_eclipse_when(tjd_start, ifl, ifltype, tret, backward, HUGE_VAL, serr);
+}
+
+/* Rust's forward search stops only when a candidate's first probe is already
+ * outside the supported ET domain. Native calculation errors remain ERR. The
+ * unbounded Swiss API above keeps its original behavior. */
+int32 jyotish_next_eclipse(double tjd_start, int32 ifl, int32 solar, double *tret, char *serr)
+{
+  double upper_et_jd = fmin(MOSHPLEPH_END, MOSHLUEPH_END);
+  if (solar)
+    return sol_eclipse_when_glob(tjd_start, ifl, 0, tret, 0, upper_et_jd, serr);
+  return lun_eclipse_when(tjd_start, ifl, 0, tret, 0, upper_et_jd, serr);
 }
 
 /* When is the next lunar eclipse, observable at a geographic position?

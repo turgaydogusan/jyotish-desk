@@ -16,11 +16,11 @@ export interface MundaneOption {
   label: string;
 }
 
-/** `chartId` açık haritadır (seçim ona aittir). Seçenek yoksa hiçbir şey çizilmez. */
-export function OpenAsChart({ chartId, options }: { chartId: number; options: MundaneOption[] }) {
+/** Seçim, UUID'si verilen açık haritaya aittir. Seçenek yoksa hiçbir şey çizilmez. */
+export function OpenAsChart({ chartUuid, options }: { chartUuid: string; options: MundaneOption[] }) {
   const { t } = useTranslation();
   const { active, togglePanel } = useLayoutStore();
-  const { setEvent } = useMundaneEvent(chartId);
+  const { setEvent } = useMundaneEvent(chartUuid);
   const id = useId();
   const [index, setIndex] = useState(0);
   // Açma isteği: panel çizildikten sonra odak ona taşınır.

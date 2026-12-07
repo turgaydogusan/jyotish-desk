@@ -10,6 +10,7 @@ import { api } from "../api";
 import type { MundaneEvent } from "../bindings";
 import type { Panel } from "../layout/model";
 import { resetMundaneEvent, useMundaneEvent } from "../mundane/store";
+import { useSession } from "../session/store";
 import { eclipseFixture } from "../test/eclipseFixture";
 import { fixture } from "../test/fixture";
 import { renderWithStores } from "../test/render";
@@ -21,10 +22,11 @@ import { SankrantiPanel } from "./SankrantiPanel";
 const FX = fixture();
 const ECL = eclipseFixture();
 const SX = sankrantiFixture();
-const CHART_ID = FX.opened.chart_record.id;
+const CHART_UUID = FX.opened.chart_record.uuid;
+let openSource: ReturnType<typeof useSession>["open"];
 
 function Probe() {
-  const { event } = useMundaneEvent(CHART_ID);
+  const { event } = useMundaneEvent(CHART_UUID);
   const { active } = useLayoutStore();
   return <output data-testid="probe" data-event={JSON.stringify(event)} data-panels={active.panels.map((p) => p.kind).join(",")} />;
 }
@@ -32,6 +34,7 @@ const chosen = () => JSON.parse(screen.getByTestId("probe").getAttribute("data-e
 const panels = () => screen.getByTestId("probe").getAttribute("data-panels");
 
 function LivePanel({ kind }: { kind: "event_search" | "sankranti" }) {
+  openSource = useSession().open;
   const { active } = useLayoutStore();
   const panel = active.panels.find((p) => p.kind === kind)!;
   return (
@@ -120,4 +123,22 @@ test("the Sankranti list offers its twelve ingresses as charts", async () => {
   fireEvent.click(screen.getByRole("button", { name: "Aç" }));
   expect(chosen()).toEqual({ kind: "Sankranti", jd_ut: SX.list.rows[3].sankranti.jd_ut });
   expect(panels()).toBe("sankranti,mundane");
+});
+
+test.each(["event_search", "sankranti"] as const)("%s does not offer a previous chart's rows after source ID reuse", async (kind) => {
+  vi.mocked(api.eventSearch).mockResolvedValueOnce({ status: "ok", data: ECL.year });
+  vi.mocked(api.sankrantiList).mockResolvedValueOnce({ status: "ok", data: SX.list }).mockImplementationOnce(() => new Promise(() => {}));
+  renderPanel(kind, { place: "chart", kinds: ["SolarEclipse"], grahas: [] });
+  if (kind === "event_search") fireEvent.click(screen.getByRole("button", { name: "Ara" }));
+  await settle();
+  expect(chooser()).toBeVisible();
+
+  const opened = fixture().opened;
+  const client = { ...opened.client, id: opened.client.id + 1 };
+  await act(async () => openSource({
+    ...opened,
+    client,
+    chart_record: { ...opened.chart_record, client_id: client.id, uuid: "00000000-0000-4000-8000-000000000250" },
+  }));
+  expect(screen.queryByRole("combobox", { name: "Harita olarak aç" })).toBeNull();
 });

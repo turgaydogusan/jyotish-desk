@@ -1,5 +1,6 @@
 //! Swiss Ephemeris C API'sinin kullandığımız alt kümesi.
-//! İmzalar `swephexp.h` (2.10.x) ile birebir eşleşir.
+//! Swiss API imzaları `swephexp.h` (2.10.x) ile, sınırlı tutulma araması `swecl.c`'deki
+//! özel sarmalayıcıyla eşleşir.
 
 use std::os::raw::{c_char, c_double, c_int};
 
@@ -47,6 +48,8 @@ pub const SE_ECL_PARTIAL: i32 = 16;
 /// Halka-tam (hibrit) güneş tutulması.
 pub const SE_ECL_ANNULAR_TOTAL: i32 = 32;
 pub const SE_ECL_PENUMBRAL: i32 = 64;
+/// Sınırlı tutulma aramasının bitiş kodu (`sweph.h`, `BEYOND_EPH_LIMITS`).
+pub const ECL_SEARCH_EXHAUSTED: i32 = -3;
 /// Tutulma fonksiyonlarının `tret` ve `attr` dizileri: SE "en az 10" ve "en az 20" double ister
 /// (swecl.c, fonksiyon başlıkları).
 pub const ECL_TRET_LEN: usize = 10;
@@ -104,24 +107,13 @@ extern "C" {
         tret: *mut c_double,
         serr: *mut c_char,
     ) -> i32;
-    /// Yeryüzünün herhangi bir yerinden görülen sonraki güneş tutulması. `ifltype` 0: her tür.
-    /// `tret` en az 10 double: [0] en büyük evre, [2] başlangıç, [3] bitiş (UT JD).
-    pub fn swe_sol_eclipse_when_glob(
+    /// Ephemeris aralığıyla sınırlı ileri arama (`solar`: 1 Güneş, 0 Ay). `tret` en az
+    /// 10 double: [0] en büyük evre, Güneş [2–3] temas, Ay [6–7] yarı gölge (UT JD).
+    pub fn jyotish_next_eclipse(
         tjd_start: c_double,
         ifl: i32,
-        ifltype: i32,
+        solar: i32,
         tret: *mut c_double,
-        backward: i32,
-        serr: *mut c_char,
-    ) -> i32;
-    /// Sonraki ay tutulması. `tret` en az 10 double: [0] en büyük evre, [6] yarı gölge
-    /// başlangıcı, [7] yarı gölge bitişi (UT JD).
-    pub fn swe_lun_eclipse_when(
-        tjd_start: c_double,
-        ifl: i32,
-        ifltype: i32,
-        tret: *mut c_double,
-        backward: i32,
         serr: *mut c_char,
     ) -> i32;
     /// Güneş tutulmasının bir andaki, bir yerdeki görünümü. `geopos` 3 double: boylam (doğu +),

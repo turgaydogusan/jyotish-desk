@@ -512,17 +512,17 @@ fn event_search_run(
     let mut eclipses: Vec<EclipseView> = Vec::new();
     let mut truncated = false;
     let mut scanned_to_jd_ut = from_jd_ut;
-    let at = (spec.place.lat, spec.place.lon);
     for chunk in jyotish_core::event_chunks(&core) {
         // Dilim sınırı: durdurulan ya da yerine yenisi başlatılan arama burada biter.
         if !is_live(&registry.event, search_id) {
             return Err(stale());
         }
         let (c, s, n) = (Arc::clone(&core), Arc::clone(&settings), natal.clone());
+        let place = spec.place.clone();
         // Olaylar ve tutulma olguları aynı motor işindedir: dilim başına tek iş.
         let (found, seen) = engine.call(move |se: &mut SwissEph| {
             let found = jyotish_core::event_search_chunk(se, &s, &c, n.as_deref(), chunk)?;
-            let seen = eclipse_views(se, &s, &c.kinds, chunk, at, n.as_deref())?;
+            let seen = eclipse_views(se, &s, &c.kinds, chunk, &place, n.as_deref())?;
             Ok::<_, jyotish_core::CoreError>((found, seen))
         })??;
         events.extend(found);

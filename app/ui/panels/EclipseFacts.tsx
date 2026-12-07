@@ -7,7 +7,7 @@ import { useTranslation } from "react-i18next";
 import type { EclipseView, EventSearchView, Graha, LuminaryPlace, SkyEvent } from "../bindings";
 import { signIndex } from "../chart/adapter";
 import "./eclipse.css";
-import { formatDegree, formatJdClock } from "./format";
+import { formatDegree } from "./format";
 import { nakshatraName } from "./labels";
 
 /** Olayın tutulma olguları; olay tutulma değilse ya da olgusu yoksa `null`. */
@@ -31,22 +31,23 @@ export function useEclipseWhere(): (eclipse: EclipseView) => string {
 }
 
 /**
- * Tutulma satırının olgu listesi: görünüm, yakınlıklar ve (varsa) hassasiyet notu. `offsetSecs`
- * satırın ofsetidir; `baseJd` satırın anıdır (yerel en büyük evre başka bir güne düşerse gün
- * farkı yazılır).
+ * Tutulma satırının olgu listesi. Yerel en büyük evrenin saati Rust'tan gelir; küresel en
+ * büyük evreden başka bir güne düşüyorsa tarih de gösterilir.
  */
-export function EclipseFactsList({ eclipse, offsetSecs, baseJd }: { eclipse: EclipseView; offsetSecs: number; baseJd: number }) {
+export function EclipseFactsList({ eclipse }: { eclipse: EclipseView }) {
   const { t, i18n } = useTranslation();
-  const { facts, local, contacts } = eclipse;
+  const { facts, local, local_max, contacts } = eclipse;
   const name = (g: Graha) => t(`grahaName.${g}`);
-  const when = formatJdClock(local.max_jd_ut, offsetSecs, baseJd);
+  const when = local_max === null ? "—" : local_max.different_date ? local_max.wall_minute : local_max.wall_minute.slice(-5);
   // Bağlama tipinde sayı `null` olabilir (sonlu olmayan değer); o zaman tire yazılır.
   const deg = (d: number | null) => (d === null ? "—" : formatDegree(d));
-  const sight = !local.visible
-    ? t("eventSearch.eclipse.hidden")
-    : local.magnitude === null
-      ? t("eventSearch.eclipse.visiblePenumbral", { when })
-      : t("eventSearch.eclipse.visible", { when, magnitude: formatMagnitude(local.magnitude, i18n.language) });
+  const sight = local === null
+    ? t("eventSearch.eclipse.unknownVisibility")
+    : !local.visible
+      ? t("eventSearch.eclipse.hidden")
+      : local.magnitude === null
+        ? t("eventSearch.eclipse.visiblePenumbral", { when })
+        : t("eventSearch.eclipse.visible", { when, magnitude: formatMagnitude(local.magnitude, i18n.language) });
   return (
     <ul className="eclipse-facts">
       <li data-eclipse="sight">{sight}</li>

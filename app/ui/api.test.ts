@@ -191,7 +191,7 @@ test("every wrapper forwards its arguments to the command of the same name", asy
     ["ephemerisMonth", [{ year: 2026, month: 11 }, { lat: 28.6, lon: 77.2, tz: { Iana: "Asia/Kolkata" } }, { ayanamsa: "Lahiri" }]],
     ["transitStep", [{ jd_ut: 2461369.5, unit: "Day", count: 1, tz: "Europe/Istanbul" }]],
     ["mundaneChart", [{ kind: "SolarEclipse", jd_ut: 2460409.26 }, { lat: 28.6, lon: 77.2, tz: { Iana: "Asia/Kolkata" } }, { ayanamsa: "Lahiri" }]],
-    ["saveMundaneChart", [{ chart_id: 3, event: { kind: "SolarEclipse", jd_ut: 2460409.26 }, label: "Solar eclipse" }]],
+    ["saveMundaneChart", [{ chart_id: 3, chart_uuid: "00000000-0000-4000-8000-000000000003", event: { kind: "SolarEclipse", jd_ut: 2460409.26 }, label: "Solar eclipse" }]],
     ["keepStoredMoment", [3]],
     ["appInfo", []],
     ["checkForUpdate", []],

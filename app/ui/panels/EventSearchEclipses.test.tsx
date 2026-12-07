@@ -142,6 +142,35 @@ test("a lunar contact names the end of the axis; a penumbral sight and a fallbac
   ]);
 });
 
+test("unknown local visibility keeps the eclipse type and is not reported as hidden", async () => {
+  const view = eclipseFixture().year;
+  view.eclipses[1].local = null;
+  view.eclipses[1].local_max = null;
+  await search(view, { kinds: ["SolarEclipse", "LunarEclipse"], grahas: [] });
+  expect(eclipseRows()[1]).toMatchObject({
+    label: "Güneş tutulması (tam)",
+    facts: ["Yerel görünürlük belirlenemedi"],
+  });
+});
+
+test.each([
+  ["2024-04-07T03:10:00Z", "2024-04-06 23:10", false, "23:10"],
+  ["2024-04-07T04:10:00Z", "2024-04-07 00:10", true, "2024-04-07 00:10"],
+])("the local maximum uses its own wall minute and date at %s", async (instant, wall_minute, different_date, shown) => {
+  // Santiago'da 03:00 UTC'de UTC−3'ten UTC−4'e dönülür.
+  const jd = (iso: string) => 2_440_587.5 + Date.parse(iso) / 86_400_000;
+  const view = eclipseFixture().year;
+  const row = view.events.find(({ event }) => event.kind === "SolarEclipse")!;
+  const eclipse = view.eclipses[1];
+  row.event.jd_ut = jd("2024-04-07T02:50:00Z");
+  row.offset_secs = -10_800;
+  eclipse.facts.max_jd_ut = row.event.jd_ut;
+  eclipse.local = { visible: true, max_jd_ut: jd(instant), magnitude: 0.5 };
+  eclipse.local_max = { wall_minute, different_date };
+  await search({ ...view, events: [row], eclipses: [eclipse] }, { kinds: ["SolarEclipse"], grahas: [] });
+  expect(eclipseRows()[0].facts).toEqual([`Seçilen yerden görünür: yerel en büyük evre ${shown}, büyüklük 0,50`]);
+});
+
 test("a row without facts keeps its plain name and the place of the Moon", async () => {
   // Olgusu gelmeyen tutulma satırı (ör. kesilen liste): tür yazılmaz, satır yeni ay gibi çizilir.
   const view = eclipseFixture().year;
@@ -172,6 +201,7 @@ test("the magnitude is written with two decimals in the interface language", () 
 test("the eclipse texts exist in the three languages", () => {
   for (const m of [tr, en, fr]) {
     expect(Object.keys(m.eventSearch.eclipse.type)).toEqual(["Total", "Annular", "Hybrid", "Partial", "Penumbral"]);
+    expect(Object.keys(m.eventSearch.eclipse)).toEqual(Object.keys(tr.eventSearch.eclipse));
     expect(m.eventSearch.eclipse.method).toContain("{{orb}}");
   }
   expect([tr.eventSearch.kind.SolarEclipse, en.eventSearch.kind.SolarEclipse, fr.eventSearch.kind.SolarEclipse]).toEqual(["Güneş tutulması", "Solar eclipse", "Éclipse de Soleil"]);

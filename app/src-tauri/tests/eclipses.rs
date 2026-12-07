@@ -1,11 +1,12 @@
 //! Olay aramasının tutulma satırları, gerçek `Engine` ile uçtan uca (yol haritası Plan 30,
 //! §4.12) ve arayüz testlerinin fikstürü: `app/ui/test/fixtures/eclipses.json`.
 //! Güncellemek için: `UPDATE_FIXTURES=1 cargo test -p jyotish-desk --test eclipses`.
-//! Tek test: süreçte yalnızca bir SE örneği açılabilir. Beklenen değerler yayımlanmış gökbilim
+//! Motor testleri sırayla koşar: süreçte tek SE örneği açılabilir. Beklenen değerler yayımlanmış gökbilim
 //! verisidir (tutulma tarihleri, türleri ve görüldükleri bölgeler) ya da ephemeris'in kendi
 //! boylamlarından yeniden türetilir; başka bir yazılımdan alınmaz (K9).
 
 use std::path::PathBuf;
+use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
 use atlas::Timestamp;
@@ -26,6 +27,7 @@ use store::TzChoice;
 const BUDGET: Duration = Duration::from_millis(500);
 const UNIX_EPOCH_JD: f64 = 2_440_587.5;
 const ECLIPSES: [SkyEventKind; 2] = [SkyEventKind::SolarEclipse, SkyEventKind::LunarEclipse];
+static ENGINE_TEST: Mutex<()> = Mutex::new(());
 
 fn place(lat: f64, lon: f64, tz: &str) -> MuhurtaPlace {
     MuhurtaPlace {
@@ -76,7 +78,91 @@ fn spec(
 }
 
 #[test]
+fn a_grazing_solar_eclipse_does_not_drop_the_other_event_rows() {
+    let _guard = ENGINE_TEST.lock().unwrap_or_else(|e| e.into_inner());
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    let engine = Engine::spawn(root.join("../../data/ephe")).expect("spawn engine");
+    let view = event_search_blocking(
+        &engine,
+        &SearchRegistry::default(),
+        spec(
+            "1935-01-01",
+            "1935-01-31",
+            istanbul(),
+            &[
+                SkyEventKind::SolarEclipse,
+                SkyEventKind::NewMoon,
+                SkyEventKind::FullMoon,
+            ],
+            None,
+        ),
+        1,
+        now(),
+    )
+    .expect("missing contacts must not abort event search");
+    assert_eq!(view.eclipses.len(), 1);
+    let e = &view.eclipses[0];
+    assert_eq!(e.facts.eclipse_type, EclipseType::Partial);
+    assert_eq!(ut_day(e.facts.max_jd_ut), "01-05");
+    assert!(view.events.iter().any(|row| row.event == e.facts.event()));
+    assert!(view
+        .events
+        .iter()
+        .any(|row| row.event.kind == SkyEventKind::NewMoon));
+    assert!(view
+        .events
+        .iter()
+        .any(|row| row.event.kind == SkyEventKind::FullMoon));
+    assert_eq!((e.facts.begin_jd_ut, e.facts.end_jd_ut), (None, None));
+    assert_eq!(e.local, None);
+    assert_eq!(e.local_max, None);
+}
+
+#[test]
+fn lunar_local_maximum_preserves_fractional_lmt_at_a_wall_minute_boundary() {
+    let _guard = ENGINE_TEST.lock().unwrap_or_else(|e| e.into_inner());
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    let engine = Engine::spawn(root.join("../../data/ephe")).expect("spawn engine");
+    let lmt = MuhurtaPlace {
+        lon: 28.9269,
+        tz: TzChoice::Lmt,
+        ..istanbul()
+    };
+    let view = event_search_blocking(
+        &engine,
+        &SearchRegistry::default(),
+        spec(
+            "2024-09-18",
+            "2024-09-18",
+            lmt,
+            &[SkyEventKind::LunarEclipse],
+            None,
+        ),
+        1,
+        now(),
+    )
+    .expect("event search");
+    assert_eq!(view.eclipses.len(), 1);
+    let eclipse = &view.eclipses[0];
+    assert_eq!(
+        eclipse.local.unwrap().max_jd_ut,
+        Some(eclipse.facts.max_jd_ut)
+    );
+    assert_eq!(view.events[0].offset_secs, 6_942);
+    // Kesirli ofsetle 04:40:00.037; saniyeye yuvarlanmış ofsetle 04:39:59.581.
+    let value = serde_json::to_value(eclipse).unwrap();
+    assert_eq!(
+        value.get("local_max"),
+        Some(&json!({
+            "wall_minute": "2024-09-18 04:40",
+            "different_date": false,
+        }))
+    );
+}
+
+#[test]
 fn eclipse_rows_run_on_the_engine_thread_with_their_facts() {
+    let _guard = ENGINE_TEST.lock().unwrap_or_else(|e| e.into_inner());
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
     let engine = Engine::spawn(root.join("../../data/ephe")).expect("spawn engine");
     let registry = SearchRegistry::default();
@@ -127,7 +213,10 @@ fn eclipse_rows_run_on_the_engine_thread_with_their_facts() {
         assert_eq!(row.event.grahas, [Graha::Sun, Graha::Moon]);
         assert_eq!(row.event.sign, Some(e.facts.moon.sign));
         assert_eq!(row.event.nakshatra, Some(e.facts.moon.nakshatra));
-        assert!(e.facts.begin_jd_ut < e.facts.max_jd_ut && e.facts.max_jd_ut < e.facts.end_jd_ut);
+        assert!(
+            e.facts.begin_jd_ut.unwrap() < e.facts.max_jd_ut
+                && e.facts.max_jd_ut < e.facts.end_jd_ut.unwrap()
+        );
         assert!(!e.facts.low_precision);
         // Harita gönderilmedi: yakınlık listesi boştur.
         assert!(e.contacts.is_empty());
@@ -135,19 +224,26 @@ fn eclipse_rows_run_on_the_engine_thread_with_their_facts() {
     // Görünürlük (yayımlanmış görünürlük bölgeleri): 25 Mart tutulması Amerika'dan görüldü,
     // İstanbul'da Ay batmıştı; 8 Nisan Kuzey Amerika'dan; 18 Eylül Avrupa'dan da görüldü;
     // 2 Ekim Büyük Okyanus ve Güney Amerika'dan.
-    let visible: Vec<bool> = view.eclipses.iter().map(|e| e.local.visible).collect();
+    let visible: Vec<bool> = view
+        .eclipses
+        .iter()
+        .map(|e| e.local.unwrap().visible)
+        .collect();
     assert_eq!(visible, [false, false, true, false]);
     for e in &view.eclipses {
-        assert_eq!(e.local.visible, e.local.max_jd_ut.is_some());
-        if !e.local.visible {
-            assert_eq!(e.local.magnitude, None);
+        let local = e.local.unwrap();
+        assert_eq!(local.visible, local.max_jd_ut.is_some());
+        assert_eq!(local.visible, e.local_max.is_some());
+        if !local.visible {
+            assert_eq!(local.magnitude, None);
         }
     }
     // 18 Eylül: İstanbul'da Ay en büyük evrede ufkun üstündedir; tam gölge büyüklüğü küçüktür
     // (yayımlanmış değer 0,085 dolayında).
     let september = &view.eclipses[2];
-    assert_eq!(september.local.max_jd_ut, Some(september.facts.max_jd_ut));
-    let magnitude = september.local.magnitude.expect("umbral magnitude");
+    let local = september.local.unwrap();
+    assert_eq!(local.max_jd_ut, Some(september.facts.max_jd_ut));
+    let magnitude = local.magnitude.expect("umbral magnitude");
     assert!((0.05..0.12).contains(&magnitude), "{magnitude}");
 
     // Çapraz denetim, ephemeris'in kendi boylamlarıyla: en büyük evrede Güneş ile Ay güneş
@@ -249,9 +345,10 @@ fn eclipse_rows_run_on_the_engine_thread_with_their_facts() {
         (total.facts.kind, total.facts.eclipse_type),
         (EclipseKind::Solar, EclipseType::Total)
     );
-    assert!(total.local.visible);
-    assert!(total.local.magnitude.expect("magnitude") >= 1.0);
-    let local_max = total.local.max_jd_ut.expect("local maximum");
+    let local = total.local.unwrap();
+    assert!(local.visible);
+    assert!(local.magnitude.expect("magnitude") >= 1.0);
+    let local_max = local.max_jd_ut.expect("local maximum");
     let published = ephemeris::julday_gregorian(2024, 4, 8, 18.0 + 42.0 / 60.0 + 40.0 / 3600.0);
     assert!(
         (local_max - published).abs() * 86_400.0 <= 120.0,

@@ -3,6 +3,7 @@
 // her çağrı `window.__ipcCalls`'a yazılır, testler kayıtları buradan okur.
 import { readFileSync } from "node:fs";
 import type { Page } from "@playwright/test";
+import type { EventSearchSpec, EventSearchView } from "../ui/bindings";
 
 export const FIXTURE = JSON.parse(readFileSync(new URL("../ui/test/fixtures/delhi.json", import.meta.url), "utf8"));
 // Geçiş araçlarının fikstürleri (Plan 26) ayrı dosyalardadır; taklit onları `fixture.transit_tools` altında görür.
@@ -288,8 +289,18 @@ export async function mockIpc(page: Page, { session, unknownTime = false, partne
           savedSearches = savedSearches.filter((x) => x.id !== args.searchId);
           return null;
         },
-        // Tutulma türü seçiliyse tutulma fikstürünün yılı (İstanbul 2024), değilse Delhi araması.
-        event_search: (args) => ((args.spec as { kinds: string[] }).kinds.some((k) => k.endsWith("Eclipse")) ? fixture.eclipses.year : fixture.search.events),
+        // Tutulma türü seçiliyse İstanbul 2024 fikstüründen yalnızca istenen türler döner.
+        event_search: (args) => {
+          const { kinds } = args.spec as EventSearchSpec;
+          if (!kinds.includes("SolarEclipse") && !kinds.includes("LunarEclipse")) return fixture.search.events;
+          const view = fixture.eclipses.year as EventSearchView;
+          const events = view.events.filter(({ event }) => kinds.includes(event.kind));
+          const eclipses = view.eclipses.filter(({ facts }) => {
+            const kind = facts.kind === "Solar" ? "SolarEclipse" : "LunarEclipse";
+            return events.some(({ event }) => event.kind === kind && event.jd_ut === facts.max_jd_ut);
+          });
+          return { ...view, events, eclipses };
+        },
         event_search_cancel: () => null,
         mundane_chart: (args) => {
           if (args.event === null) return fixture.mundane.default;
@@ -300,8 +311,8 @@ export async function mockIpc(page: Page, { session, unknownTime = false, partne
           throw { code: "ipc", params: { detail: "no fixture for this event" } };
         },
         save_mundane_chart: (args) => {
-          const request = args.request as { chart_id: number; place: typeof fixture.mundane.place; label: string };
-          const source = Object.values(opened).find((entry) => entry.chart_record.id === request.chart_id);
+          const request = args.request as { chart_id: number; chart_uuid: string; place: typeof fixture.mundane.place; label: string };
+          const source = Object.values(opened).find((entry) => entry.chart_record.id === request.chart_id && entry.chart_record.uuid === request.chart_uuid);
           if (!source) throw { code: "not_found", params: { what: "chart", id: String(request.chart_id) } };
           const chart = {
             ...source.chart_record,

@@ -925,6 +925,7 @@ export const en: Messages = {
       label: "{{event}} ({{type}})",
       type: { Total: "total", Annular: "annular", Hybrid: "hybrid", Partial: "partial", Penumbral: "penumbral" },
       hidden: "Not visible from the chosen place",
+      unknownVisibility: "Local visibility could not be determined",
       visible: "Visible from the chosen place: local maximum {{when}}, magnitude {{magnitude}}",
       visiblePenumbral: "Visible from the chosen place: local maximum {{when}} (the Moon is in the penumbra only)",
       contactSolar: "Natal {{graha}}: {{deg}} from the eclipse point",

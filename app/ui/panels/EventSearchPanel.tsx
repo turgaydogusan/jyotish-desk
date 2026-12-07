@@ -75,7 +75,7 @@ function Search({ panel, opened }: { panel: Panel; opened: OpenedClient }) {
   const place = usePanelPlace(placed, opened);
   const kinds = parseSet(panel.settings.kinds, EVENT_KINDS, DEFAULT_EVENT_KINDS);
   const grahas = parseSet(panel.settings.grahas, GRAHA_IDS, DEFAULT_EVENT_GRAHAS);
-  const search = useEventSearch(String(opened.chart_record.id));
+  const search = useEventSearch(opened.chart_record.uuid);
   const running = search.status === "running";
   // Başlıktaki satır içi gösterge; paneldeki metin durum bölgesindedir.
   usePanelLoadPhase(running);
@@ -176,7 +176,7 @@ function Search({ panel, opened }: { panel: Panel; opened: OpenedClient }) {
           }}
         />
       )}
-      <Results search={search} stale={stale} statusId={`${id}-status`} chartId={opened.chart_record.id} />
+      <Results search={search} stale={stale} statusId={`${id}-status`} chartUuid={opened.chart_record.uuid} />
     </div>
   );
 }
@@ -205,7 +205,7 @@ function StopButton({ onStop, fallback }: { onStop(): void; fallback: RefObject<
   );
 }
 
-function Results({ search, stale, statusId, chartId }: { search: EventSearch; stale: boolean; statusId: string; chartId: number }) {
+function Results({ search, stale, statusId, chartUuid }: { search: EventSearch; stale: boolean; statusId: string; chartUuid: string }) {
   const { t } = useTranslation();
   const transit = useTransitControl();
   const captionId = useId();
@@ -321,7 +321,7 @@ function Results({ search, stale, statusId, chartId }: { search: EventSearch; st
                     </th>
                     <td>
                       {label(row)}
-                      {jd !== null && eclipse !== null && <EclipseFactsList eclipse={eclipse} offsetSecs={row.offset_secs} baseJd={jd} />}
+                      {eclipse !== null && <EclipseFactsList eclipse={eclipse} />}
                     </td>
                     <td>{where(row)}</td>
                   </tr>
@@ -332,7 +332,7 @@ function Results({ search, stale, statusId, chartId }: { search: EventSearch; st
         </div>
       )}
       {/* "Harita olarak aç": gösterilen satırlardan yeni ay, dolunay ve tutulmalar. */}
-      <OpenAsChart chartId={chartId} options={mundane} />
+      <OpenAsChart chartUuid={chartUuid} options={mundane} />
       <p className="panel-message">{t("eventSearch.method", { method: view.method })}</p>
       {view.eclipses.length > 0 && <p className="panel-message">{t("eventSearch.eclipse.method", { orb: ECLIPSE_NATAL_ORB_DEG })}</p>}
     </>
